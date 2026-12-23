@@ -5,7 +5,7 @@ WORKDIR /app
 
 # 1. Install dependencies
 FROM base AS deps
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 # 2. Build the application
