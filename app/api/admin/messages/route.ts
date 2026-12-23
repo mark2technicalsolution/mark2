@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { requireAdminSession, requireRole } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import Message from "@/models/Message";
+import { db, withLegacyId, withLegacyIds } from "@/lib/db";
+import { messages } from "@/db/schema";
 import {
   isNonEmptyString,
   isValidEmail,
-  isValidObjectId,
+  isValidUuid,
   sanitizeText,
   safeErrorMessage,
 } from "@/lib/validation";
@@ -19,7 +20,9 @@ const VALID_STATUSES = [
   "spam",
   "contacted",
   "closed",
-];
+] as const;
+
+type MessageStatus = (typeof VALID_STATUSES)[number];
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdminSession();
@@ -32,27 +35,31 @@ export async function GET(req: NextRequest) {
     const limit = parseBoundedInt(searchParams.get("limit"), 100, 1, 200);
     const page = parseBoundedInt(searchParams.get("page"), 1, 1, 10000);
 
-    await connectToDatabase();
-    const query: Record<string, unknown> = {};
-
-    if (status && status !== "all" && VALID_STATUSES.includes(status)) {
-      query.status = status;
+    const conditions = [];
+    if (status && status !== "all" && VALID_STATUSES.includes(status as MessageStatus)) {
+      conditions.push(eq(messages.status, status as MessageStatus));
     }
     if (projectType && projectType !== "all") {
-      query.projectType = projectType;
+      conditions.push(eq(messages.projectType, projectType));
     }
 
-    const [messages, total] = await Promise.all([
-      Message.find(query)
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
-      Message.countDocuments(query),
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const [rows, totalRows] = await Promise.all([
+      db
+        .select()
+        .from(messages)
+        .where(whereClause)
+        .orderBy(desc(messages.createdAt))
+        .offset((page - 1) * limit)
+        .limit(limit),
+      db.select({ value: count() }).from(messages).where(whereClause),
     ]);
+
+    const total = Number(totalRows[0]?.value ?? 0);
     return NextResponse.json({
       success: true,
-      messages,
+      messages: withLegacyIds(rows),
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     });
   } catch (error: unknown) {
@@ -84,21 +91,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
-    const leadStatus = status && VALID_STATUSES.includes(status) ? status : "new";
+    const leadStatus: MessageStatus =
+      status && VALID_STATUSES.includes(status) ? status : "new";
 
-    const newLead = await Message.create({
-      name: sanitizeText(name, 100),
-      email: String(email).trim().toLowerCase(),
-      phone: phone ? sanitizeText(phone, 50) : "",
-      projectType: sanitizeText(projectType || "web", 100),
-      budgetRange: sanitizeText(budgetRange || "$10k - $25k", 100),
-      message: sanitizeText(message || "Inbound inquiry logged manually via admin panel", 5000),
-      status: leadStatus,
-      notes: notes ? sanitizeText(notes, 5000) : "",
-    });
+    const [newLead] = await db
+      .insert(messages)
+      .values({
+        name: sanitizeText(name, 100),
+        email: String(email).trim().toLowerCase(),
+        phone: phone ? sanitizeText(phone, 50) : "",
+        projectType: sanitizeText(projectType || "web", 100),
+        budgetRange: sanitizeText(budgetRange || "$10k - $25k", 100),
+        message: sanitizeText(
+          message || "Inbound inquiry logged manually via admin panel",
+          5000
+        ),
+        status: leadStatus,
+        notes: notes ? sanitizeText(notes, 5000) : "",
+      })
+      .returning();
 
-    return NextResponse.json({ success: true, message: newLead }, { status: 201 });
+    return NextResponse.json(
+      { success: true, message: withLegacyId(newLead) },
+      { status: 201 }
+    );
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to create lead") },
@@ -122,14 +138,18 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    // Validate array length cap (prevent $in with thousands of IDs)
     if (ids.length > 200) {
-      return NextResponse.json({ error: "Too many IDs in bulk update (max 200)" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Too many IDs in bulk update (max 200)" },
+        { status: 400 }
+      );
     }
 
-    // Validate every ID is a valid 24-hex ObjectId to prevent injection
-    if (!ids.every((id: unknown) => isValidObjectId(id))) {
-      return NextResponse.json({ error: "One or more invalid lead IDs" }, { status: 400 });
+    if (!ids.every((id: unknown) => isValidUuid(id))) {
+      return NextResponse.json(
+        { error: "One or more invalid lead IDs" },
+        { status: 400 }
+      );
     }
 
     if (!VALID_STATUSES.includes(status)) {
@@ -139,16 +159,16 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
-    const result = await Message.updateMany(
-      { _id: { $in: ids } },
-      { $set: { status } }
-    );
+    const updated = await db
+      .update(messages)
+      .set({ status: status as MessageStatus, updatedAt: new Date() })
+      .where(inArray(messages.id, ids))
+      .returning({ id: messages.id });
 
     return NextResponse.json({
       success: true,
-      modifiedCount: result.modifiedCount,
-      message: `Successfully updated ${result.modifiedCount} lead(s) to ${status}`,
+      modifiedCount: updated.length,
+      message: `Successfully updated ${updated.length} lead(s) to ${status}`,
     });
   } catch (error: unknown) {
     return NextResponse.json(
@@ -173,21 +193,28 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    // Validate array length cap and every ID is a valid ObjectId
     if (ids.length > 200) {
-      return NextResponse.json({ error: "Too many IDs in bulk delete (max 200)" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Too many IDs in bulk delete (max 200)" },
+        { status: 400 }
+      );
     }
-    if (!ids.every((id: unknown) => isValidObjectId(id))) {
-      return NextResponse.json({ error: "One or more invalid lead IDs" }, { status: 400 });
+    if (!ids.every((id: unknown) => isValidUuid(id))) {
+      return NextResponse.json(
+        { error: "One or more invalid lead IDs" },
+        { status: 400 }
+      );
     }
 
-    await connectToDatabase();
-    const result = await Message.deleteMany({ _id: { $in: ids } });
+    const deleted = await db
+      .delete(messages)
+      .where(inArray(messages.id, ids))
+      .returning({ id: messages.id });
 
     return NextResponse.json({
       success: true,
-      deletedCount: result.deletedCount,
-      message: `Successfully deleted ${result.deletedCount} lead(s)`,
+      deletedCount: deleted.length,
+      message: `Successfully deleted ${deleted.length} lead(s)`,
     });
   } catch (error: unknown) {
     return NextResponse.json(

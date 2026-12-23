@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import crypto from "crypto";
-import { connectToDatabase } from "@/lib/mongodb";
-import Message from "@/models/Message";
-import Setting from "@/models/Setting";
+import { db } from "@/lib/db";
+import { messages, settings } from "@/db/schema";
 import {
   extractClientIp,
   isValidEmail,
@@ -234,25 +233,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
-    const currentSettings = await Setting.findOne().select("contactEmail").lean();
+    const [currentSettings] = await db
+      .select({ contactEmail: settings.contactEmail })
+      .from(settings)
+      .limit(1);
     const destinationEmail =
       process.env.CONTACT_NOTIFICATION_EMAIL ||
       currentSettings?.contactEmail ||
       "hello@mark2.in";
 
-    const newMessage = await Message.create({
-      name: sanitizedName,
-      email: sanitizedEmail,
-      phone: sanitizedPhone,
-      projectType: sanitizedProjectType,
-      budgetRange: sanitizedBudget,
-      message: sanitizedMessage,
-      status: "new",
-    });
+    const [newMessage] = await db
+      .insert(messages)
+      .values({
+        name: sanitizedName,
+        email: sanitizedEmail,
+        phone: sanitizedPhone,
+        projectType: sanitizedProjectType,
+        budgetRange: sanitizedBudget,
+        message: sanitizedMessage,
+        status: "new",
+      })
+      .returning();
 
     logEvent("info", "contact.inquiry.created", {
-      leadId: newMessage._id.toString(),
+      leadId: newMessage.id,
       emailHash: hashIdentifier(sanitizedEmail),
     });
 
@@ -265,7 +269,7 @@ export async function POST(req: NextRequest) {
         projectType: sanitizedProjectType,
         budgetRange: sanitizedBudget,
         message: sanitizedMessage,
-        leadId: newMessage._id.toString(),
+        leadId: newMessage.id,
       });
     });
 
@@ -277,7 +281,7 @@ export async function POST(req: NextRequest) {
       {
         success: true,
         message: "Inquiry received successfully. We will get back to you shortly!",
-        id: newMessage._id,
+        id: newMessage.id,
       },
       { status: 201 }
     );

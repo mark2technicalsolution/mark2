@@ -1,0 +1,33 @@
+# Standalone Docker Compose for MARK2 (kes-denge)
+# Runs as its own separate container on 127.0.0.1:3000.
+#
+# Local usage (connects to host Postgres via host.docker.internal):
+#   docker compose up -d --build
+#
+# Server usage alongside deploy-project (joins external erp-network):
+#   docker compose -f docker-compose.yml -f docker-compose.server.yml up -d --build
+
+services:
+  kes-denge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kes-denge-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

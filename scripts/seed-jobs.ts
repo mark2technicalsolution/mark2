@@ -12,8 +12,8 @@ import { existsSync } from "fs";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 if (existsSync(".env")) process.loadEnvFile(".env");
 
-import { connectToDatabase } from "../lib/mongodb";
-import Job from "../models/Job";
+import { db, getPool } from "../lib/db";
+import { jobs } from "../db/schema";
 
 interface SeedJobInput {
   title: string;
@@ -485,24 +485,29 @@ const SEED_JOBS: SeedJobInput[] = [
 ];
 
 async function main() {
-  await connectToDatabase();
-
   let createdOrUpdated = 0;
   for (const job of SEED_JOBS) {
-    await Job.findOneAndUpdate(
-      { slug: job.slug },
-      { $set: job },
-      { upsert: true, new: true, runValidators: true }
-    );
+    await db
+      .insert(jobs)
+      .values(job)
+      .onConflictDoUpdate({
+        target: jobs.slug,
+        set: {
+          ...job,
+          updatedAt: new Date(),
+        },
+      });
     createdOrUpdated++;
     console.log(`✓ Seeded [${job.employmentType} | ${job.workMode} | ${job.department}] ${job.title}`);
   }
 
-  console.log(`\nDone! Seeded/updated ${createdOrUpdated} jobs in MongoDB.`);
+  console.log(`\nDone! Seeded/updated ${createdOrUpdated} jobs in PostgreSQL.`);
+  await getPool().end();
   process.exit(0);
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error("Failed to seed jobs:", err);
+  await getPool().end().catch(() => {});
   process.exit(1);
 });

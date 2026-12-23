@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { eq } from "drizzle-orm";
 import { requireRole } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import Setting from "@/models/Setting";
+import { db, withLegacyId } from "@/lib/db";
+import { settings } from "@/db/schema";
 import { safeErrorMessage } from "@/lib/validation";
 import { settingsUpdateSchema } from "@/lib/schemas";
 
@@ -18,17 +19,14 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    await connectToDatabase();
-    // Use findOneAndUpdate with upsert to avoid the race condition where two
-    // concurrent first requests both see no document and both call create(),
-    // resulting in a duplicate key error on the second writer.
-    // $setOnInsert only sets defaults when inserting (not on subsequent reads).
-    const settings = await Setting.findOneAndUpdate(
-      {},
-      { $setOnInsert: { stats: defaultStats } },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
-    return NextResponse.json({ success: true, settings });
+    let [current] = await db.select().from(settings).limit(1);
+    if (!current) {
+      [current] = await db
+        .insert(settings)
+        .values({ stats: defaultStats })
+        .returning();
+    }
+    return NextResponse.json({ success: true, settings: withLegacyId(current) });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to fetch settings") },
@@ -43,9 +41,9 @@ export async function PUT(req: NextRequest) {
 
   try {
     const rawBody = (await req.json()) as Record<string, unknown>;
-    // Strip Mongoose document metadata fields that the admin form echoes back
-    const { _id, __v, createdAt, updatedAt, ...body } = rawBody || {};
+    const { _id, id, __v, createdAt, updatedAt, ...body } = rawBody || {};
     void _id;
+    void id;
     void __v;
     void createdAt;
     void updatedAt;
@@ -55,22 +53,31 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json(
         {
           error: "Invalid settings payload",
-          details: parsed.error.issues.slice(0, 5).map((i) => `${i.path.join(".")}: ${i.message}`),
+          details: parsed.error.issues
+            .slice(0, 5)
+            .map((i) => `${i.path.join(".")}: ${i.message}`),
         },
         { status: 400 }
       );
     }
 
-    await connectToDatabase();
-    const sanitizedUpdates = parsed.data;
+    const sanitizedUpdates = parsed.data as Partial<typeof settings.$inferInsert>;
+    const [existing] = await db.select({ id: settings.id }).from(settings).limit(1);
 
-    const settings = await Setting.findOneAndUpdate(
-      {},
-      { $set: sanitizedUpdates },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
-    );
+    let updated;
+    if (existing) {
+      [updated] = await db
+        .update(settings)
+        .set({ ...sanitizedUpdates, updatedAt: new Date() })
+        .where(eq(settings.id, existing.id))
+        .returning();
+    } else {
+      [updated] = await db
+        .insert(settings)
+        .values({ ...sanitizedUpdates, stats: sanitizedUpdates.stats ?? defaultStats })
+        .returning();
+    }
 
-    // Immediately purge cached layouts and pages so updates reflect dynamically everywhere
     try {
       revalidatePath("/", "layout");
       revalidatePath("/contact");
@@ -80,7 +87,7 @@ export async function PUT(req: NextRequest) {
       console.error("Cache revalidation error:", e);
     }
 
-    return NextResponse.json({ success: true, settings });
+    return NextResponse.json({ success: true, settings: withLegacyId(updated) });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to update settings") },

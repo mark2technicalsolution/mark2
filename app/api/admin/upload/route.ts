@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import Media from "@/models/Media";
+import { db, withLegacyId } from "@/lib/db";
+import { media } from "@/db/schema";
 import { isCloudinaryConfigured, uploadToCloudinary } from "@/lib/cloudinary";
 import {
   checkRateLimit,
@@ -151,24 +151,26 @@ export async function POST(req: NextRequest) {
       publicUrl = `/uploads/${uniqueFileName}`;
     }
 
-    await connectToDatabase();
-    const mediaDoc = await Media.create({
-      filename: uniqueFileName,
-      originalName: file.name.slice(0, 255), // Limit stored name length
-      url: publicUrl,
-      publicId,
-      size: file.size,
-      mimeType: verifiedMimeType,
-      width,
-      height,
-    });
+    const [mediaDoc] = await db
+      .insert(media)
+      .values({
+        filename: uniqueFileName,
+        originalName: file.name.slice(0, 255),
+        url: publicUrl,
+        publicId,
+        size: file.size,
+        mimeType: verifiedMimeType,
+        width,
+        height,
+      })
+      .returning();
 
     return NextResponse.json({
       success: true,
       url: publicUrl,
       publicId,
       storage: publicId ? "cloudinary" : "local",
-      media: mediaDoc,
+      media: withLegacyId(mediaDoc),
     });
   } catch (error: unknown) {
     console.error("Upload error:", error);

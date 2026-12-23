@@ -1,8 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { and, desc, eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import JobApplication from "@/models/JobApplication";
-import { isValidObjectId, safeErrorMessage } from "@/lib/validation";
+import { db, withLegacyIds } from "@/lib/db";
+import { jobApplications } from "@/db/schema";
+import { isValidUuid, safeErrorMessage } from "@/lib/validation";
+
+const VALID_APP_STATUSES = [
+  "new",
+  "reviewing",
+  "shortlisted",
+  "interviewing",
+  "rejected",
+  "hired",
+] as const;
+
+type AppStatus = (typeof VALID_APP_STATUSES)[number];
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdminSession();
@@ -13,21 +25,34 @@ export async function GET(req: NextRequest) {
     const jobId = searchParams.get("jobId")?.trim() || "";
     const status = searchParams.get("status")?.trim() || "";
 
-    const filter: Record<string, unknown> = {};
+    const conditions = [];
     if (jobId && jobId !== "all") {
-      if (!isValidObjectId(jobId)) {
-        return NextResponse.json({ error: "Invalid jobId filter" }, { status: 400 });
+      if (!isValidUuid(jobId)) {
+        return NextResponse.json(
+          { error: "Invalid jobId filter" },
+          { status: 400 }
+        );
       }
-      filter.jobId = jobId;
+      conditions.push(eq(jobApplications.jobId, jobId));
     }
-    if (status && status !== "all") {
-      filter.status = status;
+    if (
+      status &&
+      status !== "all" &&
+      VALID_APP_STATUSES.includes(status as AppStatus)
+    ) {
+      conditions.push(eq(jobApplications.status, status as AppStatus));
     }
 
-    await connectToDatabase();
-    const applications = await JobApplication.find(filter).sort({ createdAt: -1 }).lean();
+    const applications = await db
+      .select()
+      .from(jobApplications)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(jobApplications.createdAt));
 
-    return NextResponse.json({ success: true, applications });
+    return NextResponse.json({
+      success: true,
+      applications: withLegacyIds(applications),
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to fetch job applications") },

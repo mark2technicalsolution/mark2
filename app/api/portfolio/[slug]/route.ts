@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import PortfolioItem from "@/models/Portfolio";
-import Service from "@/models/Service";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { db, withLegacyId, withLegacyIds } from "@/lib/db";
+import { portfolioItems, services } from "@/db/schema";
 import { extractClientIp, isValidSlug, safeErrorMessage } from "@/lib/validation";
 import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
@@ -26,8 +26,11 @@ export async function GET(
       );
     }
 
-    await connectToDatabase();
-    const project = await PortfolioItem.findOne({ slug, isActive: true }).lean();
+    const [project] = await db
+      .select()
+      .from(portfolioItems)
+      .where(and(eq(portfolioItems.slug, slug), eq(portfolioItems.isActive, true)))
+      .limit(1);
 
     if (!project) {
       return NextResponse.json(
@@ -36,32 +39,45 @@ export async function GET(
       );
     }
 
-    // Fetch related projects
-    const relatedProjects = await PortfolioItem.find({
-      slug: { $ne: slug },
-      isActive: true,
-      category: project.category,
-    })
-      .sort({ isFeatured: -1, order: 1 })
-      .limit(3)
-      .lean();
+    const relatedProjects = await db
+      .select()
+      .from(portfolioItems)
+      .where(
+        and(
+          ne(portfolioItems.slug, slug),
+          eq(portfolioItems.isActive, true),
+          eq(portfolioItems.category, project.category)
+        )
+      )
+      .orderBy(desc(portfolioItems.isFeatured), asc(portfolioItems.order))
+      .limit(3);
 
-    // Fetch related services if specified
     let relatedServices: unknown[] = [];
     if (project.relatedServiceSlugs && project.relatedServiceSlugs.length > 0) {
-      relatedServices = await Service.find({
-        slug: { $in: project.relatedServiceSlugs },
-        isActive: true,
-      })
-        .select("title slug shortDescription icon heroBadge")
-        .lean();
+      const svcRows = await db
+        .select({
+          id: services.id,
+          title: services.title,
+          slug: services.slug,
+          shortDescription: services.shortDescription,
+          icon: services.icon,
+          heroBadge: services.heroBadge,
+        })
+        .from(services)
+        .where(
+          and(
+            inArray(services.slug, project.relatedServiceSlugs),
+            eq(services.isActive, true)
+          )
+        );
+      relatedServices = withLegacyIds(svcRows);
     }
 
     return NextResponse.json(
       {
         success: true,
-        project,
-        relatedProjects,
+        project: withLegacyId(project),
+        relatedProjects: withLegacyIds(relatedProjects),
         relatedServices,
       },
       { headers: PUBLIC_CACHE_HEADERS }

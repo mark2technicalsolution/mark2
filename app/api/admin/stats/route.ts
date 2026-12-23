@@ -1,29 +1,35 @@
 import { NextResponse } from "next/server";
+import { count, desc, eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import Service from "@/models/Service";
-import PortfolioItem from "@/models/Portfolio";
-import Client from "@/models/Client";
-import Testimonial from "@/models/Testimonial";
-import TeamMember from "@/models/Team";
-import Message from "@/models/Message";
-import BlogPost from "@/models/Blog";
-import FAQItem from "@/models/FAQ";
-import PricingTier from "@/models/Pricing";
-import Media from "@/models/Media";
-
-import Product from "@/models/Product";
-import Job from "@/models/Job";
-import JobApplication from "@/models/JobApplication";
+import { db, withLegacyIds } from "@/lib/db";
+import {
+  blogPosts,
+  clients,
+  faqItems,
+  jobApplications,
+  jobs,
+  media,
+  messages,
+  portfolioItems,
+  pricingTiers,
+  products,
+  services,
+  teamMembers,
+  testimonials,
+} from "@/db/schema";
 import { safeErrorMessage } from "@/lib/validation";
+
+async function countRows(table: any, whereClause?: any): Promise<number> {
+  const query = db.select({ value: count() }).from(table);
+  const rows = whereClause ? await query.where(whereClause) : await query;
+  return Number(rows[0]?.value ?? 0);
+}
 
 export async function GET() {
   const auth = await requireAdminSession();
   if (!auth.authorized) return auth.response;
 
   try {
-    await connectToDatabase();
-
     const [
       servicesCount,
       productsCount,
@@ -42,22 +48,22 @@ export async function GET() {
       recentMessages,
       recentProjects,
     ] = await Promise.all([
-      Service.countDocuments(),
-      Product.countDocuments(),
-      PortfolioItem.countDocuments(),
-      Client.countDocuments(),
-      Testimonial.countDocuments(),
-      TeamMember.countDocuments(),
-      Message.countDocuments(),
-      Message.countDocuments({ status: "new" }),
-      BlogPost.countDocuments(),
-      FAQItem.countDocuments(),
-      PricingTier.countDocuments(),
-      Media.countDocuments(),
-      Job.countDocuments({ status: "open" }),
-      JobApplication.countDocuments({ status: "new" }),
-      Message.find().sort({ createdAt: -1 }).limit(5),
-      PortfolioItem.find().sort({ createdAt: -1 }).limit(4),
+      countRows(services),
+      countRows(products),
+      countRows(portfolioItems),
+      countRows(clients),
+      countRows(testimonials),
+      countRows(teamMembers),
+      countRows(messages),
+      countRows(messages, eq(messages.status, "new")),
+      countRows(blogPosts),
+      countRows(faqItems),
+      countRows(pricingTiers),
+      countRows(media),
+      countRows(jobs, eq(jobs.status, "open")),
+      countRows(jobApplications, eq(jobApplications.status, "new")),
+      db.select().from(messages).orderBy(desc(messages.createdAt)).limit(5),
+      db.select().from(portfolioItems).orderBy(desc(portfolioItems.createdAt)).limit(4),
     ]);
 
     return NextResponse.json({
@@ -78,8 +84,8 @@ export async function GET() {
         openJobs: jobsCount,
         newApplications: applicationsNewCount,
       },
-      recentMessages,
-      recentProjects,
+      recentMessages: withLegacyIds(recentMessages),
+      recentProjects: withLegacyIds(recentProjects),
     });
   } catch (error: unknown) {
     return NextResponse.json(

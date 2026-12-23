@@ -1,0 +1,15 @@
+# Server override to attach kes-denge-web (as a separate container)
+# to the existing deploy-project Docker network (`erp-network`) so it can
+# reach `db:5432/kes_denge` directly without exposing PostgreSQL.
+#
+# Run:
+#   docker compose -f docker-compose.yml -f docker-compose.server.yml up -d --build
+
+services:
+  kes-denge:
+    networks:
+      - erp-network
+
+networks:
+  erp-network:
+    external: true

@@ -8,8 +8,9 @@ import { existsSync } from "fs";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 if (existsSync(".env")) process.loadEnvFile(".env");
 import bcrypt from "bcryptjs";
-import { connectToDatabase } from "../lib/mongodb";
-import User from "../models/User";
+import { eq } from "drizzle-orm";
+import { db, getPool } from "../lib/db";
+import { users } from "../db/schema";
 
 const BCRYPT_COST = 12;
 
@@ -27,18 +28,30 @@ async function main() {
     process.exit(1);
   }
 
-  await connectToDatabase();
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
 
-  const existing = await User.findOne({ email });
+  const [existing] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+
   if (existing) {
-    existing.passwordHash = passwordHash;
-    existing.role = "admin";
-    existing.tokenVersion = (existing.tokenVersion ?? 0) + 1;
-    await existing.save();
-    console.log(`Updated existing admin user (${email}), tokenVersion=${existing.tokenVersion}`);
+    const nextTokenVersion = (existing.tokenVersion ?? 0) + 1;
+    await db
+      .update(users)
+      .set({
+        passwordHash,
+        role: "admin",
+        tokenVersion: nextTokenVersion,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, existing.id));
+    console.log(
+      `Updated existing admin user (${email}), tokenVersion=${nextTokenVersion}`
+    );
   } else {
-    await User.create({
+    await db.insert(users).values({
       email,
       name,
       passwordHash,
@@ -47,10 +60,13 @@ async function main() {
     });
     console.log(`Created admin user (${email})`);
   }
+
+  await getPool().end();
   process.exit(0);
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error("Failed:", err);
+  await getPool().end().catch(() => {});
   process.exit(1);
 });

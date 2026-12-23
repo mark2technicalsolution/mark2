@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import JobApplication from "@/models/JobApplication";
-import { isValidObjectId, sanitizeText, safeErrorMessage } from "@/lib/validation";
+import { db, withLegacyId } from "@/lib/db";
+import { jobApplications } from "@/db/schema";
+import { isValidUuid, sanitizeText, safeErrorMessage } from "@/lib/validation";
 
 const VALID_APP_STATUSES = [
   "new",
@@ -22,19 +23,31 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid application ID" }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json(
+        { error: "Invalid application ID" },
+        { status: 400 }
+      );
     }
 
     const body = await req.json();
-    await connectToDatabase();
 
-    const existing = await JobApplication.findById(id);
+    const [existing] = await db
+      .select()
+      .from(jobApplications)
+      .where(eq(jobApplications.id, id))
+      .limit(1);
+
     if (!existing) {
-      return NextResponse.json({ error: "Application not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Application not found" },
+        { status: 404 }
+      );
     }
 
-    const updates: Record<string, unknown> = {};
+    const updates: Partial<typeof jobApplications.$inferInsert> = {
+      updatedAt: new Date(),
+    };
 
     if (body.status !== undefined && VALID_APP_STATUSES.includes(body.status)) {
       updates.status = body.status;
@@ -44,7 +57,11 @@ export async function PUT(
     }
     if (body.rating !== undefined) {
       const parsedRating = Number(body.rating);
-      if (Number.isFinite(parsedRating) && parsedRating >= 0 && parsedRating <= 5) {
+      if (
+        Number.isFinite(parsedRating) &&
+        parsedRating >= 0 &&
+        parsedRating <= 5
+      ) {
         updates.rating = Math.round(parsedRating);
       }
     }
@@ -81,22 +98,26 @@ export async function PUT(
       }
     }
 
-    const updateQuery: Record<string, unknown> = { $set: updates };
     if (updates.status && updates.status !== existing.status) {
-      updateQuery.$push = {
-        stageHistory: {
-          status: updates.status,
-          changedAt: new Date(),
-        },
-      };
+      const history = Array.isArray(existing.stageHistory)
+        ? existing.stageHistory
+        : [];
+      updates.stageHistory = [
+        ...history,
+        { status: updates.status, changedAt: new Date().toISOString() },
+      ];
     }
 
-    const updated = await JobApplication.findByIdAndUpdate(id, updateQuery, {
-      new: true,
-      runValidators: true,
-    });
+    const [updated] = await db
+      .update(jobApplications)
+      .set(updates)
+      .where(eq(jobApplications.id, id))
+      .returning();
 
-    return NextResponse.json({ success: true, application: updated });
+    return NextResponse.json({
+      success: true,
+      application: withLegacyId(updated),
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to update application") },
@@ -114,14 +135,23 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid application ID" }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json(
+        { error: "Invalid application ID" },
+        { status: 400 }
+      );
     }
 
-    await connectToDatabase();
-    const deleted = await JobApplication.findByIdAndDelete(id);
+    const [deleted] = await db
+      .delete(jobApplications)
+      .where(eq(jobApplications.id, id))
+      .returning({ id: jobApplications.id });
+
     if (!deleted) {
-      return NextResponse.json({ error: "Application not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Application not found" },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json({ success: true, message: "Application deleted" });

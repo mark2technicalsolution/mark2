@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { getSession, SessionPayload } from "./auth";
-import { connectToDatabase } from "./mongodb";
-import User from "@/models/User";
+import { db } from "./db";
+import { users } from "@/db/schema";
 
 export type AuthResult =
   | { authorized: true; session: SessionPayload; response?: undefined }
@@ -30,10 +31,12 @@ async function verifyActiveUser(
   }
 
   try {
-    await connectToDatabase();
-    const user = await User.findById(session.userId)
-      .select("role tokenVersion")
-      .lean();
+    const [user] = await db
+      .select({ role: users.role, tokenVersion: users.tokenVersion })
+      .from(users)
+      .where(eq(users.id, session.userId))
+      .limit(1);
+
     if (!user) {
       userCache.delete(session.userId);
       return { valid: false };

@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import Product from "@/models/Product";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { db, withLegacyIds } from "@/lib/db";
+import { products } from "@/db/schema";
 import { checkRateLimit, extractClientIp, safeErrorMessage } from "@/lib/validation";
 import { parseBoundedInt } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
   try {
-    // Rate limit public read endpoints to prevent scraping hammers.
-    // 100 requests per minute per IP — allows normal browsing, blocks abusive clients.
     const ip = extractClientIp(req);
     const rateLimit = await checkRateLimit(`products-read:${ip}`, 100, 60 * 1000);
     if (!rateLimit.allowed) {
@@ -18,26 +17,28 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
     const limit = parseBoundedInt(searchParams.get("limit"), 50, 1, 100);
 
-    const query: Record<string, unknown> = { isActive: true };
+    const conditions = [eq(products.isActive, true)];
     if (category && category !== "all") {
-      query.category = category;
+      conditions.push(eq(products.category, category));
     }
 
-    const products = await Product.find(query)
-      .sort({ order: 1, createdAt: -1 })
-      .limit(limit)
-      .lean();
+    const rows = await db
+      .select()
+      .from(products)
+      .where(and(...conditions))
+      .orderBy(asc(products.order), desc(products.createdAt))
+      .limit(limit);
 
+    const serialized = withLegacyIds(rows);
     return NextResponse.json(
       {
         success: true,
-        count: products.length,
-        products,
+        count: serialized.length,
+        products: serialized,
       },
       { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );

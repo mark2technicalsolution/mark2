@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import Service from "@/models/Service";
+import { and, eq } from "drizzle-orm";
+import { db, withLegacyId } from "@/lib/db";
+import { services } from "@/db/schema";
 import { extractClientIp, isValidSlug, safeErrorMessage } from "@/lib/validation";
 import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 
@@ -25,8 +26,11 @@ export async function GET(
       );
     }
 
-    await connectToDatabase();
-    const service = await Service.findOne({ slug, isActive: true }).lean();
+    const [service] = await db
+      .select()
+      .from(services)
+      .where(and(eq(services.slug, slug), eq(services.isActive, true)))
+      .limit(1);
 
     if (!service) {
       return NextResponse.json(
@@ -38,7 +42,7 @@ export async function GET(
     return NextResponse.json(
       {
         success: true,
-        service,
+        service: withLegacyId(service),
       },
       { headers: PUBLIC_CACHE_HEADERS }
     );

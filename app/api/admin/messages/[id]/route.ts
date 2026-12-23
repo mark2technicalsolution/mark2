@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import Message from "@/models/Message";
-import { isValidObjectId, sanitizeText, safeErrorMessage } from "@/lib/validation";
+import { db, withLegacyId } from "@/lib/db";
+import { messages } from "@/db/schema";
+import { isValidUuid, sanitizeText, safeErrorMessage } from "@/lib/validation";
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
@@ -13,16 +14,22 @@ export async function GET(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
+    if (!isValidUuid(id)) {
       return NextResponse.json({ error: "Invalid message ID" }, { status: 400 });
     }
 
-    await connectToDatabase();
-    const message = await Message.findById(id);
+    const [message] = await db
+      .select()
+      .from(messages)
+      .where(eq(messages.id, id))
+      .limit(1);
     if (!message) {
       return NextResponse.json({ error: "Message not found" }, { status: 404 });
     }
-    return NextResponse.json({ success: true, message });
+    return NextResponse.json({
+      success: true,
+      message: withLegacyId(message),
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to fetch message") },
@@ -40,15 +47,23 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
+    if (!isValidUuid(id)) {
       return NextResponse.json({ error: "Invalid message ID" }, { status: 400 });
     }
 
     const body = await req.json();
-    await connectToDatabase();
-
-    const allowedUpdates: Record<string, unknown> = {};
-    const validStatuses = ["new", "read", "in_progress", "completed", "spam", "contacted", "closed"];
+    const allowedUpdates: Partial<typeof messages.$inferInsert> = {
+      updatedAt: new Date(),
+    };
+    const validStatuses = [
+      "new",
+      "read",
+      "in_progress",
+      "completed",
+      "spam",
+      "contacted",
+      "closed",
+    ];
     if (body.status !== undefined && validStatuses.includes(body.status)) {
       allowedUpdates.status = body.status;
     }
@@ -68,16 +83,20 @@ export async function PUT(
       allowedUpdates.budgetRange = sanitizeText(body.budgetRange, 100);
     }
 
-    const updated = await Message.findByIdAndUpdate(
-      id,
-      { $set: allowedUpdates },
-      { new: true, runValidators: true }
-    );
+    const [updated] = await db
+      .update(messages)
+      .set(allowedUpdates)
+      .where(eq(messages.id, id))
+      .returning();
+
     if (!updated) {
       return NextResponse.json({ error: "Message not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, message: updated });
+    return NextResponse.json({
+      success: true,
+      message: withLegacyId(updated),
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to update message") },
@@ -87,7 +106,7 @@ export async function PUT(
 }
 
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
@@ -95,17 +114,23 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
+    if (!isValidUuid(id)) {
       return NextResponse.json({ error: "Invalid message ID" }, { status: 400 });
     }
 
-    await connectToDatabase();
-    const deleted = await Message.findByIdAndDelete(id);
+    const [deleted] = await db
+      .delete(messages)
+      .where(eq(messages.id, id))
+      .returning({ id: messages.id });
+
     if (!deleted) {
       return NextResponse.json({ error: "Message not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, message: "Message deleted successfully" });
+    return NextResponse.json({
+      success: true,
+      message: "Message deleted successfully",
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to delete message") },

@@ -38,19 +38,18 @@ export function isValidSlug(slug: unknown): slug is string {
 }
 
 /**
- * Validate MongoDB ObjectId format.
- *
- * NOTE: mongoose.Types.ObjectId.isValid() returns true for ANY 12-character
- * string (treating it as a 12-byte buffer), not just 24-character hex strings.
- * This was a correctness bug — a 12-char user-supplied string would pass the
- * check and be passed to Mongoose as an ObjectId, potentially causing
- * unexpected query behaviour.
- *
- * Fix: use an explicit 24-hex-char regex.
+ * Validate UUID v4 / standard UUID format for PostgreSQL primary keys.
+ */
+export function isValidUuid(id: unknown): id is string {
+  if (typeof id !== "string") return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
+/**
+ * Alias for isValidUuid kept for route compatibility during PostgreSQL migration.
  */
 export function isValidObjectId(id: unknown): id is string {
-  if (typeof id !== "string") return false;
-  return /^[a-f0-9]{24}$/i.test(id);
+  return isValidUuid(id);
 }
 
 // ------ Sanitization ------

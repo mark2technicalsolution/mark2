@@ -1,8 +1,9 @@
 import { getSession } from "@/lib/auth";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { ToastProvider } from "@/components/admin/Toast";
-import { connectToDatabase } from "@/lib/mongodb";
-import Message from "@/models/Message";
+import { count, eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { messages } from "@/db/schema";
 
 import type { Metadata } from "next";
 
@@ -24,8 +25,11 @@ export default async function AdminLayout({
   let unreadCount = 0;
   if (session) {
     try {
-      await connectToDatabase();
-      unreadCount = await Message.countDocuments({ status: "new" });
+      const [row] = await db
+        .select({ value: count() })
+        .from(messages)
+        .where(eq(messages.status, "new"));
+      unreadCount = Number(row?.value ?? 0);
     } catch {
       // ignore
     }

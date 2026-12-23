@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import PortfolioItem from "@/models/Portfolio";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { db, withLegacyIds } from "@/lib/db";
+import { portfolioItems } from "@/db/schema";
 import { checkRateLimit, extractClientIp, safeErrorMessage } from "@/lib/validation";
 import { parseBoundedInt } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
   try {
-    // Rate limit public read endpoints to prevent scraping hammers.
-    // 100 requests per minute per IP — allows normal browsing, blocks abusive clients.
     const ip = extractClientIp(req);
     const rateLimit = await checkRateLimit(`portfolio-read:${ip}`, 100, 60 * 1000);
     if (!rateLimit.allowed) {
@@ -18,37 +17,45 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
     const { searchParams } = new URL(req.url);
     const limit = parseBoundedInt(searchParams.get("limit"), 50, 1, 100);
     const category = searchParams.get("category");
     const featured = searchParams.get("featured");
     const serviceSlug = searchParams.get("serviceSlug");
 
-    const query: Record<string, unknown> = { isActive: true };
+    const conditions = [eq(portfolioItems.isActive, true)];
 
     if (category && category !== "all") {
-      query.category = category;
+      conditions.push(eq(portfolioItems.category, category));
     }
 
     if (featured === "true") {
-      query.isFeatured = true;
+      conditions.push(eq(portfolioItems.isFeatured, true));
     }
 
     if (serviceSlug) {
-      query.relatedServiceSlugs = serviceSlug;
+      conditions.push(
+        sql`${portfolioItems.relatedServiceSlugs} @> ${JSON.stringify([serviceSlug])}::jsonb`
+      );
     }
 
-    const portfolioItems = await PortfolioItem.find(query)
-      .sort({ isFeatured: -1, order: 1, createdAt: -1 })
-      .limit(limit)
-      .lean();
+    const items = await db
+      .select()
+      .from(portfolioItems)
+      .where(and(...conditions))
+      .orderBy(
+        desc(portfolioItems.isFeatured),
+        asc(portfolioItems.order),
+        desc(portfolioItems.createdAt)
+      )
+      .limit(limit);
 
+    const serialized = withLegacyIds(items);
     return NextResponse.json(
       {
         success: true,
-        count: portfolioItems.length,
-        portfolio: portfolioItems,
+        count: serialized.length,
+        portfolio: serialized,
       },
       { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import User from "@/models/User";
+import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
+import { db } from "@/lib/db";
+import { rateLimits, users } from "@/db/schema";
 import { encrypt, setSessionCookie } from "@/lib/auth";
 import {
   extractClientIp,
@@ -53,14 +54,13 @@ export async function POST(req: NextRequest) {
     const emailHash = hashIdentifier(normalizedEmail);
 
     // 3. Check failure-only lockout keyed by email + ip (prevents DoS lockout of real admin)
-    // We check the failure counter without incrementing here; only failed attempts increment it.
-    // Using a peek or checking via rateLimit only on failure? Since rateLimit increments,
-    // we track failures in `login-fail:${normalizedEmail}:${ip}` AFTER a failed password check,
-    // and check `RateLimit` count here or use a 5-failure limit on failure.
-    await connectToDatabase();
-    const RateLimit = (await import("@/models/RateLimit")).default;
     const failKey = `login-fail:${normalizedEmail}:${ip}`;
-    const existingFail = await RateLimit.findOne({ key: failKey }).lean();
+    const [existingFail] = await db
+      .select()
+      .from(rateLimits)
+      .where(eq(rateLimits.key, failKey))
+      .limit(1);
+
     if (
       existingFail &&
       existingFail.count >= 5 &&
@@ -82,7 +82,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = await User.findOne({ email: normalizedEmail });
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, normalizedEmail))
+      .limit(1);
 
     if (!user) {
       await bcrypt.compare(password, DUMMY_HASH);
@@ -100,23 +104,26 @@ export async function POST(req: NextRequest) {
     }
 
     // Clear failure counter on successful login
-    await RateLimit.deleteOne({ key: failKey }).catch(() => {});
+    await db.delete(rateLimits).where(eq(rateLimits.key, failKey)).catch(() => {});
 
     // Upgrade bcrypt cost to 12 transparently if stored hash used lower cost
     const storedCost = bcrypt.getRounds(user.passwordHash);
     if (storedCost < BCRYPT_COST) {
-      user.passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-      await user.save();
+      const upgradedHash = await bcrypt.hash(password, BCRYPT_COST);
+      await db
+        .update(users)
+        .set({ passwordHash: upgradedHash, updatedAt: new Date() })
+        .where(eq(users.id, user.id));
     }
 
     logEvent("info", "auth.login.success", {
-      userId: user._id.toString(),
+      userId: user.id,
       role: user.role,
       ipHash,
     });
 
     const sessionToken = await encrypt({
-      userId: user._id.toString(),
+      userId: user.id,
       email: user.email,
       role: user.role,
       name: user.name,

@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import ProductCategory from "@/models/ProductCategory";
-import Product from "@/models/Product";
-import { isNonEmptyString, sanitizeText, safeErrorMessage, escapeRegex } from "@/lib/validation";
+import { db, withLegacyId, withLegacyIds } from "@/lib/db";
+import { productCategories, products } from "@/db/schema";
+import {
+  isNonEmptyString,
+  isValidUuid,
+  sanitizeText,
+  safeErrorMessage,
+} from "@/lib/validation";
 
 const DEFAULT_CATEGORIES = [
   "ERP",
@@ -18,50 +23,44 @@ const DEFAULT_CATEGORIES = [
 ];
 
 async function ensureDefaultCategories() {
-  const count = await ProductCategory.countDocuments();
-  if (count === 0) {
-    // Seed default baseline categories using bulkWrite for atomicity
+  const [{ value: catCount }] = await db
+    .select({ value: count() })
+    .from(productCategories);
+
+  if (Number(catCount) === 0) {
     const initialDocs = DEFAULT_CATEGORIES.map((name, index) => ({
-      insertOne: {
-        document: {
-          name,
-          slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-          description: `${name} System Platforms & Solutions`,
-          order: index + 1,
-          isDefault: true,
-        },
-      },
+      name,
+      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      description: `${name} System Platforms & Solutions`,
+      order: index + 1,
+      isDefault: true,
     }));
-    await ProductCategory.bulkWrite(initialDocs, { ordered: false });
+    await db
+      .insert(productCategories)
+      .values(initialDocs)
+      .onConflictDoNothing({ target: productCategories.slug });
   }
 
-  // Ensure any categories already assigned to existing products are also represented.
-  // Use bulkWrite with upserts instead of a find-then-create loop (N+1 writes).
-  const existingProductCategories = await Product.distinct("category");
-  if (existingProductCategories.length > 0) {
-    const ops = existingProductCategories
-      .filter((catName): catName is string => catName && typeof catName === "string")
-      .map((catName) => {
-        const slug = catName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        return {
-          updateOne: {
-            filter: { $or: [{ slug }, { name: { $regex: new RegExp(`^${escapeRegex(catName)}$`, "i") } }] },
-            update: {
-              $setOnInsert: {
-                name: catName.trim(),
-                slug,
-                description: `${catName} Platforms`,
-                order: 99,
-                isDefault: false,
-              },
-            },
-            upsert: true,
-          },
-        };
-      });
-    if (ops.length > 0) {
-      await ProductCategory.bulkWrite(ops, { ordered: false });
-    }
+  const distinctCats = await db
+    .selectDistinct({ category: products.category })
+    .from(products);
+
+  const missingOps = distinctCats
+    .map((r) => r.category)
+    .filter((catName): catName is string => Boolean(catName && typeof catName === "string"))
+    .map((catName) => ({
+      name: catName.trim(),
+      slug: catName.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      description: `${catName} Platforms`,
+      order: 99,
+      isDefault: false,
+    }));
+
+  if (missingOps.length > 0) {
+    await db
+      .insert(productCategories)
+      .values(missingOps)
+      .onConflictDoNothing({ target: productCategories.slug });
   }
 }
 
@@ -70,14 +69,17 @@ export async function GET() {
   if (!auth.authorized) return auth.response;
 
   try {
-    await connectToDatabase();
     await ensureDefaultCategories();
 
-    const categories = await ProductCategory.find()
-      .sort({ order: 1, name: 1 })
-      .lean();
+    const categories = await db
+      .select()
+      .from(productCategories)
+      .orderBy(asc(productCategories.order), asc(productCategories.name));
 
-    return NextResponse.json({ success: true, categories });
+    return NextResponse.json({
+      success: true,
+      categories: withLegacyIds(categories),
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to fetch product categories") },
@@ -102,7 +104,6 @@ export async function POST(req: NextRequest) {
     }
 
     const trimmedName = name.trim();
-    // Normalize clean slug
     const cleanSlug = trimmedName
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
@@ -115,44 +116,51 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
-
-    // Check for duplicate name or slug (case-insensitive)
-    // Use escapeRegex to prevent ReDoS attacks from user-supplied category names
-    const existing = await ProductCategory.findOne({
-      $or: [
-        { slug: cleanSlug },
-        { name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, "i") } },
-      ],
-    });
+    const [existing] = await db
+      .select()
+      .from(productCategories)
+      .where(
+        or(
+          eq(productCategories.slug, cleanSlug),
+          ilike(productCategories.name, trimmedName)
+        )
+      )
+      .limit(1);
 
     if (existing) {
       return NextResponse.json(
         {
           error: `Category "${existing.name}" already exists`,
-          category: existing,
+          category: withLegacyId(existing),
         },
         { status: 409 }
       );
     }
 
-    // Determine next order
-    const lastCategory = await ProductCategory.findOne().sort({ order: -1 });
+    const [lastCategory] = await db
+      .select({ order: productCategories.order })
+      .from(productCategories)
+      .orderBy(desc(productCategories.order))
+      .limit(1);
     const nextOrder = (lastCategory?.order || 0) + 1;
 
-    const newCategory = await ProductCategory.create({
-      name: sanitizeText(trimmedName, 100),
-      slug: cleanSlug,
-      description: typeof description === "string" ? sanitizeText(description, 300) : "",
-      order: nextOrder,
-      isDefault: false,
-    });
+    const [newCategory] = await db
+      .insert(productCategories)
+      .values({
+        name: sanitizeText(trimmedName, 100),
+        slug: cleanSlug,
+        description:
+          typeof description === "string" ? sanitizeText(description, 300) : "",
+        order: nextOrder,
+        isDefault: false,
+      })
+      .returning();
 
     revalidatePath("/admin/products");
     revalidatePath("/products");
 
     return NextResponse.json(
-      { success: true, category: newCategory },
+      { success: true, category: withLegacyId(newCategory) },
       { status: 201 }
     );
   } catch (error: unknown) {
@@ -171,15 +179,19 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
 
-    if (!id) {
+    if (!id || !isValidUuid(id)) {
       return NextResponse.json(
-        { error: "Category ID is required" },
+        { error: "Valid category ID is required" },
         { status: 400 }
       );
     }
 
-    await connectToDatabase();
-    const category = await ProductCategory.findById(id);
+    const [category] = await db
+      .select()
+      .from(productCategories)
+      .where(eq(productCategories.id, id))
+      .limit(1);
+
     if (!category) {
       return NextResponse.json(
         { error: "Category not found" },
@@ -187,18 +199,21 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    // Check if any product is currently utilizing this category
-    const count = await Product.countDocuments({ category: category.name });
-    if (count > 0) {
+    const [{ value: usageCount }] = await db
+      .select({ value: count() })
+      .from(products)
+      .where(eq(products.category, category.name));
+
+    if (Number(usageCount) > 0) {
       return NextResponse.json(
         {
-          error: `Cannot delete category "${category.name}" because it is currently assigned to ${count} product(s). Reassign them first.`,
+          error: `Cannot delete category "${category.name}" because it is currently assigned to ${usageCount} product(s). Reassign them first.`,
         },
         { status: 400 }
       );
     }
 
-    await ProductCategory.findByIdAndDelete(id);
+    await db.delete(productCategories).where(eq(productCategories.id, id));
 
     revalidatePath("/admin/products");
     revalidatePath("/products");

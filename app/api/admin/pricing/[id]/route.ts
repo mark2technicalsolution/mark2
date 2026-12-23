@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import PricingTier from "@/models/Pricing";
-import { isValidObjectId, sanitizeText, safeErrorMessage } from "@/lib/validation";
+import { db, withLegacyId } from "@/lib/db";
+import { pricingTiers } from "@/db/schema";
+import { isValidUuid, sanitizeText, safeErrorMessage } from "@/lib/validation";
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
@@ -13,16 +14,28 @@ export async function GET(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid pricing tier ID" }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json(
+        { error: "Invalid pricing tier ID" },
+        { status: 400 }
+      );
     }
 
-    await connectToDatabase();
-    const tier = await PricingTier.findById(id);
+    const [tier] = await db
+      .select()
+      .from(pricingTiers)
+      .where(eq(pricingTiers.id, id))
+      .limit(1);
     if (!tier) {
-      return NextResponse.json({ error: "Pricing tier not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Pricing tier not found" },
+        { status: 404 }
+      );
     }
-    return NextResponse.json({ success: true, pricingTier: tier });
+    return NextResponse.json({
+      success: true,
+      pricingTier: withLegacyId(tier),
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to fetch pricing tier") },
@@ -40,18 +53,24 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid pricing tier ID" }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json(
+        { error: "Invalid pricing tier ID" },
+        { status: 400 }
+      );
     }
 
     const body = await req.json();
-    await connectToDatabase();
+    const allowedUpdates: Partial<typeof pricingTiers.$inferInsert> = {
+      updatedAt: new Date(),
+    };
 
-    const allowedUpdates: Record<string, unknown> = {};
     if (body.name !== undefined) allowedUpdates.name = sanitizeText(body.name, 100);
     if (body.price !== undefined) allowedUpdates.price = sanitizeText(body.price, 50);
-    if (body.period !== undefined) allowedUpdates.period = sanitizeText(body.period, 50);
-    if (body.description !== undefined) allowedUpdates.description = sanitizeText(body.description, 1000);
+    if (body.period !== undefined)
+      allowedUpdates.period = sanitizeText(body.period, 50);
+    if (body.description !== undefined)
+      allowedUpdates.description = sanitizeText(body.description, 1000);
     if (body.features !== undefined && Array.isArray(body.features)) {
       allowedUpdates.features = body.features
         .map((f: any) => {
@@ -65,24 +84,37 @@ export async function PUT(
           }
           return null;
         })
-        .filter(Boolean);
+        .filter((f: any): f is { text: string; included: boolean } => f !== null);
     }
-    if (body.isPopular !== undefined) allowedUpdates.isPopular = Boolean(body.isPopular);
-    if (body.ctaText !== undefined) allowedUpdates.ctaText = sanitizeText(body.ctaText, 50);
-    if (body.ctaHref !== undefined) allowedUpdates.ctaHref = typeof body.ctaHref === "string" ? body.ctaHref.slice(0, 200) : "/contact";
-    if (body.order !== undefined) allowedUpdates.order = typeof body.order === "number" ? body.order : 0;
-    if (body.isActive !== undefined) allowedUpdates.isActive = Boolean(body.isActive);
+    if (body.isPopular !== undefined)
+      allowedUpdates.isPopular = Boolean(body.isPopular);
+    if (body.ctaText !== undefined)
+      allowedUpdates.ctaText = sanitizeText(body.ctaText, 50);
+    if (body.ctaHref !== undefined)
+      allowedUpdates.ctaHref =
+        typeof body.ctaHref === "string" ? body.ctaHref.slice(0, 200) : "/contact";
+    if (body.order !== undefined)
+      allowedUpdates.order = typeof body.order === "number" ? body.order : 0;
+    if (body.isActive !== undefined)
+      allowedUpdates.isActive = Boolean(body.isActive);
 
-    const updated = await PricingTier.findByIdAndUpdate(
-      id,
-      { $set: allowedUpdates },
-      { new: true, runValidators: true }
-    );
+    const [updated] = await db
+      .update(pricingTiers)
+      .set(allowedUpdates)
+      .where(eq(pricingTiers.id, id))
+      .returning();
+
     if (!updated) {
-      return NextResponse.json({ error: "Pricing tier not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Pricing tier not found" },
+        { status: 404 }
+      );
     }
 
-    return NextResponse.json({ success: true, pricingTier: updated });
+    return NextResponse.json({
+      success: true,
+      pricingTier: withLegacyId(updated),
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to update pricing tier") },
@@ -92,7 +124,7 @@ export async function PUT(
 }
 
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
@@ -100,17 +132,29 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid pricing tier ID" }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json(
+        { error: "Invalid pricing tier ID" },
+        { status: 400 }
+      );
     }
 
-    await connectToDatabase();
-    const deleted = await PricingTier.findByIdAndDelete(id);
+    const [deleted] = await db
+      .delete(pricingTiers)
+      .where(eq(pricingTiers.id, id))
+      .returning({ id: pricingTiers.id });
+
     if (!deleted) {
-      return NextResponse.json({ error: "Pricing tier not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Pricing tier not found" },
+        { status: 404 }
+      );
     }
 
-    return NextResponse.json({ success: true, message: "Pricing tier deleted successfully" });
+    return NextResponse.json({
+      success: true,
+      message: "Pricing tier deleted successfully",
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to delete pricing tier") },

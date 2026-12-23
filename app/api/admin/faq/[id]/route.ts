@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import FAQItem from "@/models/FAQ";
-import { isValidObjectId, sanitizeText, safeErrorMessage } from "@/lib/validation";
+import { db, withLegacyId } from "@/lib/db";
+import { faqItems } from "@/db/schema";
+import { isValidUuid, sanitizeText, safeErrorMessage } from "@/lib/validation";
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
@@ -13,16 +14,19 @@ export async function GET(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
+    if (!isValidUuid(id)) {
       return NextResponse.json({ error: "Invalid FAQ ID" }, { status: 400 });
     }
 
-    await connectToDatabase();
-    const faq = await FAQItem.findById(id);
+    const [faq] = await db
+      .select()
+      .from(faqItems)
+      .where(eq(faqItems.id, id))
+      .limit(1);
     if (!faq) {
       return NextResponse.json({ error: "FAQ not found" }, { status: 404 });
     }
-    return NextResponse.json({ success: true, faq });
+    return NextResponse.json({ success: true, faq: withLegacyId(faq) });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to fetch FAQ") },
@@ -40,30 +44,37 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
+    if (!isValidUuid(id)) {
       return NextResponse.json({ error: "Invalid FAQ ID" }, { status: 400 });
     }
 
     const body = await req.json();
-    await connectToDatabase();
+    const allowedUpdates: Partial<typeof faqItems.$inferInsert> = {
+      updatedAt: new Date(),
+    };
 
-    const allowedUpdates: Record<string, unknown> = {};
-    if (body.question !== undefined) allowedUpdates.question = sanitizeText(body.question, 500);
-    if (body.answer !== undefined) allowedUpdates.answer = sanitizeText(body.answer, 5000);
-    if (body.category !== undefined) allowedUpdates.category = sanitizeText(body.category, 100);
-    if (body.order !== undefined) allowedUpdates.order = typeof body.order === "number" ? body.order : 0;
-    if (body.isActive !== undefined) allowedUpdates.isActive = Boolean(body.isActive);
+    if (body.question !== undefined)
+      allowedUpdates.question = sanitizeText(body.question, 500);
+    if (body.answer !== undefined)
+      allowedUpdates.answer = sanitizeText(body.answer, 5000);
+    if (body.category !== undefined)
+      allowedUpdates.category = sanitizeText(body.category, 100);
+    if (body.order !== undefined)
+      allowedUpdates.order = typeof body.order === "number" ? body.order : 0;
+    if (body.isActive !== undefined)
+      allowedUpdates.isActive = Boolean(body.isActive);
 
-    const updated = await FAQItem.findByIdAndUpdate(
-      id,
-      { $set: allowedUpdates },
-      { new: true, runValidators: true }
-    );
+    const [updated] = await db
+      .update(faqItems)
+      .set(allowedUpdates)
+      .where(eq(faqItems.id, id))
+      .returning();
+
     if (!updated) {
       return NextResponse.json({ error: "FAQ not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, faq: updated });
+    return NextResponse.json({ success: true, faq: withLegacyId(updated) });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to update FAQ") },
@@ -73,7 +84,7 @@ export async function PUT(
 }
 
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
@@ -81,17 +92,23 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
+    if (!isValidUuid(id)) {
       return NextResponse.json({ error: "Invalid FAQ ID" }, { status: 400 });
     }
 
-    await connectToDatabase();
-    const deleted = await FAQItem.findByIdAndDelete(id);
+    const [deleted] = await db
+      .delete(faqItems)
+      .where(eq(faqItems.id, id))
+      .returning({ id: faqItems.id });
+
     if (!deleted) {
       return NextResponse.json({ error: "FAQ not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, message: "FAQ deleted successfully" });
+    return NextResponse.json({
+      success: true,
+      message: "FAQ deleted successfully",
+    });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to delete FAQ") },

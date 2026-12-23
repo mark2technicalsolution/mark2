@@ -20,11 +20,12 @@ beforeAll(() => {
 });
 
 describe("validation.ts", () => {
-  it("isValidObjectId rejects 12-char non-hex strings and accepts 24-char hex", () => {
-    expect(isValidObjectId("123456789012")).toBe(false); // 12-char trap!
+  it("isValidObjectId / isValidUuid rejects invalid strings and accepts standard UUIDs", () => {
+    expect(isValidObjectId("123456789012")).toBe(false);
+    expect(isValidObjectId("507f1f77bcf86cd799439011")).toBe(false);
     expect(isValidObjectId("hello-world!")).toBe(false);
-    expect(isValidObjectId("507f1f77bcf86cd799439011")).toBe(true);
-    expect(isValidObjectId("507F1F77BCF86CD799439011")).toBe(true);
+    expect(isValidObjectId("550e8400-e29b-41d4-a716-446655440000")).toBe(true);
+    expect(isValidObjectId("550E8400-E29B-41D4-A716-446655440000")).toBe(true);
     expect(isValidObjectId(null)).toBe(false);
   });
 

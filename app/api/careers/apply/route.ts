@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import Job from "@/models/Job";
-import JobApplication from "@/models/JobApplication";
-import Setting from "@/models/Setting";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { jobApplications, jobs, settings } from "@/db/schema";
 import {
   extractClientIp,
   isValidObjectId,
@@ -140,9 +139,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    await connectToDatabase();
+    const [job] = await db
+      .select()
+      .from(jobs)
+      .where(and(eq(jobs.id, jobId), eq(jobs.status, "open")))
+      .limit(1);
 
-    const job = await Job.findOne({ _id: jobId, status: "open" }).lean();
     if (!job) {
       return NextResponse.json(
         { error: "This job opening is no longer accepting applications" },
@@ -162,33 +164,39 @@ export async function POST(req: NextRequest) {
     const cleanResume = typeof resumeUrl === "string" ? resumeUrl.trim().slice(0, 500) : "";
     const cleanCoverLetter = sanitizeText(coverLetter, 8000);
 
-    const application = await JobApplication.create({
-      jobId: job._id,
-      jobTitle: job.title,
-      jobSlug: job.slug,
-      applicantName: cleanName,
-      email: cleanEmail,
-      phone: cleanPhone,
-      location: cleanLocation,
-      currentRole: cleanCurrentRole,
-      experienceYears: cleanExp,
-      noticePeriod: cleanNotice,
-      portfolioUrl: cleanPortfolio,
-      linkedinUrl: cleanLinkedin,
-      resumeUrl: cleanResume,
-      coverLetter: cleanCoverLetter,
-      status: "new",
-    });
+    const [application] = await db
+      .insert(jobApplications)
+      .values({
+        jobId: job.id,
+        jobTitle: job.title,
+        jobSlug: job.slug,
+        applicantName: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        location: cleanLocation,
+        currentRole: cleanCurrentRole,
+        experienceYears: cleanExp,
+        noticePeriod: cleanNotice,
+        portfolioUrl: cleanPortfolio,
+        linkedinUrl: cleanLinkedin,
+        resumeUrl: cleanResume,
+        coverLetter: cleanCoverLetter,
+        status: "new",
+      })
+      .returning();
 
     logEvent("info", "careers.application.submitted", {
-      applicationId: String(application._id),
+      applicationId: application.id,
       jobSlug: job.slug,
       ipHash: hashIdentifier(ip),
     });
 
-    const settings = await Setting.findOne().select("contactEmail").lean();
+    const [siteSettings] = await db
+      .select({ contactEmail: settings.contactEmail })
+      .from(settings)
+      .limit(1);
     const notifyTo =
-      (settings && typeof settings.contactEmail === "string" && settings.contactEmail) ||
+      (siteSettings && typeof siteSettings.contactEmail === "string" && siteSettings.contactEmail) ||
       process.env.CONTACT_NOTIFICATION_EMAIL ||
       "hello@mark2.in";
 
@@ -201,7 +209,7 @@ export async function POST(req: NextRequest) {
         phone: cleanPhone,
         resumeUrl: cleanResume,
         coverLetter: cleanCoverLetter,
-        applicationId: String(application._id),
+        applicationId: application.id,
       })
     );
 
@@ -209,7 +217,7 @@ export async function POST(req: NextRequest) {
       {
         success: true,
         message: "Your application has been submitted! Our team will review it shortly.",
-        applicationId: application._id,
+        applicationId: application.id,
       },
       { status: 201 }
     );

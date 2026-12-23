@@ -3,12 +3,13 @@
  *
  * Primary: Upstash Redis REST (sliding window via ZREMRANGEBYSCORE/ZADD/ZCARD)
  *          when UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set.
- * Fallback: MongoDB RateLimit collection with E11000 duplicate-key retry.
+ * Fallback: PostgreSQL `rate_limits` table with atomic ON CONFLICT upsert.
  *
  * Supports `failClosed: true` for sensitive endpoints (login, contact, upload).
  */
 
 import { NextResponse } from "next/server";
+import { sql } from "drizzle-orm";
 
 export interface RateLimitOptions {
   failClosed?: boolean;
@@ -100,45 +101,35 @@ async function checkUpstashSlidingWindow(
   };
 }
 
-async function checkMongoRateLimit(
+async function checkPostgresRateLimit(
   key: string,
   maxAttempts: number,
   windowMs: number
 ): Promise<RateLimitResult> {
-  const { connectToDatabase } = await import("@/lib/mongodb");
-  const RateLimit = (await import("@/models/RateLimit")).default;
-
-  await connectToDatabase();
+  const { db } = await import("@/lib/db");
+  const { rateLimits } = await import("@/db/schema");
 
   const now = new Date();
   const windowEnd = new Date(now.getTime() + windowMs);
 
-  const attemptUpsert = async () =>
-    RateLimit.findOneAndUpdate(
-      { key },
-      {
-        $inc: { count: 1 },
-        $setOnInsert: { resetAt: windowEnd },
+  const [entry] = await db
+    .insert(rateLimits)
+    .values({
+      key,
+      count: 1,
+      resetAt: windowEnd,
+    })
+    .onConflictDoUpdate({
+      target: rateLimits.key,
+      set: {
+        count: sql`CASE WHEN ${rateLimits.resetAt} <= ${now} THEN 1 ELSE ${rateLimits.count} + 1 END`,
+        resetAt: sql`CASE WHEN ${rateLimits.resetAt} <= ${now} THEN ${windowEnd} ELSE ${rateLimits.resetAt} END`,
       },
-      {
-        upsert: true,
-        new: true,
-        setDefaultsOnInsert: true,
-      }
-    );
-
-  let entry;
-  try {
-    entry = await attemptUpsert();
-  } catch (err: unknown) {
-    // Handle E11000 race condition when two concurrent requests hit upsert simultaneously
-    const mongoErr = err as { code?: number };
-    if (mongoErr?.code === 11000) {
-      entry = await attemptUpsert();
-    } else {
-      throw err;
-    }
-  }
+    })
+    .returning({
+      count: rateLimits.count,
+      resetAt: rateLimits.resetAt,
+    });
 
   if (!entry) {
     return {
@@ -149,31 +140,15 @@ async function checkMongoRateLimit(
     };
   }
 
-  // If the existing window expired before Mongo TTL purged it, reset it atomically
-  if (entry.resetAt.getTime() <= now.getTime()) {
-    entry = await RateLimit.findOneAndUpdate(
-      { key },
-      { $set: { count: 1, resetAt: windowEnd } },
-      { new: true }
-    );
-    if (!entry) {
-      return {
-        allowed: true,
-        limit: maxAttempts,
-        remaining: maxAttempts - 1,
-        resetAt: windowEnd.getTime(),
-      };
-    }
-  }
-
-  const retryAfterMs = Math.max(entry.resetAt.getTime() - now.getTime(), 0);
+  const resetAtMs = new Date(entry.resetAt).getTime();
+  const retryAfterMs = Math.max(resetAtMs - now.getTime(), 0);
   const allowed = entry.count <= maxAttempts;
 
   return {
     allowed,
     limit: maxAttempts,
     remaining: Math.max(0, maxAttempts - entry.count),
-    resetAt: entry.resetAt.getTime(),
+    resetAt: resetAtMs,
     retryAfterMs: allowed ? undefined : retryAfterMs,
   };
 }
@@ -193,7 +168,7 @@ export async function rateLimit(
     ) {
       return await checkUpstashSlidingWindow(key, maxAttempts, windowMs);
     }
-    return await checkMongoRateLimit(key, maxAttempts, windowMs);
+    return await checkPostgresRateLimit(key, maxAttempts, windowMs);
   } catch (err) {
     console.error(
       `[rateLimit] Provider failed (failClosed=${failClosed}):`,

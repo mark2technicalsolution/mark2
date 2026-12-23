@@ -1,16 +1,13 @@
 import { NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import mongoose from "mongoose";
+import { getPool } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const startedAt = Date.now();
   try {
-    await connectToDatabase();
-    if (mongoose.connection.db) {
-      await mongoose.connection.db.admin().ping();
-    }
+    const pool = getPool();
+    await pool.query("SELECT 1");
     return NextResponse.json(
       {
         status: "ok",

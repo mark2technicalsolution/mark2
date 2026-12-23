@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { requireAdminSession, invalidateUserSessionCache } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import User from "@/models/User";
+import { db } from "@/lib/db";
+import { users } from "@/db/schema";
 import { readJsonWithLimit } from "@/lib/api";
 import { clearSessionCookie, encrypt, setSessionCookie } from "@/lib/auth";
 import { logEvent } from "@/lib/logger";
@@ -36,8 +37,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectToDatabase();
-    const user = await User.findById(auth.session.userId);
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, auth.session.userId))
+      .limit(1);
+
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
@@ -47,20 +52,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Current password is incorrect" }, { status: 401 });
     }
 
-    user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
-    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
-    await user.save();
+    const nextHash = await bcrypt.hash(newPassword, BCRYPT_COST);
+    const nextTokenVersion = (user.tokenVersion ?? 0) + 1;
 
-    invalidateUserSessionCache(user._id.toString());
+    await db
+      .update(users)
+      .set({
+        passwordHash: nextHash,
+        tokenVersion: nextTokenVersion,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, user.id));
 
-    logEvent("info", "auth.password.changed", { userId: user._id.toString() });
+    invalidateUserSessionCache(user.id);
+
+    logEvent("info", "auth.password.changed", { userId: user.id });
 
     const newToken = await encrypt({
-      userId: user._id.toString(),
+      userId: user.id,
       email: user.email,
       role: user.role,
       name: user.name,
-      tokenVersion: user.tokenVersion,
+      tokenVersion: nextTokenVersion,
     });
 
     const res = NextResponse.json({

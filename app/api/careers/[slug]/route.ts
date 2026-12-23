@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import Job from "@/models/Job";
+import { and, eq } from "drizzle-orm";
+import { db, withLegacyId } from "@/lib/db";
+import { jobs } from "@/db/schema";
 import { isValidSlug, safeErrorMessage } from "@/lib/validation";
 
 export async function GET(
@@ -13,13 +14,17 @@ export async function GET(
       return NextResponse.json({ error: "Invalid job slug" }, { status: 400 });
     }
 
-    await connectToDatabase();
-    const job = await Job.findOne({ slug, status: "open" }).lean();
+    const [job] = await db
+      .select()
+      .from(jobs)
+      .where(and(eq(jobs.slug, slug), eq(jobs.status, "open")))
+      .limit(1);
+
     if (!job) {
       return NextResponse.json({ error: "Job opening not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, job });
+    return NextResponse.json({ success: true, job: withLegacyId(job) });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to fetch job opening") },

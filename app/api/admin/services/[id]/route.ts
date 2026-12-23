@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
-import { connectToDatabase } from "@/lib/mongodb";
-import Service from "@/models/Service";
-import { isValidObjectId, safeErrorMessage } from "@/lib/validation";
+import { db, withLegacyId } from "@/lib/db";
+import { services } from "@/db/schema";
+import { isValidUuid, safeErrorMessage } from "@/lib/validation";
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
@@ -13,29 +14,54 @@ export async function GET(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid service ID format" }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json(
+        { error: "Invalid service ID format" },
+        { status: 400 }
+      );
     }
 
-    await connectToDatabase();
-    const service = await Service.findById(id);
+    const [service] = await db
+      .select()
+      .from(services)
+      .where(eq(services.id, id))
+      .limit(1);
     if (!service) {
       return NextResponse.json({ error: "Service not found" }, { status: 404 });
     }
-    return NextResponse.json({ success: true, service });
+    return NextResponse.json({ success: true, service: withLegacyId(service) });
   } catch (error: unknown) {
-    return NextResponse.json({ error: safeErrorMessage(error, "Failed to fetch service") }, { status: 500 });
+    return NextResponse.json(
+      { error: safeErrorMessage(error, "Failed to fetch service") },
+      { status: 500 }
+    );
   }
 }
 
-// Allowed fields for service update — prevents mass assignment
 const ALLOWED_UPDATE_FIELDS = new Set([
-  "title", "slug", "tagline", "heroBadge", "icon",
-  "shortDescription", "fullDescription", "targetAudience",
-  "problemsSolved", "features", "deliverables", "benefits",
-  "process", "technologies", "whyChooseUs", "faqs",
-  "relatedServiceSlugs", "metaTitle", "metaDescription",
-  "keywords", "featuredImage", "order", "isActive",
+  "title",
+  "slug",
+  "tagline",
+  "heroBadge",
+  "icon",
+  "shortDescription",
+  "fullDescription",
+  "targetAudience",
+  "problemsSolved",
+  "features",
+  "deliverables",
+  "benefits",
+  "process",
+  "technologies",
+  "whyChooseUs",
+  "faqs",
+  "relatedServiceSlugs",
+  "metaTitle",
+  "metaDescription",
+  "keywords",
+  "featuredImage",
+  "order",
+  "isActive",
 ]);
 
 export async function PUT(
@@ -47,34 +73,43 @@ export async function PUT(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid service ID format" }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json(
+        { error: "Invalid service ID format" },
+        { status: 400 }
+      );
     }
 
     const body = await req.json();
 
-    // Whitelist fields to prevent mass assignment
-    const sanitizedBody: Record<string, unknown> = {};
+    const sanitizedBody: Record<string, unknown> = { updatedAt: new Date() };
     for (const key of Object.keys(body)) {
       if (ALLOWED_UPDATE_FIELDS.has(key)) {
         sanitizedBody[key] = body[key];
       }
     }
 
-    await connectToDatabase();
-    const updated = await Service.findByIdAndUpdate(id, sanitizedBody, { new: true });
+    const [updated] = await db
+      .update(services)
+      .set(sanitizedBody)
+      .where(eq(services.id, id))
+      .returning();
+
     if (!updated) {
       return NextResponse.json({ error: "Service not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, service: updated });
+    return NextResponse.json({ success: true, service: withLegacyId(updated) });
   } catch (error: unknown) {
-    return NextResponse.json({ error: safeErrorMessage(error, "Failed to update service") }, { status: 500 });
+    return NextResponse.json(
+      { error: safeErrorMessage(error, "Failed to update service") },
+      { status: 500 }
+    );
   }
 }
 
 export async function DELETE(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
@@ -82,18 +117,30 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    if (!isValidObjectId(id)) {
-      return NextResponse.json({ error: "Invalid service ID format" }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json(
+        { error: "Invalid service ID format" },
+        { status: 400 }
+      );
     }
 
-    await connectToDatabase();
-    const deleted = await Service.findByIdAndDelete(id);
+    const [deleted] = await db
+      .delete(services)
+      .where(eq(services.id, id))
+      .returning({ id: services.id });
+
     if (!deleted) {
       return NextResponse.json({ error: "Service not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, message: "Service deleted successfully" });
+    return NextResponse.json({
+      success: true,
+      message: "Service deleted successfully",
+    });
   } catch (error: unknown) {
-    return NextResponse.json({ error: safeErrorMessage(error, "Failed to delete service") }, { status: 500 });
+    return NextResponse.json(
+      { error: safeErrorMessage(error, "Failed to delete service") },
+      { status: 500 }
+    );
   }
 }

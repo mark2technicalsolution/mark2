@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectToDatabase } from "@/lib/mongodb";
-import Job from "@/models/Job";
-import { escapeRegex, safeErrorMessage } from "@/lib/validation";
+import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { db, withLegacyIds } from "@/lib/db";
+import { jobs } from "@/db/schema";
+import { safeErrorMessage } from "@/lib/validation";
 
 export async function GET(req: NextRequest) {
   try {
@@ -13,41 +14,52 @@ export async function GET(req: NextRequest) {
     const experienceLevel = searchParams.get("experienceLevel")?.trim() || "";
     const location = searchParams.get("location")?.trim() || "";
 
-    await connectToDatabase();
-
-    const filter: Record<string, unknown> = { status: "open" };
+    const conditions = [eq(jobs.status, "open")];
 
     if (department && department !== "all") {
-      filter.department = department;
+      conditions.push(eq(jobs.department, department));
     }
     if (workMode && workMode !== "all") {
-      filter.workMode = workMode;
+      conditions.push(eq(jobs.workMode, workMode as "Remote" | "Hybrid" | "On-site"));
     }
     if (employmentType && employmentType !== "all") {
-      filter.employmentType = employmentType;
+      conditions.push(
+        eq(
+          jobs.employmentType,
+          employmentType as "Full-time" | "Part-time" | "Contract" | "Internship"
+        )
+      );
     }
     if (experienceLevel && experienceLevel !== "all") {
-      filter.experienceLevel = experienceLevel;
+      conditions.push(
+        eq(
+          jobs.experienceLevel,
+          experienceLevel as "Entry Level" | "Mid Level" | "Senior" | "Lead / Principal"
+        )
+      );
     }
     if (location && location !== "all") {
-      filter.location = { $regex: escapeRegex(location), $options: "i" };
+      conditions.push(ilike(jobs.location, `%${location}%`));
     }
     if (q) {
-      const regex = new RegExp(escapeRegex(q), "i");
-      filter.$or = [
-        { title: regex },
-        { summary: regex },
-        { department: regex },
-        { location: regex },
-        { skills: regex },
-      ];
+      const pattern = `%${q}%`;
+      const qFilter = or(
+        ilike(jobs.title, pattern),
+        ilike(jobs.summary, pattern),
+        ilike(jobs.department, pattern),
+        ilike(jobs.location, pattern),
+        sql`${jobs.skills}::text ILIKE ${pattern}`
+      );
+      if (qFilter) conditions.push(qFilter);
     }
 
-    const jobs = await Job.find(filter)
-      .sort({ isFeatured: -1, order: 1, createdAt: -1 })
-      .lean();
+    const result = await db
+      .select()
+      .from(jobs)
+      .where(and(...conditions))
+      .orderBy(desc(jobs.isFeatured), asc(jobs.order), desc(jobs.createdAt));
 
-    return NextResponse.json({ success: true, jobs });
+    return NextResponse.json({ success: true, jobs: withLegacyIds(result) });
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeErrorMessage(error, "Failed to fetch job openings") },
