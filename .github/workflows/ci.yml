@@ -42,5 +42,9 @@ jobs:
             cd "${{ secrets.DEPLOY_PATH || '/opt/kes-denge' }}"
             git fetch origin main
             git reset --hard origin/main
-            docker compose -f docker-compose.yml -f docker-compose.server.yml up -d --build
+            docker compose up -d --build
+            DB_NET=$(docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' erp-db 2>/dev/null | awk '{print $1}' || true)
+            if [ -n "$DB_NET" ]; then
+              docker network connect "$DB_NET" kes-denge-web 2>/dev/null || true
+            fi
             docker image prune -f
