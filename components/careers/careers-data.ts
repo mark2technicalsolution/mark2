@@ -195,15 +195,6 @@ export const LIFE_GALLERY = [
   },
 ];
 
-export interface EmployeeTestimonial {
-  name: string;
-  designation: string;
-  initials: string;
-  quote: string;
-}
-
-export const EMPLOYEE_TESTIMONIALS: EmployeeTestimonial[] = [];
-
 export const CAREER_FAQS = [
   {
     question: "How does the application process work?",
