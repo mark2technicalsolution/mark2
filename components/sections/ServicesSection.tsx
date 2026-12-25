@@ -99,21 +99,28 @@ export function ServicesSection({
   const activeServices = servicesData.filter((s) => s.isActive !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || activeServices.length === 0) return;
 
-    gsap.to(".service-card", {
-      y: 0,
-      opacity: 1,
-      duration: 0.8,
-      stagger: 0.1,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top 70%",
-        toggleActions: "play reverse play reverse",
-      }
-    });
-  }, []);
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>(".service-card");
+      if (cards.length === 0) return;
+
+      gsap.to(cards, {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 70%",
+          toggleActions: "play reverse play reverse",
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [activeServices.length]);
 
   return (
     <section

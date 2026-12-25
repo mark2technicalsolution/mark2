@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Globe, MessageSquare, Link as LinkIcon, Share2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Globe, MessageSquare, Link as LinkIcon, Share2 } from "lucide-react";
 import { FooterMarquee } from "./FooterMarquee";
 import { getSettingsData } from "@/lib/db-helpers";
 
@@ -139,9 +139,30 @@ export async function Footer() {
       {/* GSAP Marquee */}
       <FooterMarquee />
 
-      <div className="container-site flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-text-muted text-center sm:text-left">
-        <p>{copyright}</p>
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+      <div className="container-site grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-sm text-text-muted">
+        <p className="text-center md:text-left whitespace-nowrap">{copyright}</p>
+
+        <div className="flex justify-center">
+          <a
+            href="https://services.rozanaupdates.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-1 border border-[var(--color-border-accent)] shadow-[0_2px_12px_rgba(201,169,110,0.14)] hover:border-[var(--color-accent)] hover:shadow-[0_4px_20px_rgba(201,169,110,0.28)] transition-all duration-300 whitespace-nowrap"
+          >
+            <span className="text-[10px] font-semibold tracking-[0.12em] uppercase text-text-muted">
+              Powered by
+            </span>
+            <span className="text-[13px] font-bold tracking-tight text-text-primary group-hover:text-[var(--color-accent-dark)] transition-colors">
+              Rozanaupdates
+            </span>
+            <ArrowRight
+              size={13}
+              className="text-[var(--color-accent-dark)] transition-transform duration-300 group-hover:translate-x-0.5"
+            />
+          </a>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center md:justify-end gap-4 sm:gap-6 whitespace-nowrap">
           <Link href="/privacy" className="hover:text-text-primary transition-colors">Privacy Policy</Link>
           <Link href="/terms" className="hover:text-text-primary transition-colors">Terms & Conditions</Link>
         </div>
