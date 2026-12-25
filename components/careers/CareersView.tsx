@@ -6,7 +6,6 @@ import type { CompanyInfo } from "./careers-data";
 import { CareersHero } from "./CareersHero";
 import { CareersOpenPositions } from "./CareersOpenPositions";
 import { CareersCultureSections } from "./CareersCultureSections";
-import { CareersTestimonials } from "./CareersTestimonials";
 import { CareersFAQ } from "./CareersFAQ";
 
 interface CareersViewProps {
@@ -141,7 +140,6 @@ export function CareersView({ initialJobs, company }: CareersViewProps) {
       />
 
       <CareersCultureSections company={company} />
-      <CareersTestimonials />
       <CareersFAQ />
     </div>
   );

@@ -7,6 +7,8 @@ import { EMPLOYEE_TESTIMONIALS } from "./careers-data";
 export function CareersTestimonials() {
   const [testimonialIdx, setTestimonialIdx] = useState(0);
 
+  if (EMPLOYEE_TESTIMONIALS.length === 0) return null;
+
   return (
     <section className="section-padding border-b border-[var(--color-border)]">
       <div className="container-site space-y-10">

@@ -85,7 +85,7 @@ export const BENEFITS_PERKS = [
     icon: HeartPulse,
     title: "Health Insurance",
     description:
-      "Comprehensive medical coverage for you and your family for peace of mind (placeholder policy details).",
+      "Comprehensive medical coverage for you and your family for peace of mind.",
   },
   {
     icon: CalendarIconProxy(),
@@ -195,29 +195,14 @@ export const LIFE_GALLERY = [
   },
 ];
 
-export const EMPLOYEE_TESTIMONIALS = [
-  {
-    name: "Aarav Mehta (Sample)",
-    designation: "Senior Full-Stack Engineer",
-    initials: "AM",
-    quote:
-      "The level of ownership here is unmatched. Within my first month, I was architecting production Next.js modules and collaborating directly with leadership.",
-  },
-  {
-    name: "Priya Nair (Sample)",
-    designation: "Lead Product Designer",
-    initials: "PN",
-    quote:
-      "Design and engineering genuinely respect each other. We have the space to iterate on typography, motion, and usability without rushing out half-baked work.",
-  },
-  {
-    name: "Rohan Verma (Sample)",
-    designation: "Backend & Cloud Architect",
-    initials: "RV",
-    quote:
-      "Flexible hours and async communication mean I can do my best deep work while still feeling deeply connected to a sharp, supportive team.",
-  },
-];
+export interface EmployeeTestimonial {
+  name: string;
+  designation: string;
+  initials: string;
+  quote: string;
+}
+
+export const EMPLOYEE_TESTIMONIALS: EmployeeTestimonial[] = [];
 
 export const CAREER_FAQS = [
   {
