@@ -172,15 +172,18 @@ export async function proxy(request: NextRequest) {
     scriptSrc = "script-src 'self' 'unsafe-inline'";
   }
 
+  const captchaOrigin = !isAdminPage && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+    ? "https://challenges.cloudflare.com"
+    : "";
   const csp = [
     "default-src 'self'",
-    scriptSrc,
+    captchaOrigin ? `${scriptSrc} ${captchaOrigin}` : scriptSrc,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://placehold.co",
     "media-src 'self' blob: https://res.cloudinary.com",
     "connect-src 'self'",
-    "frame-src 'none'",
+    captchaOrigin ? `frame-src ${captchaOrigin}` : "frame-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

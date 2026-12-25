@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import crypto from "crypto";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { messages, settings } from "@/db/schema";
 import {
   extractClientIp,
-  isValidEmail,
-  isNonEmptyString,
   sanitizeText,
-  safeErrorMessage,
 } from "@/lib/validation";
 import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 import { logEvent, hashIdentifier } from "@/lib/logger";
+import { contactSubmissionSchema } from "@/lib/schemas";
 
 const MAX_CONTACT_BODY_BYTES = 16 * 1024; // 16 KB
 
@@ -110,13 +108,7 @@ export async function POST(req: NextRequest) {
       contentType.includes("multipart/form-data");
     let body: Record<string, unknown> = {};
 
-    if (contentType.includes("application/json")) {
-      const raw = await req.text();
-      if (Buffer.byteLength(raw, "utf8") > MAX_CONTACT_BODY_BYTES) {
-        return NextResponse.json({ error: "Request body too large" }, { status: 413 });
-      }
-      body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    } else if (isFormSubmit) {
+    if (isFormSubmit) {
       const formData = await req.formData();
       body = Object.fromEntries(formData.entries());
     } else {
@@ -124,7 +116,13 @@ export async function POST(req: NextRequest) {
       if (Buffer.byteLength(raw, "utf8") > MAX_CONTACT_BODY_BYTES) {
         return NextResponse.json({ error: "Request body too large" }, { status: 413 });
       }
-      body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+      try {
+        const value: unknown = JSON.parse(raw);
+        if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error();
+        body = value as Record<string, unknown>;
+      } catch {
+        return NextResponse.json({ error: "Expected a JSON object." }, { status: 400 });
+      }
     }
 
     const {
@@ -146,7 +144,7 @@ export async function POST(req: NextRequest) {
         : null;
     const isTooFast = elapsedMs !== null && Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs < 1500;
 
-    if (honeypot || isTooFast) {
+    if (honeypot) {
       if (isFormSubmit) {
         return NextResponse.redirect(new URL("/contact?submitted=true", req.url), 303);
       }
@@ -154,6 +152,11 @@ export async function POST(req: NextRequest) {
         { success: true, message: "Inquiry received successfully. We will get back to you shortly!" },
         { status: 201 }
       );
+    }
+
+    if (isTooFast) {
+      if (isFormSubmit) return NextResponse.redirect(new URL("/contact?error=too_fast", req.url), 303);
+      return NextResponse.json({ error: "Please wait a moment and submit again." }, { status: 429 });
     }
 
     // Optional Turnstile CAPTCHA check when TURNSTILE_SECRET_KEY is configured
@@ -170,57 +173,70 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Validation
-    if (!isNonEmptyString(name, 100)) {
+    // Schema validation (Zod) — keeps existing form-redirect UX intact
+    const parsedContact = contactSubmissionSchema.safeParse({
+      name: typeof name === "string" ? name : "",
+      email: typeof email === "string" ? email : "",
+      phone: typeof phone === "string" ? phone : "",
+      projectType: typeof projectType === "string" && projectType.trim() ? projectType : "web",
+      budgetRange: typeof budgetRange === "string" && budgetRange.trim() ? budgetRange : "₹1L - ₹5L",
+      message: typeof message === "string" ? message : "",
+      honeypot: typeof honeypot === "string" ? honeypot : "",
+      formLoadedAt:
+        typeof formLoadedAt === "number" || typeof formLoadedAt === "string"
+          ? formLoadedAt
+          : undefined,
+      turnstileToken: typeof turnstileToken === "string" ? turnstileToken : undefined,
+    });
+
+    if (!parsedContact.success) {
+      const firstIssue = parsedContact.error.issues[0];
+      const field = firstIssue?.path?.[0];
       if (isFormSubmit) {
-        return NextResponse.redirect(new URL("/contact?error=invalid_name", req.url), 303);
+        const code =
+          field === "email"
+            ? "invalid_email"
+            : field === "message"
+              ? "invalid_message"
+              : "invalid_name";
+        return NextResponse.redirect(new URL(`/contact?error=${code}`, req.url), 303);
       }
       return NextResponse.json(
-        { error: "Please enter a valid name (up to 100 characters)." },
+        { error: firstIssue?.message || "Invalid contact form submission." },
         { status: 400 }
       );
     }
 
-    if (!isValidEmail(email)) {
-      if (isFormSubmit) {
-        return NextResponse.redirect(new URL("/contact?error=invalid_email", req.url), 303);
-      }
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 }
-      );
-    }
+    const fields = parsedContact.data;
+    const sanitizedName = sanitizeText(fields.name, 100);
+    const sanitizedEmail = fields.email.toLowerCase();
+    const sanitizedPhone = sanitizeText(fields.phone, 50);
+    const sanitizedProjectType = sanitizeText(fields.projectType, 100);
+    const sanitizedBudget = sanitizeText(fields.budgetRange, 100);
+    const sanitizedMessage = sanitizeText(fields.message, 5000);
 
-    if (!isNonEmptyString(message, 5000)) {
-      if (isFormSubmit) {
-        return NextResponse.redirect(new URL("/contact?error=invalid_message", req.url), 303);
-      }
-      return NextResponse.json(
-        { error: "Message is required (up to 5,000 characters)." },
-        { status: 400 }
-      );
-    }
+    // Serialize identical enquiries. A rolled-back insert must remain retryable.
+    const newMessage = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${JSON.stringify([sanitizedEmail, sanitizedMessage])}::text, 0))`);
+      const [existing] = await tx.select({ id: messages.id }).from(messages).where(and(
+        eq(messages.email, sanitizedEmail),
+        eq(messages.message, sanitizedMessage),
+        gte(messages.createdAt, sql`now() - interval '10 minutes'`),
+      )).limit(1);
+      if (existing) return null;
 
-    // Sanitization (plain text, preserves < and > characters)
-    const sanitizedName = sanitizeText(name, 100);
-    const sanitizedEmail = String(email).trim().toLowerCase().slice(0, 254);
-    const sanitizedPhone = phone ? sanitizeText(phone, 50) : "";
-    const sanitizedProjectType = isNonEmptyString(projectType, 100)
-      ? sanitizeText(projectType, 100)
-      : "web";
-    const sanitizedBudget = isNonEmptyString(budgetRange, 100)
-      ? sanitizeText(budgetRange, 100)
-      : "₹1L - ₹5L";
-    const sanitizedMessage = sanitizeText(message, 5000);
-
-    // Duplicate-submission check (same email + message hash within 10 min)
-    const dupHash = crypto
-      .createHash("sha256")
-      .update(`${sanitizedEmail}:${sanitizedMessage}`)
-      .digest("hex")
-      .slice(0, 24);
-    const dupCheck = await rateLimit(`contact-dup:${dupHash}`, 1, 10 * 60 * 1000);
-    if (!dupCheck.allowed) {
+      const [created] = await tx.insert(messages).values({
+        name: sanitizedName,
+        email: sanitizedEmail,
+        phone: sanitizedPhone,
+        projectType: sanitizedProjectType,
+        budgetRange: sanitizedBudget,
+        message: sanitizedMessage,
+        status: "new",
+      }).returning({ id: messages.id });
+      return created;
+    });
+    if (!newMessage) {
       if (isFormSubmit) {
         return NextResponse.redirect(new URL("/contact?submitted=true", req.url), 303);
       }
@@ -233,28 +249,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [currentSettings] = await db
-      .select({ contactEmail: settings.contactEmail })
-      .from(settings)
-      .limit(1);
-    const destinationEmail =
-      process.env.CONTACT_NOTIFICATION_EMAIL ||
-      currentSettings?.contactEmail ||
-      "hello@mark2.in";
-
-    const [newMessage] = await db
-      .insert(messages)
-      .values({
-        name: sanitizedName,
-        email: sanitizedEmail,
-        phone: sanitizedPhone,
-        projectType: sanitizedProjectType,
-        budgetRange: sanitizedBudget,
-        message: sanitizedMessage,
-        status: "new",
-      })
-      .returning();
-
     logEvent("info", "contact.inquiry.created", {
       leadId: newMessage.id,
       emailHash: hashIdentifier(sanitizedEmail),
@@ -262,6 +256,9 @@ export async function POST(req: NextRequest) {
 
     // Non-blocking email notification via Next.js after()
     after(async () => {
+      if (!process.env.RESEND_API_KEY) return;
+      const [currentSettings] = await db.select({ contactEmail: settings.contactEmail }).from(settings).limit(1);
+      const destinationEmail = process.env.CONTACT_NOTIFICATION_EMAIL || currentSettings?.contactEmail || "hello@mark2.in";
       await sendResendNotification({
         to: destinationEmail,
         name: sanitizedName,
@@ -285,8 +282,8 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (error: unknown) {
-    const errorMsg = safeErrorMessage(error, "Failed to submit inquiry. Please try again.");
+  } catch {
+    const errorMsg = "Failed to submit inquiry. Please try again.";
     const contentType = req.headers.get("content-type") || "";
     if (
       contentType.includes("application/x-www-form-urlencoded") ||

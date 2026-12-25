@@ -37,6 +37,20 @@ const safeUrlString = (maxLength = 1000) =>
 const safeOptionalUrlString = (maxLength = 1000) =>
   safeUrlString(maxLength).optional().or(z.literal(""));
 
+export const contactSubmissionSchema = z
+  .object({
+    name: z.string().trim().min(1, "Please enter a valid name").max(100),
+    email: z.string().trim().email("Please enter a valid email address").max(254),
+    phone: z.string().trim().max(50).optional().default(""),
+    projectType: z.string().trim().min(1).max(100).optional().default("web"),
+    budgetRange: z.string().trim().min(1).max(100).optional().default("₹1L - ₹5L"),
+    message: z.string().trim().min(1, "Message is required").max(5000),
+    honeypot: z.string().max(500).optional().default(""),
+    formLoadedAt: z.union([z.number(), z.string()]).optional(),
+    turnstileToken: z.string().max(4000).optional(),
+  })
+  .strict();
+
 export const settingsUpdateSchema = z
   .object({
     siteName: z.string().trim().min(1).max(100).optional(),

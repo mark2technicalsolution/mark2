@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { Button } from "@/components/ui/Button";
+import { ContactCaptcha } from "./ContactCaptcha";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { Mail, Phone, MapPin, ArrowRight } from "lucide-react";
 
@@ -65,15 +66,59 @@ interface ContactSectionProps {
   headingTag?: "h1" | "h2";
 }
 
+const DEFAULT_PROJECT_TYPES = [
+  { value: "web", label: "Web Application" },
+  { value: "mobile", label: "Mobile App" },
+  { value: "erp", label: "ERP / SaaS System" },
+  { value: "ai", label: "AI Automation" },
+  { value: "other", label: "Other" },
+];
+
+const DEFAULT_BUDGET_RANGES = [
+  { value: "₹50k - ₹1L", label: "₹50k - ₹1L" },
+  { value: "₹1L - ₹5L", label: "₹1L - ₹5L" },
+  { value: "₹5L - ₹25L", label: "₹5L - ₹25L" },
+  { value: "₹25L+", label: "₹25L+" },
+  { value: "custom", label: "Custom Retainer" },
+];
+
 export function ContactSection({ settingsData, headingTag = "h2" }: ContactSectionProps) {
   const { ref, isVisible } = useScrollReveal({ delay: 0.1 });
+
+  const cfg = settingsData?.footer;
+  const projectTypes: Array<{ value: string; label: string }> =
+    Array.isArray(cfg?.contactProjectTypes) && cfg.contactProjectTypes.length > 0
+      ? cfg.contactProjectTypes
+      : DEFAULT_PROJECT_TYPES;
+  const budgetRanges: Array<{ value: string; label: string }> =
+    Array.isArray(cfg?.contactBudgetRanges) && cfg.contactBudgetRanges.length > 0
+      ? cfg.contactBudgetRanges
+      : DEFAULT_BUDGET_RANGES;
+
+  const badgeText = cfg?.contactBadge || "Get in Touch";
+  const headlineText = cfg?.contactHeadline || "Let's build something";
+  const headlineAccent = cfg?.contactHeadlineAccent || "exceptional.";
+  const subtitleText =
+    cfg?.contactSubtitle ||
+    "Whether you have a fully documented spec or just a concept on a napkin, we're ready to engineer it into reality.";
+  const formTitle = cfg?.contactFormTitle || "Start a Project";
+  const formSubtitle =
+    cfg?.contactFormSubtitle ||
+    "Fill out the form below and we'll get back to you within 24 hours.";
+  const submitText = cfg?.contactSubmitText || "Submit Project Inquiry";
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    projectType: "web",
-    budgetRange: "₹1L - ₹5L",
+    projectType: projectTypes[0]?.value || "web",
+    budgetRange: budgetRanges[1]?.value || budgetRanges[0]?.value || "₹1L - ₹5L",
     message: "",
+    honeypot: "",
   });
+  const [formLoadedAt, setFormLoadedAt] = useState<number | undefined>(undefined);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
+  const captchaSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -84,8 +129,10 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
 
   // Allowlist of error codes mapped to static messages (prevents reflected content spoofing)
   useEffect(() => {
+    setFormLoadedAt(Date.now());
     if (typeof window !== "undefined") {
       const ERROR_MESSAGES: Record<string, string> = {
+        too_fast: "Please wait a moment and submit again.",
         invalid_name: "Please enter a valid name (up to 100 characters).",
         invalid_email: "Please enter a valid email address.",
         invalid_message: "Message is required (up to 5,000 characters).",
@@ -113,7 +160,7 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, formLoadedAt, turnstileToken: captchaToken }),
       });
 
       const data = await res.json();
@@ -125,13 +172,17 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
       setFormData({
         name: "",
         email: "",
-        projectType: "web",
-        budgetRange: "₹1L - ₹5L",
+        projectType: projectTypes[0]?.value || "web",
+        budgetRange: budgetRanges[1]?.value || budgetRanges[0]?.value || "₹1L - ₹5L",
         message: "",
+        honeypot: "",
       });
+      setFormLoadedAt(Date.now());
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred.");
     } finally {
+      setCaptchaToken("");
+      setCaptchaAttempt(attempt => attempt + 1);
       setLoading(false);
     }
   };
@@ -154,20 +205,20 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--color-accent)] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-accent)]"></span>
               </span>
-              <span className="text-[11px] sm:text-xs uppercase tracking-widest text-text-secondary font-medium">Get in Touch</span>
+              <span className="text-[11px] sm:text-xs uppercase tracking-widest text-text-secondary font-medium">{badgeText}</span>
             </div>
             
             {(() => {
               const Tag = headingTag;
               return (
                 <Tag className="font-display text-4xl sm:text-5xl lg:text-6xl text-text-primary tracking-tight mb-4 sm:mb-6 leading-[1.04]">
-                  Let's build something <br />
-                  <span className="text-[var(--color-accent)] italic font-light">exceptional.</span>
+                  {headlineText} <br />
+                  <span className="text-[var(--color-accent)] italic font-light">{headlineAccent}</span>
                 </Tag>
               );
             })()}
             <p className="text-base sm:text-lg text-text-secondary mb-8 sm:mb-12 font-light leading-relaxed">
-              Whether you have a fully documented spec or just a concept on a napkin, we're ready to engineer it into reality.
+              {subtitleText}
             </p>
             
             <div className="flex flex-col gap-3 sm:gap-4 w-full">
@@ -207,12 +258,25 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                 onSubmit={handleSubmit}
               >
                 <div className="mb-6 sm:mb-8">
-                  <h3 className="text-xl sm:text-2xl font-bold text-text-primary mb-2">Start a Project</h3>
-                  <p className="text-text-secondary text-sm">Fill out the form below and we'll get back to you within 24 hours.</p>
+                  <h3 className="text-xl sm:text-2xl font-bold text-text-primary mb-2">{formTitle}</h3>
+                  <p className="text-text-secondary text-sm">{formSubtitle}</p>
                 </div>
 
+                {/* Anti-spam honeypot & time-trap */}
+                <input
+                  type="text"
+                  name="honeypot"
+                  value={formData.honeypot}
+                  onChange={(e) => setFormData({ ...formData, honeypot: e.target.value })}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+                <input type="hidden" name="formLoadedAt" value={formLoadedAt ?? ""} />
+
                 {success && (
-                  <div className="mb-6 sm:mb-8 p-4 rounded-xl sm:rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 text-sm font-medium flex items-center gap-3">
+                  <div role="status" className="mb-6 sm:mb-8 p-4 rounded-xl sm:rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 text-sm font-medium flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
                       <svg className="w-5 h-5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -223,7 +287,7 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                 )}
 
                 {error && (
-                  <div className="mb-6 sm:mb-8 p-4 rounded-xl sm:rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 text-sm font-medium">
+                  <div role="alert" className="mb-6 sm:mb-8 p-4 rounded-xl sm:rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 text-sm font-medium">
                     {error}
                   </div>
                 )}
@@ -239,7 +303,7 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                       name="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="John Doe"
+                      placeholder="Your full name"
                       required
                       className="w-full px-4 py-3 sm:py-3.5 bg-surface-2 hover:bg-surface-2/80 border border-[var(--color-border)] rounded-xl text-text-primary text-sm sm:text-base placeholder-text-muted/60 focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)] transition-all min-h-[48px]"
                     />
@@ -255,7 +319,7 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                       name="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="john@company.com"
+                      placeholder="you@company.com"
                       required
                       className="w-full px-4 py-3 sm:py-3.5 bg-surface-2 hover:bg-surface-2/80 border border-[var(--color-border)] rounded-xl text-text-primary text-sm sm:text-base placeholder-text-muted/60 focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)] transition-all min-h-[48px]"
                     />
@@ -272,13 +336,7 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                       name="projectType"
                       value={formData.projectType}
                       onChange={(val) => setFormData({ ...formData, projectType: val })}
-                      options={[
-                        { value: "web", label: "Web Application" },
-                        { value: "mobile", label: "Mobile App" },
-                        { value: "erp", label: "ERP / SaaS System" },
-                        { value: "ai", label: "AI Automation" },
-                        { value: "other", label: "Other" },
-                      ]}
+                      options={projectTypes}
                     />
                   </div>
 
@@ -291,13 +349,7 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                       name="budgetRange"
                       value={formData.budgetRange}
                       onChange={(val) => setFormData({ ...formData, budgetRange: val })}
-                      options={[
-                        { value: "₹50k - ₹1L", label: "₹50k - ₹1L" },
-                        { value: "₹1L - ₹5L", label: "₹1L - ₹5L" },
-                        { value: "₹5L - ₹25L", label: "₹5L - ₹25L" },
-                        { value: "₹25L+", label: "₹25L+" },
-                        { value: "custom", label: "Custom Retainer" },
-                      ]}
+                      options={budgetRanges}
                     />
                   </div>
                 </div>
@@ -318,14 +370,17 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                   />
                 </div>
                 
+                {captchaSiteKey && (
+                  <ContactCaptcha key={captchaAttempt} siteKey={captchaSiteKey} onToken={setCaptchaToken} />
+                )}
                 <Button 
                   type="submit" 
-                  disabled={loading}
+                  disabled={loading || Boolean(captchaSiteKey && !captchaToken)}
                   aria-label="Submit project inquiry form"
                   className="w-full justify-center h-12 sm:h-14 text-sm sm:text-base rounded-full bg-text-primary text-white hover:bg-text-secondary cursor-pointer" 
                   size="lg"
                 >
-                  {loading ? "Sending Message..." : "Submit Project Inquiry"}
+                  {loading ? "Sending Message..." : submitText}
                   <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2" />
                 </Button>
 
