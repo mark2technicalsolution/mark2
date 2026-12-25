@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { MetadataRoute } from 'next';
 import { SEO_CONFIG } from '@/lib/seo';
 import {
@@ -48,13 +49,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const [portfolioItems, teamMembers, products, services, clients, blogPosts, jobs] =
       await Promise.all([
-        getPortfolioData(),
-        getTeamData(),
-        getProductsData(),
-        getServicesData(),
-        getClientsData(),
-        getBlogsData(),
-        getJobsData(),
+        getPortfolioData(true),
+        getTeamData(true),
+        getProductsData(true),
+        getServicesData(true),
+        getClientsData(true),
+        getBlogsData(true),
+        getJobsData(true),
       ]);
 
     portfolioUrls = (portfolioItems || []).map((item: PortfolioItem) => ({
@@ -135,8 +136,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.6,
     }));
-  } catch (err) {
-    console.error('Failed to generate dynamic sitemap URLs during build:', err);
+  } catch (error) {
+    await connection();
+    throw error;
   }
 
   return [

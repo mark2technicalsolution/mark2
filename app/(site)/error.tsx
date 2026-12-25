@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/Button";
 
 export default function SiteError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     // Log the error to an error reporting service or console
@@ -39,12 +39,12 @@ export default function SiteError({
         </h2>
 
         <p className="text-text-secondary mb-8 text-sm sm:text-base">
-          We encountered an unexpected error while loading this page. Our team has been notified.
+          We encountered an unexpected error while loading this page. Please try again.
         </p>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 w-full sm:w-auto">
           <button
-            onClick={() => reset()}
+            onClick={() => retry()}
             className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-medium transition-colors text-sm shadow-[0_0_20px_rgba(16,185,129,0.3)] inline-flex items-center justify-center"
           >
             Try again

@@ -25,7 +25,7 @@ import {
 } from "@/db/schema";
 import { slugify } from "@/lib/utils";
 
-export const getServicesData = cache(async (): Promise<Service[]> => {
+export const getServicesData = cache(async (required = false): Promise<Service[]> => {
   try {
     const data = await db
       .select()
@@ -33,13 +33,13 @@ export const getServicesData = cache(async (): Promise<Service[]> => {
       .where(eq(services.isActive, true))
       .orderBy(asc(services.order), asc(services.createdAt));
     return withLegacyIds<Service>(data);
-  } catch (err) {
-    console.error("Failed to fetch services data from DB:", err);
+  } catch {
+    if (required) throw new Error("The services catalogue is temporarily unavailable.");
     return [];
   }
 });
 
-export const getProductsData = cache(async (): Promise<Product[]> => {
+export const getProductsData = cache(async (required = false): Promise<Product[]> => {
   try {
     const data = await db
       .select()
@@ -47,13 +47,13 @@ export const getProductsData = cache(async (): Promise<Product[]> => {
       .where(eq(products.isActive, true))
       .orderBy(asc(products.order), desc(products.createdAt));
     return withLegacyIds<Product>(data);
-  } catch (err) {
-    console.error("Failed to fetch products data from DB:", err);
+  } catch {
+    if (required) throw new Error("The products catalogue is temporarily unavailable.");
     return [];
   }
 });
 
-export const getPortfolioData = cache(async (): Promise<PortfolioItem[]> => {
+export const getPortfolioData = cache(async (required = false): Promise<PortfolioItem[]> => {
   try {
     const data = await db
       .select()
@@ -61,13 +61,13 @@ export const getPortfolioData = cache(async (): Promise<PortfolioItem[]> => {
       .where(eq(portfolioItems.isActive, true))
       .orderBy(asc(portfolioItems.order), desc(portfolioItems.createdAt));
     return withLegacyIds<PortfolioItem>(data);
-  } catch (err) {
-    console.error("Failed to fetch portfolio data from DB:", err);
+  } catch {
+    if (required) throw new Error("The portfolio catalogue is temporarily unavailable.");
     return [];
   }
 });
 
-export const getTeamData = cache(async (): Promise<TeamMember[]> => {
+export const getTeamData = cache(async (required = false): Promise<TeamMember[]> => {
   try {
     const data = await db
       .select()
@@ -75,13 +75,13 @@ export const getTeamData = cache(async (): Promise<TeamMember[]> => {
       .where(eq(teamMembers.isActive, true))
       .orderBy(asc(teamMembers.order), asc(teamMembers.createdAt));
     return withLegacyIds<TeamMember>(data);
-  } catch (err) {
-    console.error("Failed to fetch team data from DB:", err);
+  } catch {
+    if (required) throw new Error("The team catalogue is temporarily unavailable.");
     return [];
   }
 });
 
-export const getClientsData = cache(async (): Promise<Client[]> => {
+export const getClientsData = cache(async (required = false): Promise<Client[]> => {
   try {
     const data = await db
       .select()
@@ -107,8 +107,8 @@ export const getClientsData = cache(async (): Promise<Client[]> => {
         };
       });
     }
-  } catch (err) {
-    console.error("Failed to fetch clients data from DB:", err);
+  } catch {
+    if (required) throw new Error("The clients catalogue is temporarily unavailable.");
   }
   return [];
 });
@@ -221,7 +221,7 @@ export const getSettingsData = cache(async () => {
   };
 });
 
-export const getBlogsData = cache(async () => {
+export const getBlogsData = cache(async (required = false) => {
   try {
     const data = await db
       .select({
@@ -246,8 +246,8 @@ export const getBlogsData = cache(async () => {
       .where(eq(blogPosts.status, "published"))
       .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt));
     return withLegacyIds(data);
-  } catch (err) {
-    console.error("Failed to fetch blog data from DB:", err);
+  } catch {
+    if (required) throw new Error("The blogs catalogue is temporarily unavailable.");
     return [];
   }
 });
@@ -260,9 +260,8 @@ export const getServiceBySlug = cache(async (slug: string): Promise<Service | nu
       .where(and(eq(services.slug, slug), eq(services.isActive, true)))
       .limit(1);
     return data ? withLegacyId<Service>(data) : null;
-  } catch (err) {
-    console.error(`Failed to fetch service for slug ${slug} from DB:`, err);
-    return null;
+  } catch {
+    throw new Error("This content is temporarily unavailable.");
   }
 });
 
@@ -274,9 +273,8 @@ export const getProductBySlug = cache(async (slug: string): Promise<Product | nu
       .where(and(eq(products.slug, slug), eq(products.isActive, true)))
       .limit(1);
     return data ? withLegacyId<Product>(data) : null;
-  } catch (err) {
-    console.error(`Failed to fetch product for slug ${slug} from DB:`, err);
-    return null;
+  } catch {
+    throw new Error("This content is temporarily unavailable.");
   }
 });
 
@@ -288,9 +286,8 @@ export const getPortfolioBySlug = cache(async (slug: string): Promise<PortfolioI
       .where(and(eq(portfolioItems.slug, slug), eq(portfolioItems.isActive, true)))
       .limit(1);
     return data ? withLegacyId<PortfolioItem>(data) : null;
-  } catch (err) {
-    console.error(`Failed to fetch portfolio for slug ${slug} from DB:`, err);
-    return null;
+  } catch {
+    throw new Error("This content is temporarily unavailable.");
   }
 });
 
@@ -410,9 +407,8 @@ export const getTeamMemberBySlug = cache(async (slug: string): Promise<TeamMembe
       .where(and(eq(teamMembers.slug, slug), eq(teamMembers.isActive, true)))
       .limit(1);
     return data ? withLegacyId<TeamMember>(data) : null;
-  } catch (err) {
-    console.error(`Failed to fetch team member for slug ${slug} from DB:`, err);
-    return null;
+  } catch {
+    throw new Error("This content is temporarily unavailable.");
   }
 });
 
@@ -424,9 +420,8 @@ export const getBlogBySlug = cache(async (slug: string) => {
       .where(and(eq(blogPosts.slug, slug), eq(blogPosts.status, "published")))
       .limit(1);
     return data ? withLegacyId(data) : null;
-  } catch (err) {
-    console.error(`Failed to fetch blog for slug ${slug} from DB:`, err);
-    return null;
+  } catch {
+    throw new Error("This content is temporarily unavailable.");
   }
 });
 
@@ -462,8 +457,8 @@ export const getClientBySlug = cache(async (slug: string): Promise<Client | null
         erpTechnologyStack: serialized.erpTechnologyStack || null,
       };
     }
-  } catch (err) {
-    console.error(`Failed to fetch client for slug ${slug} from DB:`, err);
+  } catch {
+    throw new Error("This content is temporarily unavailable.");
   }
 
   return null;
@@ -575,34 +570,14 @@ export const getLegalDocument = cache(async (type: "privacy" | "terms") => {
       .where(eq(legalDocuments.type, type))
       .limit(1);
 
-    if (!doc) {
-      const [created] = await db
-        .insert(legalDocuments)
-        .values(fallback)
-        .onConflictDoNothing({ target: legalDocuments.type })
-        .returning();
-
-      if (created) {
-        return withLegacyId(created);
-      }
-
-      const [existing] = await db
-        .select()
-        .from(legalDocuments)
-        .where(eq(legalDocuments.type, type))
-        .limit(1);
-
-      return existing ? withLegacyId(existing) : fallback;
-    }
-
-    return withLegacyId(doc);
+    return doc ? withLegacyId(doc) : fallback;
   } catch (err) {
     console.error(`Failed to fetch ${type} legal document from DB:`, err);
     return fallback;
   }
 });
 
-export const getJobsData = cache(async (): Promise<Job[]> => {
+export const getJobsData = cache(async (required = false): Promise<Job[]> => {
   try {
     const data = await db
       .select()
@@ -610,8 +585,8 @@ export const getJobsData = cache(async (): Promise<Job[]> => {
       .where(eq(jobs.status, "open"))
       .orderBy(desc(jobs.isFeatured), asc(jobs.order), desc(jobs.createdAt));
     return withLegacyIds<Job>(data);
-  } catch (err) {
-    console.error("Failed to fetch jobs data from DB:", err);
+  } catch {
+    if (required) throw new Error("The jobs catalogue is temporarily unavailable.");
     return [];
   }
 });
@@ -624,8 +599,7 @@ export const getJobBySlug = cache(async (slug: string): Promise<Job | null> => {
       .where(and(eq(jobs.slug, slug), eq(jobs.status, "open")))
       .limit(1);
     return job ? withLegacyId<Job>(job) : null;
-  } catch (err) {
-    console.error(`Failed to fetch job by slug "${slug}":`, err);
-    return null;
+  } catch {
+    throw new Error("This content is temporarily unavailable.");
   }
 });

@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { PageHero } from "@/components/layout/PageHero";
@@ -29,7 +31,10 @@ export const metadata: Metadata = buildPageMetadata({
 export const revalidate = 3600;
 
 export default async function ServicesPage() {
-  const servicesData = await getServicesData();
+  const servicesData = await getServicesData(true).catch(async (error) => {
+    await connection();
+    throw error;
+  });
 
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", url: siteUrl },
@@ -75,7 +80,11 @@ export default async function ServicesPage() {
         lead="MARK2 provides full-lifecycle product engineering services across custom web applications, cross-platform mobile apps (React Native, iOS, Android), enterprise ERP systems, and autonomous AI agents. Every system is built on modern microservices and modular architectures with automated CI/CD and direct senior engineering oversight."
       />
 
-      <ServicesSection servicesData={servicesData} hideHeader={true} />
+      {servicesData.length ? (
+        <ServicesSection servicesData={servicesData} hideHeader />
+      ) : (
+        <p className="container-site py-12">Service details are being updated. <Link href="/contact" className="underline">Discuss your project with us</Link>.</p>
+      )}
     </>
   );
 }

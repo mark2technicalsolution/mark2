@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import {
   getServicesData,
@@ -58,7 +59,10 @@ export default async function HomePage() {
     faqsData,
     settingsData,
   ] = await Promise.all([
-    getServicesData(),
+    getServicesData(true).catch(async () => {
+      await connection();
+      return [];
+    }),
     getProductsData(),
     getPortfolioData(),
     getClientsData(),

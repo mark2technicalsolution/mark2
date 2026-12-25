@@ -4,10 +4,10 @@ import Link from "next/link";
 
 export default function AdminError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error("Admin dashboard error:", error);
@@ -34,7 +34,7 @@ export default function AdminError({
 
         <div className="flex items-center justify-center gap-3">
           <button
-            onClick={() => reset()}
+            onClick={() => retry()}
             className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-sm transition-colors"
           >
             Retry
