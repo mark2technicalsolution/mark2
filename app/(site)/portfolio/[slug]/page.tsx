@@ -195,7 +195,7 @@ export default async function PortfolioDetailPage({
   };
 
   return (
-    <main id="main-content" className="min-h-screen bg-base relative overflow-hidden">
+    <div id="main-content" className="min-h-screen bg-base relative overflow-hidden">
       {/* Schema.org JSON-LD structured data */}
       <script
         type="application/ld+json"
@@ -491,6 +491,6 @@ export default async function PortfolioDetailPage({
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

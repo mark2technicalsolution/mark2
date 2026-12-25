@@ -25,13 +25,8 @@ export function Preloader() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const isBot = typeof navigator !== "undefined" && (
-      /bot|googlebot|crawler|spider|robot|crawling|lighthouse/i.test(navigator.userAgent || "")
-    );
-    const isAdmin = pathname?.startsWith("/admin") || pathname?.startsWith("/api");
-
-    // Skip preloader on admin dashboard, search engine crawlers, or if already run this session
-    if (isAdmin || isBot || (typeof window !== "undefined" && (window as any).__MARK_PRELOADER_DONE__)) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (pathname !== "/" || reduceMotion || (window as any).__MARK_PRELOADER_DONE__) {
       if (typeof window !== "undefined") {
         (window as any).__MARK_PRELOADER_DONE__ = true;
         window.dispatchEvent(new CustomEvent("mark:preloader-reveal"));

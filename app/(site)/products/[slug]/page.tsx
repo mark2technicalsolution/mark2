@@ -182,7 +182,7 @@ export default async function ProductPage({
       : null;
 
   return (
-    <main id="main-content" className="min-h-screen bg-base relative overflow-hidden">
+    <div id="main-content" className="min-h-screen bg-base relative overflow-hidden">
       {/* Schema.org JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -373,6 +373,6 @@ export default async function ProductPage({
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

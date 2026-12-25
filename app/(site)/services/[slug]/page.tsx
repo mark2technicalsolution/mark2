@@ -230,7 +230,7 @@ export default async function ServiceDetailsPage({
       : null;
 
   return (
-    <main id="main-content" className="min-h-screen bg-base relative overflow-hidden">
+    <div id="main-content" className="min-h-screen bg-base relative overflow-hidden">
       {/* Schema.org JSON-LD structured data */}
       <script
         type="application/ld+json"
@@ -772,6 +772,6 @@ export default async function ServiceDetailsPage({
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
