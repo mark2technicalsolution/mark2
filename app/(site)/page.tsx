@@ -123,16 +123,9 @@ export default async function HomePage() {
     // Dynamically list products owned
     "brand": productsData.map((product: any) => ({
       "@type": "Brand",
-      "name": product.title,
-      "description": product.shortDescription,
+      "name": product.name,
+      "description": product.description,
       "url": `${siteUrl}/products/${product.slug}`
-    })),
-    // Dynamically list clients as sponsors or customers (schema.org/sponsor)
-    "sponsor": clientsData.map((client: any) => ({
-      "@type": "Organization",
-      "name": client.name,
-      "description": client.tagline || client.description,
-      ...(client.website ? { "url": client.website } : {})
     })),
     // Dynamically list projects/case studies
     "subjectOf": portfolioData.map((project: any) => ({

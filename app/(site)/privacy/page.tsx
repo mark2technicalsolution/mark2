@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo";
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Parallax } from "@/components/ui/Parallax";
@@ -6,7 +7,7 @@ import { safeJsonLd } from "@/lib/json-ld";
 
 export const revalidate = 3600;
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+const siteUrl = SEO_CONFIG.siteUrl;
 
 export async function generateMetadata(): Promise<Metadata> {
   const doc = await getLegalDocument("privacy");

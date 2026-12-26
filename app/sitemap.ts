@@ -14,7 +14,6 @@ import type { PortfolioItem, TeamMember, Product, Service, Client, Job } from '@
 
 export const revalidate = 3600;
 
-const STATIC_LAST_MODIFIED = new Date('2026-11-28T00:00:00.000Z');
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SEO_CONFIG.siteUrl;
@@ -36,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${baseUrl}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
       { url: `${baseUrl}/terms`, changeFrequency: 'yearly', priority: 0.3 },
     ] as const
-  ).map((r): MetadataRoute.Sitemap[number] => ({ ...r, lastModified: STATIC_LAST_MODIFIED }));
+  ).map((r): MetadataRoute.Sitemap[number] => ({ ...r }));
 
   let portfolioUrls: MetadataRoute.Sitemap = [];
   let teamUrls: MetadataRoute.Sitemap = [];
@@ -49,13 +48,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const [portfolioItems, teamMembers, products, services, clients, blogPosts, jobs] =
       await Promise.all([
-        getPortfolioData(true),
-        getTeamData(true),
-        getProductsData(true),
+        getPortfolioData(true).catch(async () => { await connection(); return []; }),
+        getTeamData(true).catch(async () => { await connection(); return []; }),
+        getProductsData(true).catch(async () => { await connection(); return []; }),
         getServicesData(true),
-        getClientsData(true),
-        getBlogsData(true),
-        getJobsData(true),
+        getClientsData(true).catch(async () => { await connection(); return []; }),
+        getBlogsData(true).catch(async () => { await connection(); return []; }),
+        getJobsData(true).catch(async () => { await connection(); return []; }),
       ]);
 
     portfolioUrls = (portfolioItems || []).map((item: PortfolioItem) => ({
@@ -64,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(item.updatedAt)
         : item.createdAt
           ? new Date(item.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'monthly',
       priority: 0.8,
     }));
@@ -75,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(member.updatedAt)
         : member.createdAt
           ? new Date(member.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'monthly',
       priority: 0.5,
     }));
@@ -86,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(product.updatedAt)
         : product.createdAt
           ? new Date(product.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'weekly',
       priority: 0.8,
     }));
@@ -97,7 +96,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(service.updatedAt)
         : service.createdAt
           ? new Date(service.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'weekly',
       priority: 0.9,
     }));
@@ -110,7 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? new Date(client.updatedAt)
           : client.createdAt
             ? new Date(client.createdAt)
-            : new Date(),
+            : undefined,
         changeFrequency: 'monthly',
         priority: 0.6,
       }));
@@ -121,7 +120,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(post.updatedAt)
         : post.createdAt
           ? new Date(post.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'weekly',
       priority: 0.7,
     }));
@@ -132,7 +131,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(job.updatedAt)
         : job.createdAt
           ? new Date(job.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'weekly',
       priority: 0.6,
     }));

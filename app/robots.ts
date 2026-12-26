@@ -1,14 +1,15 @@
 import { MetadataRoute } from 'next';
+import { SEO_CONFIG } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.mark2.in';
+  const baseUrl = SEO_CONFIG.siteUrl;
 
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/api/'],
+        disallow: ['/admin', '/api/'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = {
-  title: "Admin sign in | MARK2",
+  title: "Admin sign in",
   robots: { index: false, follow: false },
 };
 

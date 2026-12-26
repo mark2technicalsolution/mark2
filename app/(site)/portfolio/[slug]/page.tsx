@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import {
   getPortfolioBySlug,
@@ -68,7 +69,7 @@ export async function generateMetadata({
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/portfolio/${project.slug}`;
   const metaTitle = project.metaTitle
     ? project.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*—\s*Kas Denge.*$/i, "").replace(/\s*\|\s*MARK2.*$/i, "").replace(/\s*—\s*MARK2.*$/i, "")
@@ -138,7 +139,7 @@ export default async function PortfolioDetailPage({
   // Fetch related portfolio projects (same category or others)
   const relatedProjects = (await getRelatedPortfolioItems(project.slug, project.category, 3)) as PortfolioItem[];
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const pageUrl = `${siteUrl}/portfolio/${project.slug}`;
 
   // Structured Data (Schema.org CreativeWork / SoftwareApplication)

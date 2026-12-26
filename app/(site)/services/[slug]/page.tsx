@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getServiceBySlug, getServicesData, getRelatedPortfolioForService, getProductsData } from "@/lib/db-helpers";
 import { Service, ServiceFeatureItem, ServiceBenefitItem, PortfolioItem, Product } from "@/lib/types";
@@ -73,7 +74,7 @@ export async function generateMetadata({
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/services/${service.slug}`;
   const metaTitle = service.metaTitle
     ? service.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*\|\s*MARK2.*$/i, "")
@@ -159,7 +160,7 @@ export default async function ServiceDetailsPage({
         : true)
   ).slice(0, 3);
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const pageUrl = `${siteUrl}/services/${service.slug}`;
 
   // Structured Data (Schema.org JSON-LD)

@@ -10,10 +10,10 @@ import { buildPageMetadata, SEO_CONFIG } from "@/lib/seo";
 const siteUrl = SEO_CONFIG.siteUrl;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Software Development Services — Web, Mobile, ERP & AI Automation",
+  title: "Software and Infrastructure Services in India",
   description:
-    "Custom software development services by MARK2: web application development, mobile app development, enterprise ERP systems, SaaS platforms, and AI automation — built for high-growth businesses in India and globally.",
-  ogTitle: "Software Development Services — Web, Mobile, ERP & AI",
+    "ERP, websites, mobile apps and custom software development, plus server management, cloud deployment, CI/CD and DevOps services for businesses in India.",
+  ogTitle: "Software and Infrastructure Services",
   ogDescription:
     "Custom software development services: web apps, mobile apps, enterprise ERP, SaaS platforms, and AI automation built for high-growth businesses.",
   ogAlt: "Software Development Services — MARK2",

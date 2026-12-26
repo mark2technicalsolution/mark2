@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -105,7 +106,7 @@ export default async function ClientDetailPage({
     relatedProject = (await getPortfolioBySlug(client.caseStudySlug)) as PortfolioItem | null;
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/clients/${client.slug}`;
 
   // Find next and previous clients for navigation

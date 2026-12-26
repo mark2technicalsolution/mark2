@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProductsData } from "@/lib/db-helpers";
 import { Product } from "@/lib/types";
@@ -33,7 +34,7 @@ export async function generateMetadata({
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/products/${product.slug}`;
   const metaTitle = product.metaTitle
     ? product.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*—\s*Kas Denge.*$/i, "").replace(/\s*\|\s*MARK2.*$/i, "").replace(/\s*—\s*MARK2.*$/i, "")
@@ -107,7 +108,7 @@ export default async function ProductPage({
     .filter((p) => p.slug !== product.slug && p.isActive !== false)
     .slice(0, 3);
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const pageUrl = `${siteUrl}/products/${product.slug}`;
 
   // Structured Data (Schema.org JSON-LD)
