@@ -1,6 +1,7 @@
+import { readContentBody } from "@/lib/content-input";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { requireAdminSession } from "@/lib/auth-guard";
+import { requireAdminSession, requireRole } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
 import { messages } from "@/db/schema";
 import { isValidUuid, sanitizeText, safeErrorMessage } from "@/lib/validation";
@@ -51,7 +52,9 @@ export async function PUT(
       return NextResponse.json({ error: "Invalid message ID" }, { status: 400 });
     }
 
-    const body = await req.json();
+    const input = await readContentBody(req, messages);
+    if (!input.ok) return input.response;
+    const body = input.data;
     const allowedUpdates: Partial<typeof messages.$inferInsert> = {
       updatedAt: new Date(),
     };
@@ -109,7 +112,7 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAdminSession();
+  const auth = await requireRole("admin");
   if (!auth.authorized) return auth.response;
 
   try {

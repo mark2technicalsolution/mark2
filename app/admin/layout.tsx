@@ -1,4 +1,5 @@
-import { getSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireAdminSession } from "@/lib/auth-guard";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { ToastProvider } from "@/components/admin/Toast";
 import { count, eq } from "drizzle-orm";
@@ -20,7 +21,9 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const auth = await requireAdminSession();
+  if (!auth.authorized) redirect("/admin/login");
+  const session = auth.session;
 
   let unreadCount = 0;
   if (session) {

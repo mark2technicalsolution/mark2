@@ -1,7 +1,9 @@
+import { z } from "zod";
+import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
-import { requireAdminSession, invalidateUserSessionCache } from "@/lib/auth-guard";
+import { requireAdminSession } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
 import { readJsonWithLimit } from "@/lib/api";
@@ -15,27 +17,20 @@ export async function POST(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
+    const limit = await rateLimit(`password-change:${auth.session.userId}`, 5, 15 * 60_000, { failClosed: true });
+    if (!limit.allowed) return rateLimitExceededResponse(limit);
     const bodyResult = await readJsonWithLimit<{
       currentPassword?: unknown;
       newPassword?: unknown;
     }>(req, 4096);
     if (!bodyResult.ok) return bodyResult.response;
 
-    const { currentPassword, newPassword } = bodyResult.data;
-
-    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
-      return NextResponse.json(
-        { error: "Current password and new password are required" },
-        { status: 400 }
-      );
-    }
-
-    if (newPassword.length < 12 || newPassword.length > 200) {
-      return NextResponse.json(
-        { error: "New password must be between 12 and 200 characters" },
-        { status: 400 }
-      );
-    }
+    const parsed = z.strictObject({
+      currentPassword: z.string().min(1).max(200),
+      newPassword: z.string().min(12).max(200).refine(value => Buffer.byteLength(value) <= 72),
+    }).safeParse(bodyResult.data);
+    if (!parsed.success) return NextResponse.json({ error: "Enter your current password and a new password of at least 12 characters and at most 72 UTF-8 bytes." }, { status: 400 });
+    const { currentPassword, newPassword } = parsed.data;
 
     const [user] = await db
       .select()
@@ -55,16 +50,16 @@ export async function POST(req: NextRequest) {
     const nextHash = await bcrypt.hash(newPassword, BCRYPT_COST);
     const nextTokenVersion = (user.tokenVersion ?? 0) + 1;
 
-    await db
+    const [changed] = await db
       .update(users)
       .set({
         passwordHash: nextHash,
         tokenVersion: nextTokenVersion,
         updatedAt: new Date(),
       })
-      .where(eq(users.id, user.id));
-
-    invalidateUserSessionCache(user.id);
+      .where(and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash)))
+      .returning({ id: users.id });
+    if (!changed) return NextResponse.json({ error: "Please sign in again" }, { status: 409 });
 
     logEvent("info", "auth.password.changed", { userId: user.id });
 

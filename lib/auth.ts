@@ -73,8 +73,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
   const cookieName = getSessionCookieName();
   const token =
-    cookieStore.get(cookieName)?.value ??
-    cookieStore.get("admin_session")?.value;
+    cookieStore.get(cookieName)?.value;
   if (!token) return null;
   return await decrypt(token);
 }

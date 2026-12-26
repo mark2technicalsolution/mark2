@@ -1,18 +1,19 @@
+import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { rateLimits, users } from "@/db/schema";
 import { encrypt, setSessionCookie } from "@/lib/auth";
 import {
   extractClientIp,
-  isValidEmail,
-  isNonEmptyString,
   safeErrorMessage,
 } from "@/lib/validation";
-import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
+import { checkPostgresRateLimit, rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 import { readJsonWithLimit } from "@/lib/api";
 import { hashIdentifier, logEvent } from "@/lib/logger";
+
+const loginSchema = z.strictObject({ email: z.email().max(254), password: z.string().min(1).max(200) });
 
 const BCRYPT_COST = 12;
 
@@ -40,9 +41,8 @@ export async function POST(req: NextRequest) {
     );
     if (!bodyResult.ok) return bodyResult.response;
 
-    const { email, password } = bodyResult.data;
-
-    if (!isValidEmail(email) || !isNonEmptyString(password, 200)) {
+    const parsed = loginSchema.safeParse(bodyResult.data);
+    if (!parsed.success) {
       logEvent("warn", "auth.login.invalid_format", { ipHash });
       return NextResponse.json(
         { error: "Invalid email or password format" },
@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const { email, password } = parsed.data;
     const normalizedEmail = email.toLowerCase().trim();
     const emailHash = hashIdentifier(normalizedEmail);
 
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
 
     if (!user) {
       await bcrypt.compare(password, DUMMY_HASH);
-      await rateLimit(failKey, 5, 15 * 60 * 1000, { failClosed: true });
+      await checkPostgresRateLimit(failKey, 5, 15 * 60 * 1000);
       logEvent("warn", "auth.login.unknown_account", { emailHash, ipHash });
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
     const isMatch = await bcrypt.compare(password, user.passwordHash);
 
     if (!isMatch) {
-      await rateLimit(failKey, 5, 15 * 60 * 1000, { failClosed: true });
+      await checkPostgresRateLimit(failKey, 5, 15 * 60 * 1000);
       logEvent("warn", "auth.login.wrong_password", { emailHash, ipHash });
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
@@ -113,7 +114,7 @@ export async function POST(req: NextRequest) {
       await db
         .update(users)
         .set({ passwordHash: upgradedHash, updatedAt: new Date() })
-        .where(eq(users.id, user.id));
+        .where(and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash)));
     }
 
     logEvent("info", "auth.login.success", {
