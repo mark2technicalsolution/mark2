@@ -7,6 +7,7 @@ import { Link as LinkIcon, Globe, MessageSquare, ArrowLeft, Calendar, Award, Bri
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { safeJsonLd } from "@/lib/json-ld";
+import { safeHref } from "@/lib/safe-url";
 
 export const revalidate = 3600;
 
@@ -131,17 +132,17 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
             <ArrowLeft size={16} /> Back to Team
           </Link>
         
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-8 md:gap-12 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6 sm:gap-8 md:gap-12 items-start">
           {/* Left Column - Profile Card */}
-          <div className="bg-surface-1 border border-[var(--color-border)] rounded-[var(--radius-lg)] p-5 sm:p-6 md:p-8 text-center sticky top-28 md:top-32">
-            <div className="relative w-32 h-32 mx-auto rounded-full bg-surface-2 mb-6 flex items-center justify-center text-text-muted text-4xl font-bold uppercase overflow-hidden border-2 border-surface-2">
+          <div className="bg-surface-1 border border-[var(--color-border)] rounded-[var(--radius-lg)] p-5 sm:p-6 md:p-8 text-center md:sticky md:top-32">
+            <div className="relative w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full bg-surface-2 mb-4 sm:mb-6 flex items-center justify-center text-text-muted text-3xl sm:text-4xl font-bold uppercase overflow-hidden border-2 border-surface-2">
               {member.photo ? (
                 <Image
                   src={member.photo}
                   alt={`Portrait of ${member.name}, ${member.role} at MARK2`}
                   fill
                   priority
-                  sizes="128px"
+                  sizes="(max-width: 640px) 96px, 128px"
                   className="object-cover"
                 />
               ) : (
@@ -149,63 +150,65 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
               )}
             </div>
             
-            <h1 className="text-display-sm mb-2">{member.name}</h1>
-            <p className="text-accent font-medium mb-6">{member.role}</p>
+            <h1 className="text-display-sm mb-2 break-words">{member.name}</h1>
+            <p className="text-accent font-medium mb-5 sm:mb-6 break-words">{member.role}</p>
             
-            <div className="flex justify-center gap-4 mb-8">
-              {member.socialLinks?.linkedin && (
-                <a href={member.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="p-3 bg-surface-2 rounded-full text-text-muted hover:text-[#0A66C2] hover:bg-surface-2/80 transition-all"><LinkIcon size={20} /></a>
-              )}
-              {member.socialLinks?.github && (
-                <a href={member.socialLinks.github} target="_blank" rel="noopener noreferrer" className="p-3 bg-surface-2 rounded-full text-text-muted hover:text-text-primary hover:bg-surface-2/80 transition-all"><Globe size={20} /></a>
-              )}
-              {member.socialLinks?.twitter && (
-                <a href={member.socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="p-3 bg-surface-2 rounded-full text-text-muted hover:text-[#1DA1F2] hover:bg-surface-2/80 transition-all"><MessageSquare size={20} /></a>
-              )}
-            </div>
+            {(member.socialLinks?.linkedin || member.socialLinks?.github || member.socialLinks?.twitter) && (
+              <div className="flex justify-center flex-wrap gap-3 sm:gap-4 mb-6 sm:mb-8">
+                {member.socialLinks?.linkedin && (
+                  <a href={safeHref(member.socialLinks.linkedin)} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on LinkedIn`} className="p-2.5 sm:p-3 bg-surface-2 rounded-full text-text-muted hover:text-[#0A66C2] hover:bg-surface-2/80 transition-all"><LinkIcon size={20} /></a>
+                )}
+                {member.socialLinks?.github && (
+                  <a href={safeHref(member.socialLinks.github)} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on GitHub`} className="p-2.5 sm:p-3 bg-surface-2 rounded-full text-text-muted hover:text-text-primary hover:bg-surface-2/80 transition-all"><Globe size={20} /></a>
+                )}
+                {member.socialLinks?.twitter && (
+                  <a href={safeHref(member.socialLinks.twitter)} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on Twitter`} className="p-2.5 sm:p-3 bg-surface-2 rounded-full text-text-muted hover:text-[#1DA1F2] hover:bg-surface-2/80 transition-all"><MessageSquare size={20} /></a>
+                )}
+              </div>
+            )}
 
-            <div className="space-y-4 text-left text-[var(--text-body-sm)]">
-              {member.yearsExperience && (
+            <div className="space-y-3 sm:space-y-4 text-left text-[var(--text-body-sm)]">
+              {Boolean(member.yearsExperience) && member.yearsExperience > 0 && (
                 <div className="flex items-center gap-3 text-text-secondary">
-                  <Briefcase size={16} className="text-text-muted" />
+                  <Briefcase size={16} className="text-text-muted shrink-0" />
                   <span>{member.yearsExperience}+ Years Exp.</span>
                 </div>
               )}
               {member.joinedDate && (
                 <div className="flex items-center gap-3 text-text-secondary">
-                  <Calendar size={16} className="text-text-muted" />
+                  <Calendar size={16} className="text-text-muted shrink-0" />
                   <span>Joined {member.joinedDate}</span>
                 </div>
               )}
               {certifications.length > 0 && (
                 <div className="flex items-start gap-3 text-text-secondary">
-                  <Award size={16} className="text-text-muted mt-1 shrink-0" />
-                  <span>{certifications[0]} {certifications.length > 1 && `+${certifications.length - 1} more`}</span>
+                  <Award size={16} className="text-text-muted mt-0.5 shrink-0" />
+                  <span className="break-words">{certifications[0]} {certifications.length > 1 && `+${certifications.length - 1} more`}</span>
                 </div>
               )}
             </div>
             
-            <Button className="w-full mt-8" href="/contact">Hire Our Team</Button>
+            <Button className="w-full mt-6 sm:mt-8" href="/contact">Hire Our Team</Button>
           </div>
 
           {/* Right Column - Content */}
-          <div className="prose prose-invert max-w-none">
-            <h2 className="text-display-xs mb-6 pb-4 border-b border-[var(--color-border)]">About {member.name.split(' ')[0]}</h2>
-            <div className="text-text-secondary text-lg leading-relaxed space-y-6 whitespace-pre-wrap">
+          <div className="min-w-0 max-w-none">
+            <h2 className="text-heading mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-[var(--color-border)] break-words">About {member.name.split(' ')[0]}</h2>
+            <div className="text-text-secondary text-base sm:text-lg leading-relaxed space-y-4 sm:space-y-6 whitespace-pre-wrap break-words">
               {member.bio || `${member.name} is a senior engineering specialist with extensive experience designing resilient architectures, intuitive interfaces, and enterprise software systems.`}
             </div>
 
             {member.specialization && (
               <>
-                <h3 className="text-xl font-bold mt-12 mb-6 text-text-primary">Specialization</h3>
-                <p className="text-text-secondary mb-8">{member.specialization}</p>
+                <h3 className="text-lg sm:text-xl font-bold mt-8 sm:mt-12 mb-3 sm:mb-4 text-text-primary">Specialization</h3>
+                <p className="text-text-secondary text-base leading-relaxed mb-6 sm:mb-8 break-words">{member.specialization}</p>
               </>
             )}
 
             {techTags.length > 0 && (
               <>
-                <h3 className="text-xl font-bold mt-12 mb-6 text-text-primary">Core Tech Stack</h3>
-                <div className="flex flex-wrap gap-3">
+                <h3 className="text-lg sm:text-xl font-bold mt-8 sm:mt-12 mb-4 sm:mb-6 text-text-primary">Core Tech Stack</h3>
+                <div className="flex flex-wrap gap-2 sm:gap-3">
                   {techTags.map((tag: string) => (
                     <Badge key={tag} variant="outline" size="md">{tag}</Badge>
                   ))}
@@ -216,7 +219,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
             {member.currentlyWorkingOn && (
               <div className="mt-8 sm:mt-12 p-4 sm:p-6 bg-accent/5 border border-accent/20 rounded-[var(--radius-md)]">
                 <p className="text-sm font-medium text-accent mb-2 uppercase tracking-wider">Currently Working On</p>
-                <p className="text-text-primary">{member.currentlyWorkingOn}</p>
+                <p className="text-text-primary break-words">{member.currentlyWorkingOn}</p>
               </div>
             )}
           </div>

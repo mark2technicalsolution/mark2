@@ -25,7 +25,7 @@ export function PortfolioVisualShowcase({ project }: PortfolioVisualShowcaseProp
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-2 text-text-muted text-xs font-mono mb-2 uppercase tracking-widest border border-[var(--color-border)]">
               Interactive System Telemetry
             </div>
-            <h2 className="text-display-xs sm:text-display-sm font-bold font-display text-text-primary">
+            <h2 className="text-heading sm:text-display-sm font-bold font-display text-text-primary">
               Production Architecture & Interface Preview
             </h2>
           </div>

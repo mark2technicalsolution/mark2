@@ -36,7 +36,7 @@ export function PortfolioImpactMetrics({ project }: PortfolioImpactMetricsProps)
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-[var(--color-accent-glow)] text-[var(--color-accent-dark)] flex items-center justify-center mb-4 sm:mb-6">
                     <TrendingUp size={20} />
                   </div>
-                  <p className="text-display-xs sm:text-display-sm font-bold font-display text-[var(--color-accent)] mb-2 break-words">
+                  <p className="text-heading sm:text-display-sm font-bold font-display text-[var(--color-accent)] mb-2 break-words">
                     {m.metric}
                   </p>
                   <h3 className="text-base sm:text-lg font-bold font-display text-text-primary mb-1 break-words">

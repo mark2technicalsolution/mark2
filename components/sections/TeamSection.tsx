@@ -80,7 +80,7 @@ export function TeamSection({ teamData = [], headingTag = "h2" }: TeamSectionPro
                 <h3 className="text-xl sm:text-2xl font-display text-text-primary mb-2 group-hover:text-[var(--color-accent-dark)] transition-colors break-words">{member.name}</h3>
                 <p className="text-[var(--text-body-sm)] text-[var(--color-accent)] mb-4 sm:mb-6 break-words">{member.role}</p>
 
-                <div className="flex flex-wrap gap-2 mt-auto mb-8">
+                <div className="flex flex-wrap gap-2 mb-6">
                   {(member.techTags || []).slice(0, 3).map((tag: string) => (
                     <span key={tag} className="px-3 py-1 rounded-full bg-black/5 text-xs text-text-secondary border border-black/10 group-hover:border-black/20 transition-colors">
                       {tag}
@@ -93,17 +93,19 @@ export function TeamSection({ teamData = [], headingTag = "h2" }: TeamSectionPro
                   )}
                 </div>
 
-                <div className="flex items-center gap-5 mt-auto pt-6 border-t border-[var(--color-border)] group-hover:border-black/10 transition-colors">
-                  {member.socialLinks?.linkedin && (
-                    <div className="text-text-muted hover:text-[#0A66C2] transition-colors"><ExternalLink size={18} /></div>
-                  )}
-                  {member.socialLinks?.github && (
-                    <div className="text-text-muted hover:text-text-primary transition-colors"><Globe size={18} /></div>
-                  )}
-                  {member.socialLinks?.twitter && (
-                    <div className="text-text-muted hover:text-[#1DA1F2] transition-colors"><ExternalLink size={18} /></div>
-                  )}
-                </div>
+                {(member.socialLinks?.linkedin || member.socialLinks?.github || member.socialLinks?.twitter) && (
+                  <div className="flex items-center gap-5 mt-auto pt-6 border-t border-[var(--color-border)] group-hover:border-black/10 transition-colors">
+                    {member.socialLinks?.linkedin && (
+                      <div className="text-text-muted hover:text-[#0A66C2] transition-colors"><ExternalLink size={18} /></div>
+                    )}
+                    {member.socialLinks?.github && (
+                      <div className="text-text-muted hover:text-text-primary transition-colors"><Globe size={18} /></div>
+                    )}
+                    {member.socialLinks?.twitter && (
+                      <div className="text-text-muted hover:text-[#1DA1F2] transition-colors"><ExternalLink size={18} /></div>
+                    )}
+                  </div>
+                )}
               </div>
             </Link>
           ))}
