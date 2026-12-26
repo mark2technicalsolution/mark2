@@ -5,6 +5,7 @@ import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
 import { clients } from "@/db/schema";
 import { isValidUuid, sanitizeText, safeErrorMessage } from "@/lib/validation";
+import { isSafeUrl } from "@/lib/schemas";
 
 export async function GET(
   _req: NextRequest,
@@ -91,6 +92,21 @@ export async function PUT(
       allowedUpdates.testimonialAuthor = sanitizeText(body.testimonialAuthor, 200);
     if (body.testimonialRole !== undefined)
       allowedUpdates.testimonialRole = sanitizeText(body.testimonialRole, 200);
+    if (body.testimonialPhoto !== undefined) {
+      if (
+        body.testimonialPhoto &&
+        (typeof body.testimonialPhoto !== "string" || !isSafeUrl(body.testimonialPhoto))
+      ) {
+        return NextResponse.json(
+          { error: "testimonialPhoto must be a relative path or use http/https protocol" },
+          { status: 400 }
+        );
+      }
+      allowedUpdates.testimonialPhoto =
+        typeof body.testimonialPhoto === "string"
+          ? body.testimonialPhoto.trim().slice(0, 1000)
+          : "";
+    }
     if (body.keyAchievements !== undefined && Array.isArray(body.keyAchievements)) {
       allowedUpdates.keyAchievements = body.keyAchievements
         .map((k: string) => sanitizeText(String(k), 300))
@@ -99,6 +115,36 @@ export async function PUT(
     if (body.technologies !== undefined && Array.isArray(body.technologies)) {
       allowedUpdates.technologies = body.technologies
         .map((t: string) => sanitizeText(String(t), 100))
+        .filter(Boolean);
+    }
+    if (body.erpTechnologyStack !== undefined) {
+      const stack = body.erpTechnologyStack;
+      allowedUpdates.erpTechnologyStack =
+        stack && typeof stack === "object"
+          ? {
+              frontend: Array.isArray(stack.frontend)
+                ? stack.frontend.map((x: unknown) => sanitizeText(String(x), 100)).filter(Boolean)
+                : [],
+              backend: Array.isArray(stack.backend)
+                ? stack.backend.map((x: unknown) => sanitizeText(String(x), 100)).filter(Boolean)
+                : [],
+              database: Array.isArray(stack.database)
+                ? stack.database.map((x: unknown) => sanitizeText(String(x), 100)).filter(Boolean)
+                : [],
+              architecture: Array.isArray(stack.architecture)
+                ? stack.architecture.map((x: unknown) => sanitizeText(String(x), 100)).filter(Boolean)
+                : [],
+            }
+          : null;
+    }
+    if (body.erpModules !== undefined && Array.isArray(body.erpModules)) {
+      allowedUpdates.erpModules = body.erpModules
+        .map((m: unknown) => sanitizeText(String(m), 200))
+        .filter(Boolean);
+    }
+    if (body.seoServices !== undefined && Array.isArray(body.seoServices)) {
+      allowedUpdates.seoServices = body.seoServices
+        .map((s: unknown) => sanitizeText(String(s), 200))
         .filter(Boolean);
     }
     if (body.caseStudySlug !== undefined)

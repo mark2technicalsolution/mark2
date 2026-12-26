@@ -5,6 +5,7 @@ import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId, withLegacyIds } from "@/lib/db";
 import { clients } from "@/db/schema";
 import { isNonEmptyString, sanitizeText, safeErrorMessage } from "@/lib/validation";
+import { isSafeUrl } from "@/lib/schemas";
 
 export async function GET() {
   const auth = await requireAdminSession();
@@ -46,8 +47,12 @@ export async function POST(req: NextRequest) {
       testimonialQuote,
       testimonialAuthor,
       testimonialRole,
+      testimonialPhoto,
       keyAchievements,
       technologies,
+      erpTechnologyStack,
+      erpModules,
+      seoServices,
       caseStudySlug,
       isFeatured,
       isActive,
@@ -67,6 +72,31 @@ export async function POST(req: NextRequest) {
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/(^-|-$)/g, "");
+
+    if (testimonialPhoto && (typeof testimonialPhoto !== "string" || !isSafeUrl(testimonialPhoto))) {
+      return NextResponse.json(
+        { error: "testimonialPhoto must be a relative path or use http/https protocol" },
+        { status: 400 }
+      );
+    }
+
+    const sanitizedErpStack =
+      erpTechnologyStack && typeof erpTechnologyStack === "object"
+        ? {
+            frontend: Array.isArray(erpTechnologyStack.frontend)
+              ? erpTechnologyStack.frontend.map((x: unknown) => sanitizeText(String(x), 100)).filter(Boolean)
+              : [],
+            backend: Array.isArray(erpTechnologyStack.backend)
+              ? erpTechnologyStack.backend.map((x: unknown) => sanitizeText(String(x), 100)).filter(Boolean)
+              : [],
+            database: Array.isArray(erpTechnologyStack.database)
+              ? erpTechnologyStack.database.map((x: unknown) => sanitizeText(String(x), 100)).filter(Boolean)
+              : [],
+            architecture: Array.isArray(erpTechnologyStack.architecture)
+              ? erpTechnologyStack.architecture.map((x: unknown) => sanitizeText(String(x), 100)).filter(Boolean)
+              : [],
+          }
+        : null;
 
     const [client] = await db
       .insert(clients)
@@ -109,6 +139,8 @@ export async function POST(req: NextRequest) {
           typeof testimonialRole === "string"
             ? sanitizeText(testimonialRole, 200)
             : "",
+        testimonialPhoto:
+          typeof testimonialPhoto === "string" ? testimonialPhoto.trim().slice(0, 1000) : "",
         keyAchievements: Array.isArray(keyAchievements)
           ? keyAchievements
               .map((k: string) => sanitizeText(String(k), 300))
@@ -118,6 +150,13 @@ export async function POST(req: NextRequest) {
           ? technologies
               .map((t: string) => sanitizeText(String(t), 100))
               .filter(Boolean)
+          : [],
+        erpTechnologyStack: sanitizedErpStack,
+        erpModules: Array.isArray(erpModules)
+          ? erpModules.map((m: unknown) => sanitizeText(String(m), 200)).filter(Boolean)
+          : [],
+        seoServices: Array.isArray(seoServices)
+          ? seoServices.map((s: unknown) => sanitizeText(String(s), 200)).filter(Boolean)
           : [],
         caseStudySlug:
           typeof caseStudySlug === "string" ? sanitizeText(caseStudySlug, 200) : "",
