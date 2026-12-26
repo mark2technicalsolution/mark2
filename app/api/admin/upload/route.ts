@@ -1,3 +1,4 @@
+import { readFormWithLimit } from "@/lib/api";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
@@ -53,7 +54,9 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const formData = await req.formData();
+    const input = await readFormWithLimit(req, MAX_FILE_SIZE + 64 * 1024);
+    if (!input.ok) return input.response;
+    const formData = input.data;
     const file = formData.get("file") as File | null;
     const rawFolder = (formData.get("folder") as string) || "mark";
 
@@ -62,7 +65,7 @@ export async function POST(req: NextRequest) {
     const ALLOWED_FOLDERS = new Set(["mark", "blog", "team", "portfolio", "products", "services", "clients", "settings", "misc"]);
     const folder = ALLOWED_FOLDERS.has(rawFolder) ? rawFolder : "mark";
 
-    if (!file) {
+    if (!(file instanceof File) || file.size === 0) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
@@ -106,7 +109,7 @@ export async function POST(req: NextRequest) {
       .replace(/[^a-zA-Z0-9-_]/g, "_")
       .toLowerCase()
       .slice(0, 100); // Limit filename length
-    const uniqueFileName = `${Date.now()}_${baseName}${ext}`;
+    const uniqueFileName = `${crypto.randomUUID()}_${baseName}${ext}`;
 
     let publicUrl = "";
     let publicId = "";
@@ -121,9 +124,8 @@ export async function POST(req: NextRequest) {
         publicId = cloudinaryResult.public_id;
         width = cloudinaryResult.width;
         height = cloudinaryResult.height;
-      } catch (cloudinaryError: unknown) {
-        const msg = cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown";
-        console.error("[Upload] Cloudinary upload failed:", msg);
+      } catch {
+        console.error("[Upload] Cloudinary upload failed");
 
         // In production the Vercel filesystem is ephemeral — files written to disk
         // disappear on redeploy or across function instances. Fail loudly rather
@@ -173,7 +175,7 @@ export async function POST(req: NextRequest) {
       media: withLegacyId(mediaDoc),
     });
   } catch (error: unknown) {
-    console.error("Upload error:", error);
+    console.error("[Upload] Storage operation failed");
     return NextResponse.json(
       { error: safeErrorMessage(error, "Upload failed") },
       { status: 500 }

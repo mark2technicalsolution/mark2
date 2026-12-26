@@ -1,3 +1,4 @@
+import { readContentBody } from "@/lib/content-input";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { asc, count, desc, eq, ilike, or } from "drizzle-orm";
@@ -93,7 +94,9 @@ export async function POST(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const input = await readContentBody(req, productCategories);
+    if (!input.ok) return input.response;
+    const body = input.data;
     const { name, description } = body;
 
     if (!isNonEmptyString(name, 100)) {

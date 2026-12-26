@@ -1,12 +1,11 @@
+import { readJsonWithLimit } from "@/lib/api";
+import { z } from "zod";
 import { NextRequest, NextResponse, after } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { jobApplications, jobs, settings } from "@/db/schema";
 import {
   extractClientIp,
-  isValidObjectId,
-  isValidEmail,
-  isNonEmptyString,
   sanitizeText,
   safeErrorMessage,
 } from "@/lib/validation";
@@ -15,6 +14,15 @@ import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 import { logEvent, hashIdentifier } from "@/lib/logger";
 
 const MAX_APPLY_BODY_BYTES = 32 * 1024; // 32 KB
+
+const link = z.string().max(500).refine(isSafeUrl).optional();
+const applicationSchema = z.strictObject({
+  jobId: z.uuid(), applicantName: z.string().trim().min(1).max(120), email: z.email().max(254),
+  phone: z.string().max(40).optional(), location: z.string().max(120).optional(),
+  currentRole: z.string().max(120).optional(), experienceYears: z.string().max(40).optional(),
+  noticePeriod: z.string().max(60).optional(), portfolioUrl: link, linkedinUrl: link, resumeUrl: link,
+  coverLetter: z.string().trim().min(1).max(8000),
+});
 
 async function sendApplicationEmail(params: {
   to: string;
@@ -63,10 +71,9 @@ async function sendApplicationEmail(params: {
         applicationId: params.applicationId,
       });
     }
-  } catch (err) {
+  } catch {
     logEvent("error", "careers.apply.email_error", {
       applicationId: params.applicationId,
-      error: err instanceof Error ? err.message : "unknown",
     });
   }
 }
@@ -87,17 +94,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const contentLength = req.headers.get("content-length");
-    if (contentLength && Number(contentLength) > MAX_APPLY_BODY_BYTES) {
-      return NextResponse.json({ error: "Request body too large" }, { status: 413 });
-    }
-
-    const raw = await req.text();
-    if (Buffer.byteLength(raw, "utf8") > MAX_APPLY_BODY_BYTES) {
-      return NextResponse.json({ error: "Request body too large" }, { status: 413 });
-    }
-
-    const body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    const input = await readJsonWithLimit(req, MAX_APPLY_BODY_BYTES);
+    if (!input.ok) return input.response;
+    const parsed = applicationSchema.safeParse(input.data);
+    if (!parsed.success) return NextResponse.json({ error: "Invalid application fields" }, { status: 400 });
     const {
       jobId,
       applicantName,
@@ -111,33 +111,7 @@ export async function POST(req: NextRequest) {
       linkedinUrl,
       resumeUrl,
       coverLetter,
-    } = body;
-
-    if (!isValidObjectId(jobId)) {
-      return NextResponse.json({ error: "Invalid job ID" }, { status: 400 });
-    }
-    if (!isNonEmptyString(applicantName, 120)) {
-      return NextResponse.json({ error: "Full name is required" }, { status: 400 });
-    }
-    if (!isValidEmail(email)) {
-      return NextResponse.json({ error: "A valid email address is required" }, { status: 400 });
-    }
-    if (!isNonEmptyString(coverLetter, 8000)) {
-      return NextResponse.json(
-        { error: "Please include a cover letter or note about why you'd be a great fit" },
-        { status: 400 }
-      );
-    }
-
-    for (const [label, val] of [
-      ["Portfolio URL", portfolioUrl],
-      ["LinkedIn URL", linkedinUrl],
-      ["Resume URL", resumeUrl],
-    ] as const) {
-      if (val && (typeof val !== "string" || !isSafeUrl(val))) {
-        return NextResponse.json({ error: `${label} must be a valid http(s) URL` }, { status: 400 });
-      }
-    }
+    } = parsed.data;
 
     const [job] = await db
       .select()

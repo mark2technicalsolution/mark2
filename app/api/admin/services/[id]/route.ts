@@ -1,3 +1,4 @@
+import { readContentBody } from "@/lib/content-input";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
@@ -80,7 +81,9 @@ export async function PUT(
       );
     }
 
-    const body = await req.json();
+    const input = await readContentBody(req, services);
+    if (!input.ok) return input.response;
+    const body = input.data;
 
     const sanitizedBody: Record<string, unknown> = { updatedAt: new Date() };
     for (const key of Object.keys(body)) {

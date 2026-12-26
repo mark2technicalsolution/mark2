@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 // ============================================================
 // MARK2 — Validation & Security Utilities
 // ============================================================
@@ -92,31 +93,11 @@ export function sanitizeText(input: unknown, maxLength = 5000): string {
 // SVG is intentionally excluded: SVG files can carry embedded <script> tags,
 // event handler attributes, and external resource loads — a real XSS/SSRF vector
 // even when served from a CDN. Re-add only with a server-side SVG sanitizer.
-const ALLOWED_MIME_TYPES = new Set([
-  // Images
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/avif",
-  // PDF
-  "application/pdf",
-  // Video
-  "video/mp4",
-  "video/webm",
-]);
-
-const ALLOWED_EXTENSIONS = new Set([
-  ".jpg",
-  ".jpeg",
-  ".png",
-  ".gif",
-  ".webp",
-  ".avif",
-  ".pdf",
-  ".mp4",
-  ".webm",
-]);
+const FILE_TYPES: Record<string, string> = {
+  ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+  ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif",
+  ".pdf": "application/pdf", ".mp4": "video/mp4", ".webm": "video/webm",
+};
 
 const DANGEROUS_EXTENSIONS = new Set([
   ".exe",
@@ -151,11 +132,11 @@ export function isAllowedFileType(
     return { valid: false, reason: `File extension "${ext}" is not allowed` };
   }
 
-  if (!ALLOWED_EXTENSIONS.has(ext)) {
-    return { valid: false, reason: `File extension "${ext}" is not supported. Allowed: ${[...ALLOWED_EXTENSIONS].join(", ")}` };
+  if (!Object.hasOwn(FILE_TYPES, ext)) {
+    return { valid: false, reason: `File extension "${ext}" is not supported. Allowed: ${Object.keys(FILE_TYPES).join(", ")}` };
   }
 
-  if (!ALLOWED_MIME_TYPES.has(mimeType)) {
+  if (FILE_TYPES[ext] !== mimeType) {
     return { valid: false, reason: `File type "${mimeType}" is not supported` };
   }
 
@@ -223,12 +204,9 @@ export function verifyFileMagicBytes(
   mimeType: string
 ): { valid: boolean; reason?: string } {
   const signatures = MAGIC_SIGNATURES[mimeType];
-  if (!signatures) {
-    // No signature registered — allow but log a warning in development
-    if (process.env.NODE_ENV === "development") {
-      console.warn(`[validation] No magic byte signature registered for MIME type: ${mimeType}`);
-    }
-    return { valid: true };
+  if (!signatures) return { valid: false, reason: "Unsupported file type" };
+  if (mimeType === "image/webp" && buffer.toString("ascii", 0, 4) !== "RIFF") {
+    return { valid: false, reason: "Invalid WebP container" };
   }
 
   const matched = signatures.some((sig) => matchesSignature(buffer, sig));
@@ -244,42 +222,15 @@ export function verifyFileMagicBytes(
 
 // ------ Client IP Extraction ------
 
-/**
- * Extract the client IP address from a Next.js request in a spoofing-resistant way.
- *
- * On Vercel, the edge proxy injects `x-real-ip` (single, trusted) and appends to
- * `x-forwarded-for`. We prefer x-real-ip. If absent, we take the LAST value of
- * x-forwarded-for (the one Vercel itself appended), not the first (which a client
- * could have pre-populated).
- *
- * Note: `request.ip` and `request.geo` were removed in Next.js v15.0.0.
- */
+/** Only trust address headers from the proxy configured for this installation. */
 export function extractClientIp(req: NextRequest): string {
-  const trustedProxy = process.env.TRUSTED_PROXY || "vercel";
+  const proxy = process.env.TRUSTED_PROXY ?? (process.env.VERCEL === "1" ? "vercel" : "");
+  const ip = proxy === "cloudflare" ? req.headers.get("cf-connecting-ip")
+    : proxy === "vercel" ? req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",").at(-1)
+    : null;
+  const address = ip?.trim();
+  return address && isIP(address) ? address : "unknown";
 
-  if (trustedProxy === "cloudflare") {
-    const cfIp = req.headers.get("cf-connecting-ip")?.trim();
-    if (cfIp) return cfIp;
-  }
-
-  if (trustedProxy === "vercel" || trustedProxy === "cloudflare") {
-    const realIp = req.headers.get("x-real-ip")?.trim();
-    if (realIp) return realIp;
-
-    const forwarded = req.headers.get("x-forwarded-for");
-    if (forwarded) {
-      const lastIp = forwarded.split(",").at(-1)?.trim();
-      if (lastIp) return lastIp;
-    }
-  }
-
-  // Avoid a single shared "unknown-ip" bucket that lets one client lock out all others
-  const ua = req.headers.get("user-agent") || "no-ua";
-  let hash = 0;
-  for (let i = 0; i < ua.length; i++) {
-    hash = (hash * 31 + ua.charCodeAt(i)) | 0;
-  }
-  return `unknown-${Math.abs(hash)}`;
 }
 
 // ------ Rate Limiting (delegated to lib/rate-limit.ts) ------
@@ -304,15 +255,10 @@ export async function checkRateLimit(
 
 /**
  * Create a safe error message that doesn't leak internals.
- * In development, returns the actual error. In production, returns a generic message.
  */
 export function safeErrorMessage(
-  error: unknown,
+  _error: unknown,
   fallback = "An internal error occurred"
 ): string {
-  if (process.env.NODE_ENV === "development") {
-    if (error instanceof Error) return error.message;
-    if (typeof error === "string") return error;
-  }
   return fallback;
 }

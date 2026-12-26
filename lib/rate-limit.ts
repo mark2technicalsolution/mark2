@@ -21,6 +21,7 @@ export interface RateLimitResult {
   remaining: number;
   resetAt: number; // Unix epoch ms
   retryAfterMs?: number;
+  unavailable?: boolean;
 }
 
 function rateLimitHeaders(result: RateLimitResult): Record<string, string> {
@@ -44,11 +45,11 @@ export function rateLimitExceededResponse(
   return NextResponse.json(
     {
       error:
-        message ??
+        result.unavailable ? "Temporarily unavailable. Please try again." : message ??
         `Too many requests. Please try again in ${retrySec} seconds.`,
     },
     {
-      status: 429,
+      status: result.unavailable ? 503 : 429,
       headers: rateLimitHeaders(result),
     }
   );
@@ -66,29 +67,34 @@ async function checkUpstashSlidingWindow(
   const member = `${now}:${globalThis.crypto.randomUUID()}`;
   const redisKey = `rl:${key}`;
 
-  const pipeline = [
+  const commands = [
     ["ZREMRANGEBYSCORE", redisKey, "0", String(windowStart)],
     ["ZADD", redisKey, String(now), member],
     ["ZCARD", redisKey],
     ["PEXPIRE", redisKey, String(windowMs)],
   ];
 
-  const res = await fetch(`${url}/pipeline`, {
+  const res = await fetch(`${url}/multi-exec`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(pipeline),
+    body: JSON.stringify(commands),
     cache: "no-store",
+    signal: AbortSignal.timeout(4000),
   });
 
   if (!res.ok) {
     throw new Error(`Upstash REST error: ${res.status}`);
   }
 
-  const data = (await res.json()) as Array<{ result?: number }>;
-  const count = Number(data?.[2]?.result ?? 1);
+  const data = await res.json();
+  if (!Array.isArray(data) || data.length !== commands.length ||
+      data.some(command => command?.error || !Number.isInteger(command?.result))) {
+    throw new Error("Rate limit transaction failed");
+  }
+  const count = data[2].result as number;
   const resetAt = now + windowMs;
   const allowed = count <= maxAttempts;
 
@@ -101,7 +107,7 @@ async function checkUpstashSlidingWindow(
   };
 }
 
-async function checkPostgresRateLimit(
+export async function checkPostgresRateLimit(
   key: string,
   maxAttempts: number,
   windowMs: number
@@ -169,14 +175,12 @@ export async function rateLimit(
       return await checkUpstashSlidingWindow(key, maxAttempts, windowMs);
     }
     return await checkPostgresRateLimit(key, maxAttempts, windowMs);
-  } catch (err) {
-    console.error(
-      `[rateLimit] Provider failed (failClosed=${failClosed}):`,
-      err instanceof Error ? err.message : "unknown"
-    );
+  } catch {
+    console.warn("[rateLimit] Provider unavailable");
     if (failClosed) {
       return {
         allowed: false,
+        unavailable: true,
         limit: maxAttempts,
         remaining: 0,
         resetAt: Date.now() + 60_000,

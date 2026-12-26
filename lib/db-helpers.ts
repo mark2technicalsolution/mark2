@@ -121,8 +121,8 @@ export const getTestimonialsData = cache(async () => {
       .where(eq(testimonials.isActive, true))
       .orderBy(asc(testimonials.order), asc(testimonials.createdAt));
     return withLegacyIds(data);
-  } catch (err) {
-    console.error("Failed to fetch testimonials data from DB:", err);
+  } catch {
+    console.error("Failed to fetch testimonials data from DB");
     return [];
   }
 });
@@ -135,8 +135,8 @@ export const getFAQsData = cache(async () => {
       .where(eq(faqItems.isActive, true))
       .orderBy(asc(faqItems.order), asc(faqItems.createdAt));
     return withLegacyIds(data);
-  } catch (err) {
-    console.error("Failed to fetch FAQ data from DB:", err);
+  } catch {
+    console.error("Failed to fetch FAQ data from DB");
     return [];
   }
 });
@@ -149,8 +149,8 @@ export const getPricingData = cache(async () => {
       .where(eq(pricingTiers.isActive, true))
       .orderBy(asc(pricingTiers.order), asc(pricingTiers.createdAt));
     return withLegacyIds(data);
-  } catch (err) {
-    console.error("Failed to fetch pricing data from DB:", err);
+  } catch {
+    console.error("Failed to fetch pricing data from DB");
     return [];
   }
 });
@@ -161,8 +161,8 @@ export const getSettingsData = cache(async () => {
     if (data) {
       return withLegacyId(data);
     }
-  } catch (err) {
-    console.error("Failed to fetch settings data from DB:", err);
+  } catch {
+    console.error("Failed to fetch settings data from DB");
   }
 
   return {
@@ -324,11 +324,8 @@ export const getRelatedPortfolioForService = cache(
       }
 
       return withLegacyIds(items);
-    } catch (err) {
-      console.error(
-        `Failed to fetch related portfolio for service ${serviceSlug}:`,
-        err
-      );
+    } catch {
+      console.error("Related portfolio read failed");
       return [];
     }
   }
@@ -374,11 +371,8 @@ export const getRelatedPortfolioItems = cache(
       }
 
       return withLegacyIds(items);
-    } catch (err) {
-      console.error(
-        `Failed to fetch related portfolio items for ${currentSlug}:`,
-        err
-      );
+    } catch {
+      console.error("Related portfolio read failed");
       return [];
     }
   }
@@ -393,8 +387,8 @@ export const getServicesBySlugs = cache(async (slugs: string[]): Promise<Service
       .where(and(inArray(services.slug, slugs), eq(services.isActive, true)))
       .orderBy(asc(services.order));
     return withLegacyIds(data);
-  } catch (err) {
-    console.error("Failed to fetch services by slugs:", err);
+  } catch {
+    console.error("Failed to fetch services by slugs");
     return [];
   }
 });
@@ -571,8 +565,8 @@ export const getLegalDocument = cache(async (type: "privacy" | "terms") => {
       .limit(1);
 
     return doc ? withLegacyId(doc) : fallback;
-  } catch (err) {
-    console.error(`Failed to fetch ${type} legal document from DB:`, err);
+  } catch {
+    console.error("Legal document read failed");
     return fallback;
   }
 });

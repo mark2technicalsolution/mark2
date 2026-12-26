@@ -1,11 +1,15 @@
-import { NextResponse } from "next/server";
+import { extractClientIp } from "@/lib/validation";
+import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
+import { NextRequest, NextResponse } from "next/server";
 import { getPool } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const startedAt = Date.now();
   try {
+    const limit = await rateLimit(`health:${extractClientIp(req)}`, 120, 60_000, { failClosed: true });
+    if (!limit.allowed) return rateLimitExceededResponse(limit);
     const pool = getPool();
     await pool.query("SELECT 1");
     return NextResponse.json(

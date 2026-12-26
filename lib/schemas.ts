@@ -7,6 +7,7 @@ import { z } from "zod";
 export function isSafeUrl(url: unknown): boolean {
   if (typeof url !== "string") return false;
   const trimmed = url.trim();
+  if (trimmed.includes("\\") || Array.from(trimmed).some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return false;
   if (!trimmed) return true; // empty string is allowed for optional fields
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
   try {

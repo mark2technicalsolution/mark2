@@ -1,3 +1,4 @@
+import { readContentBody } from "@/lib/content-input";
 import { NextRequest, NextResponse } from "next/server";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { requireAdminSession, requireRole } from "@/lib/auth-guard";
@@ -75,7 +76,9 @@ export async function POST(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const input = await readContentBody(req, messages);
+    if (!input.ok) return input.response;
+    const body = input.data;
     const { name, email, phone, projectType, budgetRange, message, status, notes } = body;
 
     if (!isNonEmptyString(name, 100)) {
@@ -128,7 +131,9 @@ export async function PATCH(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const input = await readContentBody(req, messages);
+    if (!input.ok) return input.response;
+    const body = input.data;
     const { ids, status } = body;
 
     if (!Array.isArray(ids) || ids.length === 0) {
@@ -183,7 +188,9 @@ export async function DELETE(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const body = await req.json();
+    const input = await readContentBody(req, messages);
+    if (!input.ok) return input.response;
+    const body = input.data;
     const { ids } = body;
 
     if (!Array.isArray(ids) || ids.length === 0) {

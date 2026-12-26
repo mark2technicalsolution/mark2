@@ -1,3 +1,4 @@
+import { readContentBody } from "@/lib/content-input";
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
@@ -60,7 +61,9 @@ export async function PUT(
       );
     }
 
-    const body = await req.json();
+    const input = await readContentBody(req, pricingTiers);
+    if (!input.ok) return input.response;
+    const body = input.data;
     const allowedUpdates: Partial<typeof pricingTiers.$inferInsert> = {
       updatedAt: new Date(),
     };

@@ -1,3 +1,4 @@
+import { readContentBody } from "@/lib/content-input";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { eq } from "drizzle-orm";
@@ -35,7 +36,9 @@ export async function PUT(req: NextRequest) {
   if (!auth.authorized) return auth.response;
 
   try {
-    const rawBody = (await req.json()) as Record<string, unknown>;
+    const input = await readContentBody(req, settings);
+    if (!input.ok) return input.response;
+    const rawBody = input.data;
     const { _id, id, __v, createdAt, updatedAt, ...body } = rawBody || {};
     void _id;
     void id;
@@ -78,8 +81,8 @@ export async function PUT(req: NextRequest) {
       revalidatePath("/contact");
       revalidatePath("/about");
       revalidateTag("settings", "max");
-    } catch (e) {
-      console.error("Cache revalidation error:", e);
+    } catch {
+      console.error("Cache revalidation failed");
     }
 
     return NextResponse.json({ success: true, settings: withLegacyId(updated) });

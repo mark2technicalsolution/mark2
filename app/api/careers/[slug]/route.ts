@@ -1,3 +1,5 @@
+import { extractClientIp } from "@/lib/validation";
+import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
 import { NextRequest, NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db, withLegacyId } from "@/lib/db";
@@ -5,10 +7,12 @@ import { jobs } from "@/db/schema";
 import { isValidSlug, safeErrorMessage } from "@/lib/validation";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
+    const limit = await rateLimit(`career-detail:${extractClientIp(req)}`, 100, 60_000, { failClosed: true });
+    if (!limit.allowed) return rateLimitExceededResponse(limit);
     const { slug } = await params;
     if (!isValidSlug(slug)) {
       return NextResponse.json({ error: "Invalid job slug" }, { status: 400 });

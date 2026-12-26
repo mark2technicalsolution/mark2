@@ -50,8 +50,8 @@ export async function deleteFromCloudinary(publicId: string): Promise<{ result: 
   try {
     const result = await cloudinary.uploader.destroy(publicId) as { result: string };
     return result;
-  } catch (error) {
-    console.warn("[Cloudinary] Failed to delete asset:", publicId, error);
+  } catch {
+    console.warn("[Cloudinary] Failed to delete asset");
     return null;
   }
 }

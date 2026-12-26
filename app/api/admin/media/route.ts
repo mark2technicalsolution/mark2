@@ -62,8 +62,8 @@ export async function DELETE(req: NextRequest) {
     if (item.publicId) {
       try {
         await deleteFromCloudinary(item.publicId);
-      } catch (err) {
-        console.warn("Failed to delete from Cloudinary:", err);
+      } catch {
+        console.warn("Failed to delete from Cloudinary");
       }
     } else if (item.filename) {
       try {

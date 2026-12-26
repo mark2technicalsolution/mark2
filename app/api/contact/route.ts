@@ -1,3 +1,4 @@
+import { readFormWithLimit, readJsonWithLimit } from "@/lib/api";
 import { NextRequest, NextResponse, after } from "next/server";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -52,10 +53,9 @@ async function sendResendNotification(params: {
     if (!res.ok) {
       logEvent("error", "contact.email.failed", { status: res.status, leadId: params.leadId });
     }
-  } catch (err) {
+  } catch {
     logEvent("error", "contact.email.error", {
       leadId: params.leadId,
-      error: err instanceof Error ? err.message : "unknown",
     });
   }
 }
@@ -106,23 +106,15 @@ export async function POST(req: NextRequest) {
     const isFormSubmit =
       contentType.includes("application/x-www-form-urlencoded") ||
       contentType.includes("multipart/form-data");
-    let body: Record<string, unknown> = {};
-
+    let body: Record<string, unknown>;
     if (isFormSubmit) {
-      const formData = await req.formData();
-      body = Object.fromEntries(formData.entries());
+      const input = await readFormWithLimit(req, MAX_CONTACT_BODY_BYTES);
+      if (!input.ok) return input.response;
+      body = Object.fromEntries(input.data.entries());
     } else {
-      const raw = await req.text();
-      if (Buffer.byteLength(raw, "utf8") > MAX_CONTACT_BODY_BYTES) {
-        return NextResponse.json({ error: "Request body too large" }, { status: 413 });
-      }
-      try {
-        const value: unknown = JSON.parse(raw);
-        if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error();
-        body = value as Record<string, unknown>;
-      } catch {
-        return NextResponse.json({ error: "Expected a JSON object." }, { status: 400 });
-      }
+      const input = await readJsonWithLimit(req, MAX_CONTACT_BODY_BYTES);
+      if (!input.ok) return input.response;
+      body = input.data;
     }
 
     const {
