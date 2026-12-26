@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { and, eq, ne } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
@@ -115,6 +116,11 @@ export async function PUT(
       return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
     }
 
+    revalidatePath("/blog");
+    revalidatePath(`/blog/${updated.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+
     return NextResponse.json({ success: true, post: withLegacyId(updated) });
   } catch (error: unknown) {
     return NextResponse.json(
@@ -140,11 +146,16 @@ export async function DELETE(
     const [deleted] = await db
       .delete(blogPosts)
       .where(eq(blogPosts.id, id))
-      .returning({ id: blogPosts.id });
+      .returning({ id: blogPosts.id, slug: blogPosts.slug });
 
     if (!deleted) {
       return NextResponse.json({ error: "Blog post not found" }, { status: 404 });
     }
+
+    revalidatePath("/blog");
+    if (deleted.slug) revalidatePath(`/blog/${deleted.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({ success: true, message: "Blog post deleted successfully" });
   } catch (error: unknown) {

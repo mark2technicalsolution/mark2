@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
@@ -111,6 +112,9 @@ export async function PUT(
       );
     }
 
+    revalidatePath("/pricing");
+    revalidatePath("/");
+
     return NextResponse.json({
       success: true,
       pricingTier: withLegacyId(updated),
@@ -150,6 +154,9 @@ export async function DELETE(
         { status: 404 }
       );
     }
+
+    revalidatePath("/pricing");
+    revalidatePath("/");
 
     return NextResponse.json({
       success: true,

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
@@ -120,6 +121,11 @@ export async function PUT(
       );
     }
 
+    revalidatePath("/portfolio");
+    revalidatePath(`/portfolio/${updated.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+
     return NextResponse.json({
       success: true,
       portfolio: withLegacyId(updated),
@@ -151,7 +157,7 @@ export async function DELETE(
     const [deleted] = await db
       .delete(portfolioItems)
       .where(eq(portfolioItems.id, id))
-      .returning({ id: portfolioItems.id });
+      .returning({ id: portfolioItems.id, slug: portfolioItems.slug });
 
     if (!deleted) {
       return NextResponse.json(
@@ -159,6 +165,11 @@ export async function DELETE(
         { status: 404 }
       );
     }
+
+    revalidatePath("/portfolio");
+    if (deleted.slug) revalidatePath(`/portfolio/${deleted.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({
       success: true,

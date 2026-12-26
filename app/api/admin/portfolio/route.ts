@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { asc, desc, eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId, withLegacyIds } from "@/lib/db";
@@ -140,6 +141,11 @@ export async function POST(req: NextRequest) {
         order: order ?? 0,
       })
       .returning();
+
+    revalidatePath("/portfolio");
+    revalidatePath(`/portfolio/${item.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json(
       { success: true, portfolio: withLegacyId(item) },

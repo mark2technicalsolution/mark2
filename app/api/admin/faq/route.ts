@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { asc } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId, withLegacyIds } from "@/lib/db";
@@ -50,6 +51,10 @@ export async function POST(req: NextRequest) {
         isActive: isActive ?? true,
       })
       .returning();
+
+    revalidatePath("/");
+    revalidatePath("/contact");
+    revalidatePath("/pricing");
 
     return NextResponse.json(
       { success: true, faq: withLegacyId(item) },

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { and, eq, ne } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
@@ -193,6 +194,10 @@ export async function PUT(
       );
     }
 
+    revalidatePath("/careers");
+    revalidatePath(`/careers/${updated.slug}`);
+    revalidatePath("/sitemap.xml");
+
     return NextResponse.json({ success: true, job: withLegacyId(updated) });
   } catch (error: unknown) {
     return NextResponse.json(
@@ -218,7 +223,7 @@ export async function DELETE(
     const [deleted] = await db
       .delete(jobs)
       .where(eq(jobs.id, id))
-      .returning({ id: jobs.id });
+      .returning({ id: jobs.id, slug: jobs.slug });
 
     if (!deleted) {
       return NextResponse.json(
@@ -228,6 +233,10 @@ export async function DELETE(
     }
 
     await db.delete(jobApplications).where(eq(jobApplications.jobId, id));
+
+    revalidatePath("/careers");
+    if (deleted.slug) revalidatePath(`/careers/${deleted.slug}`);
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({ success: true, message: "Job posting deleted" });
   } catch (error: unknown) {

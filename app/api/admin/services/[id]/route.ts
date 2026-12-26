@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
@@ -99,6 +100,11 @@ export async function PUT(
       return NextResponse.json({ error: "Service not found" }, { status: 404 });
     }
 
+    revalidatePath("/services");
+    revalidatePath(`/services/${updated.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+
     return NextResponse.json({ success: true, service: withLegacyId(updated) });
   } catch (error: unknown) {
     return NextResponse.json(
@@ -127,11 +133,16 @@ export async function DELETE(
     const [deleted] = await db
       .delete(services)
       .where(eq(services.id, id))
-      .returning({ id: services.id });
+      .returning({ id: services.id, slug: services.slug });
 
     if (!deleted) {
       return NextResponse.json({ error: "Service not found" }, { status: 404 });
     }
+
+    revalidatePath("/services");
+    if (deleted.slug) revalidatePath(`/services/${deleted.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({
       success: true,

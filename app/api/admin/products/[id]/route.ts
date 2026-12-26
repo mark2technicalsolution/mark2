@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { and, eq, ne } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
@@ -150,6 +151,11 @@ export async function PUT(
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
+    revalidatePath("/products");
+    revalidatePath(`/products/${updated.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
+
     return NextResponse.json({ success: true, product: withLegacyId(updated) });
   } catch (error: unknown) {
     return NextResponse.json(
@@ -175,11 +181,16 @@ export async function DELETE(
     const [deleted] = await db
       .delete(products)
       .where(eq(products.id, id))
-      .returning({ id: products.id });
+      .returning({ id: products.id, slug: products.slug });
 
     if (!deleted) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
+
+    revalidatePath("/products");
+    if (deleted.slug) revalidatePath(`/products/${deleted.slug}`);
+    revalidatePath("/");
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({ success: true, message: "Product deleted successfully" });
   } catch (error: unknown) {

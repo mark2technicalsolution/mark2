@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId } from "@/lib/db";
@@ -74,6 +75,10 @@ export async function PUT(
       return NextResponse.json({ error: "FAQ not found" }, { status: 404 });
     }
 
+    revalidatePath("/");
+    revalidatePath("/contact");
+    revalidatePath("/pricing");
+
     return NextResponse.json({ success: true, faq: withLegacyId(updated) });
   } catch (error: unknown) {
     return NextResponse.json(
@@ -104,6 +109,10 @@ export async function DELETE(
     if (!deleted) {
       return NextResponse.json({ error: "FAQ not found" }, { status: 404 });
     }
+
+    revalidatePath("/");
+    revalidatePath("/contact");
+    revalidatePath("/pricing");
 
     return NextResponse.json({
       success: true,

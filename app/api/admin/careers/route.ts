@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { asc, count, desc, eq } from "drizzle-orm";
 import { requireAdminSession } from "@/lib/auth-guard";
 import { db, withLegacyId, withLegacyIds } from "@/lib/db";
@@ -173,6 +174,10 @@ export async function POST(req: NextRequest) {
         metaDescription: sanitizeText(metaDescription || summary, 500),
       })
       .returning();
+
+    revalidatePath("/careers");
+    revalidatePath(`/careers/${job.slug}`);
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json(
       { success: true, job: withLegacyId(job) },
