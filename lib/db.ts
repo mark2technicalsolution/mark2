@@ -39,9 +39,14 @@ export function getPool(): Pool {
 
   const pool = new Pool({
     connectionString: DATABASE_URL,
-    max: 10,
-    idleTimeoutMillis: 60_000,
-    connectionTimeoutMillis: 5_000,
+    max: 5,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+    keepAlive: true,
+  });
+
+  pool.on("error", (err) => {
+    console.error("[pg] Unexpected idle client error:", err.message);
   });
 
   cached.pool = pool;
