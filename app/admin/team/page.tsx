@@ -204,8 +204,8 @@ export default function TeamAdminPage() {
     try {
       const res = await fetch(`/api/admin/team/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setTeam((prev) => prev.filter((m) => (m._id ?? m.id) !== deleteId));
         setDeleteId(null);
-        fetchTeam();
         success("Team member deleted successfully");
       } else {
         toastError("Failed to delete member");

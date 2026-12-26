@@ -206,9 +206,9 @@ export default function TestimonialsAdminPage() {
     try {
       const res = await fetch(`/api/admin/testimonials/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setTestimonials((prev) => prev.filter((t) => (t._id ?? t.id) !== deleteId));
         setDeleteId(null);
         addToast("Testimonial deleted successfully", "success");
-        fetchTestimonials();
       } else {
         addToast("Failed to delete testimonial", "error");
       }

@@ -323,8 +323,8 @@ export default function ProductsAdminPage() {
     try {
       const res = await fetch(`/api/admin/products/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setProducts((prev) => prev.filter((p) => (p._id ?? p.id) !== deleteId));
         setDeleteId(null);
-        fetchProducts();
         success("Product deleted successfully");
       } else {
         toastError("Failed to delete product");

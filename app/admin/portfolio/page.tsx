@@ -303,8 +303,8 @@ export default function PortfolioAdminPage() {
     try {
       const res = await fetch(`/api/admin/portfolio/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setPortfolio((prev) => prev.filter((p) => (p._id ?? p.id) !== deleteId));
         setDeleteId(null);
-        fetchPortfolio();
         success("Project deleted successfully");
       } else {
         toastError("Failed to delete project");

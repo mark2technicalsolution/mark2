@@ -195,8 +195,8 @@ export default function BlogAdminPage() {
     try {
       const res = await fetch(`/api/admin/blog/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setPosts((prev) => prev.filter((p) => (p._id ?? p.id) !== deleteId));
         setDeleteId(null);
-        fetchPosts();
         success("Article deleted successfully");
       } else {
         toastError("Failed to delete article");

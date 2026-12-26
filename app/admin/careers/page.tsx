@@ -264,9 +264,9 @@ export default function CareersAdminPage() {
         return;
       }
       success("Job posting and its applications deleted");
+      setJobs((prev) => prev.filter((j) => String(j._id ?? j.id) !== deleteJobId));
+      setApplications((prev) => prev.filter((a) => String(a.jobId) !== deleteJobId));
       setDeleteJobId(null);
-      fetchJobs();
-      fetchApplications();
     } catch {
       toastError("Failed to delete job");
     }
@@ -395,16 +395,31 @@ export default function CareersAdminPage() {
   const handleBulkDeleteApps = async () => {
     if (selectedAppIds.length === 0) return;
     try {
-      await Promise.all(
-        selectedAppIds.map((id) =>
-          fetch(`/api/admin/careers/applications/${id}`, { method: "DELETE" })
-        )
+      const results = await Promise.all(
+        selectedAppIds.map(async (id) => ({
+          id,
+          ok: (await fetch(`/api/admin/careers/applications/${id}`, { method: "DELETE" })).ok,
+        }))
       );
-      success(`Deleted ${selectedAppIds.length} application(s)`);
+      const deletedSet = new Set(results.filter((r) => r.ok).map((r) => r.id));
+      const deletedApps = applications.filter((a) => deletedSet.has(String(a._id ?? a.id)));
+      const jobCountDelta = new Map<string, number>();
+      for (const app of deletedApps) {
+        const jId = String(app.jobId);
+        jobCountDelta.set(jId, (jobCountDelta.get(jId) || 0) + 1);
+      }
+      setApplications((prev) => prev.filter((a) => !deletedSet.has(String(a._id ?? a.id))));
+      setJobs((prev) =>
+        prev.map((j) => {
+          const delta = jobCountDelta.get(String(j._id ?? j.id)) || 0;
+          return delta > 0
+            ? { ...j, applicantCount: Math.max(0, (j.applicantCount || 0) - delta) }
+            : j;
+        })
+      );
+      success(`Deleted ${deletedSet.size} application(s)`);
       setSelectedAppIds([]);
       setIsBulkDeletingApps(false);
-      fetchApplications();
-      fetchJobs();
     } catch {
       toastError("Bulk delete failed");
     }
@@ -420,10 +435,21 @@ export default function CareersAdminPage() {
         toastError("Failed to delete application");
         return;
       }
+      const deletedApp = applications.find((a) => String(a._id ?? a.id) === deleteAppId);
+      setApplications((prev) => prev.filter((a) => String(a._id ?? a.id) !== deleteAppId));
+      if (deletedApp?.jobId) {
+        const jId = String(deletedApp.jobId);
+        setJobs((prev) =>
+          prev.map((j) =>
+            String(j._id ?? j.id) === jId
+              ? { ...j, applicantCount: Math.max(0, (j.applicantCount || 0) - 1) }
+              : j
+          )
+        );
+      }
+      setSelectedAppIds((prev) => prev.filter((id) => id !== deleteAppId));
       success("Application deleted");
       setDeleteAppId(null);
-      fetchApplications();
-      fetchJobs();
     } catch {
       toastError("Failed to delete application");
     }

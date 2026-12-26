@@ -252,9 +252,9 @@ export default function ClientsAdminPage() {
     try {
       const res = await fetch(`/api/admin/clients/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setClients((prev) => prev.filter((c) => (c._id ?? c.id) !== deleteId));
         setDeleteId(null);
         addToast("Client deleted successfully", "success");
-        fetchClients();
       } else {
         addToast("Failed to delete client", "error");
       }

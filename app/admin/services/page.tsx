@@ -260,8 +260,8 @@ export default function ServicesAdminPage() {
     try {
       const res = await fetch(`/api/admin/services/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setServices((prev) => prev.filter((s) => (s._id ?? s.id) !== deleteId));
         setDeleteId(null);
-        fetchServices();
         success("Service deleted successfully");
       } else {
         toastError("Failed to delete service");

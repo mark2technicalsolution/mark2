@@ -159,9 +159,9 @@ export default function FAQAdminPage() {
     try {
       const res = await fetch(`/api/admin/faq/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setFaqs((prev) => prev.filter((f) => (f._id ?? f.id) !== deleteId));
         setDeleteId(null);
         addToast("FAQ item deleted", "success");
-        fetchFaqs();
       } else {
         addToast("Failed to delete FAQ item", "error");
       }

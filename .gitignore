@@ -51,3 +51,7 @@ scratch/
 
 # local admin credentials (never commit)
 ADMIN_CREDENTIALS.md
+
+# migration credentials and extracted data (never commit)
+.env.migration
+/migration/data

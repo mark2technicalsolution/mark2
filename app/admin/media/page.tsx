@@ -90,9 +90,9 @@ export default function MediaAdminPage() {
     try {
       const res = await fetch(`/api/admin/media?id=${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setMediaList((prev) => prev.filter((m) => (m._id ?? m.id) !== deleteId));
         setDeleteId(null);
         success("Asset removed from media library");
-        fetchMedia();
       } else {
         toastError("Failed to delete media asset");
       }

@@ -215,9 +215,9 @@ export default function PricingAdminPage() {
     try {
       const res = await fetch(`/api/admin/pricing/${deleteId}`, { method: "DELETE" });
       if (res.ok) {
+        setPricing((prev) => prev.filter((t) => (t._id ?? t.id) !== deleteId));
         setDeleteId(null);
         addToast("Pricing tier deleted successfully", "success");
-        fetchPricing();
       } else {
         addToast("Failed to delete pricing tier", "error");
       }
