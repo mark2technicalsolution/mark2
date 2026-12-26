@@ -7,12 +7,7 @@ import { settings } from "@/db/schema";
 import { safeErrorMessage } from "@/lib/validation";
 import { settingsUpdateSchema } from "@/lib/schemas";
 
-const defaultStats = [
-  { label: "Projects Shipped", value: 150, suffix: "+" },
-  { label: "Happy Clients", value: 85, suffix: "+" },
-  { label: "Satisfaction Rate", value: 98, suffix: "%" },
-  { label: "Years Experience", value: 6, suffix: "+" },
-];
+const defaultStats: Array<{ label: string; value: number; suffix: string }> = [];
 
 export async function GET() {
   const auth = await requireRole("admin");

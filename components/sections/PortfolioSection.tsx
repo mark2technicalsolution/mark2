@@ -117,26 +117,31 @@ export function PortfolioSection({
         : allItems.slice(0, 4));
 
   useEffect(() => {
-    if (!gridRef.current) return;
-    const cards = gridRef.current.children;
+    if (!gridRef.current || !sectionRef.current || displayItems.length === 0) return;
+    const cards = Array.from(gridRef.current.children);
+    if (cards.length === 0) return;
 
-    gsap.fromTo(
-      cards,
-      { y: 100, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 70%",
-          toggleActions: "play reverse play reverse",
-        },
-      }
-    );
-  }, []);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        cards,
+        { y: 100, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 70%",
+            toggleActions: "play reverse play reverse",
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [displayItems.length]);
 
   return (
     <section
