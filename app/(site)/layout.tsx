@@ -10,6 +10,8 @@ import { Preloader } from "@/components/ui/Preloader";
  * smooth scroll, preloader, and scroll progress indicator.
  * Admin routes bypass SmoothScroll and Preloader.
  */
+export const dynamic = "force-dynamic";
+
 export default function SiteLayout({
   children,
 }: {

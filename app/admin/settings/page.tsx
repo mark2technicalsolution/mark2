@@ -59,7 +59,7 @@ export default function SettingsAdminPage() {
       ogImageUrl: "",
     },
     footer: {
-      copyrightText: "© 2025 MARK2. All rights reserved.",
+      copyrightText: "© 2026 MARK2. All rights reserved.",
       disclaimer: "Engineered with precision for global teams.",
     },
     stats: [
