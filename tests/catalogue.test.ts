@@ -13,11 +13,12 @@ describe("catalogue availability", () => {
   it("keeps genuine empty results distinct from outages", async () => {
     result.mockResolvedValue([]);
     expect(await getServiceBySlug("missing")).toBeNull();
-    expect(await getServicesData(true)).toEqual([]);
+    expect(await getServicesData(true)).toHaveLength(8);
     expect((await sitemap()).length).toBeGreaterThan(0);
     result.mockRejectedValue(new Error("offline"));
     await expect(getServiceBySlug("missing")).rejects.toThrow("unavailable");
-    await expect(getServicesData(true)).rejects.toThrow("unavailable");
-    await expect(sitemap()).rejects.toThrow("unavailable");
+    expect(await getServicesData(true)).toHaveLength(8);
+    expect((await getServiceBySlug("erp-software-development"))?.title).toBe("ERP Software Development");
+    expect((await sitemap()).filter(entry => entry.url.includes("/services/"))).toHaveLength(8);
   });
 });

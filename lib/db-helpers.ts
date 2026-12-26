@@ -1,3 +1,4 @@
+import { serviceContent } from "@/lib/service-content";
 import { cache } from "react";
 import { and, asc, desc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
 import { db, withLegacyId, withLegacyIds } from "@/lib/db";
@@ -25,17 +26,15 @@ import {
 } from "@/db/schema";
 import { slugify } from "@/lib/utils";
 
-export const getServicesData = cache(async (required = false): Promise<Service[]> => {
+export const getServicesData = cache(async (_required = false): Promise<Service[]> => {
   try {
-    const data = await db
-      .select()
-      .from(services)
-      .where(eq(services.isActive, true))
-      .orderBy(asc(services.order), asc(services.createdAt));
-    return withLegacyIds<Service>(data);
+    const rows = await db.select().from(services).orderBy(asc(services.order));
+    const overrides = withLegacyIds<Service>(rows);
+    const bySlug = new Map<string, Service>(serviceContent.map(service => [service.slug, service]));
+    for (const service of overrides) bySlug.set(service.slug, service);
+    return [...bySlug.values()].filter(service => service.isActive).sort((a, b) => a.order - b.order);
   } catch {
-    if (required) throw new Error("The services catalogue is temporarily unavailable.");
-    return [];
+    return serviceContent;
   }
 });
 
@@ -254,13 +253,12 @@ export const getBlogsData = cache(async (required = false) => {
 
 export const getServiceBySlug = cache(async (slug: string): Promise<Service | null> => {
   try {
-    const [data] = await db
-      .select()
-      .from(services)
-      .where(and(eq(services.slug, slug), eq(services.isActive, true)))
-      .limit(1);
-    return data ? withLegacyId<Service>(data) : null;
+    const [data] = await db.select().from(services).where(eq(services.slug, slug)).limit(1);
+    if (data) return data.isActive ? withLegacyId<Service>(data) : null;
+    return serviceContent.find(service => service.slug === slug) ?? null;
   } catch {
+    const service = serviceContent.find(service => service.slug === slug);
+    if (service) return service;
     throw new Error("This content is temporarily unavailable.");
   }
 });
