@@ -19,6 +19,11 @@ export function TestimonialsSection({ testimonialsData = [] }: TestimonialsSecti
 
   useEffect(() => {
     if (!sectionRef.current || !trackRef.current || list.length === 0) return;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
       // Auto-sliding marquee effect for testimonials using GSAP
       const track = trackRef.current!;

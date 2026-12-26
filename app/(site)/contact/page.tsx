@@ -34,7 +34,7 @@ export default async function ContactPage() {
     url: `${siteUrl}/contact`,
     mainEntity: {
       "@type": "Organization",
-      name: "MARK2",
+      name: settingsData?.siteName || "MARK2",
       url: siteUrl,
       email: settingsData?.contactEmail || "hello@mark2.in",
       contactPoint: {

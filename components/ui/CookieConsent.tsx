@@ -33,50 +33,47 @@ export function CookieConsent() {
   return (
     <aside
       aria-label="Cookie consent banner"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 p-4 sm:p-5 rounded-2xl bg-surface-1/95 backdrop-blur-md border border-[var(--color-border)] shadow-xl animate-in fade-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-3 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-2xl z-40 px-4 py-3 rounded-2xl bg-surface-1/95 backdrop-blur-md border border-[var(--color-border)] shadow-lg flex flex-col sm:flex-row sm:items-center gap-3"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 text-text-primary font-medium text-sm">
-          <div className="w-7 h-7 rounded-lg bg-[var(--color-accent)]/15 text-[var(--color-accent-dark)] flex items-center justify-center shrink-0">
-            <ShieldCheck size={16} />
-          </div>
-          <span>Privacy &amp; Cookie Preferences</span>
+      <div className="flex items-start gap-2.5 flex-1 min-w-0">
+        <div className="w-7 h-7 rounded-lg bg-[var(--color-accent)]/15 text-[var(--color-accent-dark)] flex items-center justify-center shrink-0 mt-0.5">
+          <ShieldCheck size={15} />
         </div>
-        <button
-          type="button"
-          onClick={handleDecline}
-          aria-label="Dismiss cookie notice"
-          className="text-text-muted hover:text-text-primary transition-colors p-1 rounded-md cursor-pointer"
-        >
-          <X size={15} />
-        </button>
+        <p className="text-xs text-text-secondary leading-relaxed">
+          We use essential cookies to keep this site secure. See our{" "}
+          <Link href="/privacy" className="text-text-primary underline hover:text-[var(--color-accent-dark)] transition-colors">
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/terms" className="text-text-primary underline hover:text-[var(--color-accent-dark)] transition-colors">
+            Terms
+          </Link>
+          .
+        </p>
       </div>
 
-      <p className="text-xs text-text-secondary leading-relaxed mt-2.5 mb-3.5">
-        We use essential cookies and telemetry to guarantee security and optimize our engineering platforms. By continuing, you agree to our{" "}
-        <Link href="/privacy" className="text-text-primary underline hover:text-[var(--color-accent-dark)] transition-colors">
-          Privacy Policy
-        </Link>{" "}
-        and{" "}
-        <Link href="/terms" className="text-text-primary underline hover:text-[var(--color-accent-dark)] transition-colors">
-          Terms &amp; Conditions
-        </Link>.
-      </p>
-
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={handleAccept}
-          className="flex-1 py-2 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium text-center shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+          className="py-1.5 px-3.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
         >
           Accept All
         </button>
         <button
           type="button"
           onClick={handleDecline}
-          className="py-2 px-3 rounded-xl bg-surface-2 hover:bg-surface-3 border border-[var(--color-border)] text-text-secondary hover:text-text-primary text-xs font-medium text-center active:scale-[0.98] transition-all cursor-pointer"
+          className="py-1.5 px-3 rounded-xl bg-surface-2 hover:bg-surface-3 border border-[var(--color-border)] text-text-secondary hover:text-text-primary text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
         >
           Essential Only
+        </button>
+        <button
+          type="button"
+          onClick={handleDecline}
+          aria-label="Dismiss cookie notice"
+          className="text-text-muted hover:text-text-primary transition-colors p-1 rounded-md cursor-pointer"
+        >
+          <X size={14} />
         </button>
       </div>
     </aside>

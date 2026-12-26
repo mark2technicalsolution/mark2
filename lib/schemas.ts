@@ -167,6 +167,69 @@ export const settingsUpdateSchema = z
       .object({
         copyrightText: z.string().trim().max(300).optional(),
         disclaimer: z.string().trim().max(500).optional(),
+        availabilityText: z.string().trim().max(120).optional(),
+        showAvailability: z.boolean().optional(),
+        poweredByLabel: z.string().trim().max(60).optional(),
+        poweredByName: z.string().trim().max(100).optional(),
+        poweredByUrl: safeOptionalUrlString(500),
+        showPoweredBy: z.boolean().optional(),
+        marqueeItems: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
+        quickLinks: z
+          .array(
+            z
+              .object({
+                label: z.string().trim().min(1).max(60),
+                href: safeUrlString(500),
+              })
+              .strict()
+          )
+          .max(20)
+          .optional(),
+        navbarCtaText: z.string().trim().max(60).optional(),
+        navbarCtaHref: safeOptionalUrlString(500),
+        navbarLinks: z
+          .array(
+            z
+              .object({
+                label: z.string().trim().min(1).max(40),
+                href: safeUrlString(500),
+              })
+              .strict()
+          )
+          .max(15)
+          .optional(),
+        contactBadge: z.string().trim().max(80).optional(),
+        contactHeadline: z.string().trim().max(160).optional(),
+        contactHeadlineAccent: z.string().trim().max(80).optional(),
+        contactSubtitle: z.string().trim().max(500).optional(),
+        contactFormTitle: z.string().trim().max(120).optional(),
+        contactFormSubtitle: z.string().trim().max(300).optional(),
+        contactSubmitText: z.string().trim().max(80).optional(),
+        contactProjectTypes: z
+          .array(
+            z
+              .object({
+                value: z.string().trim().min(1).max(60),
+                label: z.string().trim().min(1).max(80),
+              })
+              .strict()
+          )
+          .max(20)
+          .optional(),
+        contactBudgetRanges: z
+          .array(
+            z
+              .object({
+                value: z.string().trim().min(1).max(60),
+                label: z.string().trim().min(1).max(80),
+              })
+              .strict()
+          )
+          .max(20)
+          .optional(),
+        whatsappEnabled: z.boolean().optional(),
+        whatsappNumber: z.string().trim().max(30).optional(),
+        whatsappMessage: z.string().trim().max(300).optional(),
       })
       .strict()
       .optional(),

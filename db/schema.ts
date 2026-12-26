@@ -438,11 +438,49 @@ export const settings = pgTable("settings", {
     .notNull()
     .default([]),
   footer: jsonb("footer")
-    .$type<{ copyrightText: string; disclaimer?: string }>()
+    .$type<{
+      copyrightText: string;
+      disclaimer?: string;
+      availabilityText?: string;
+      showAvailability?: boolean;
+      poweredByLabel?: string;
+      poweredByName?: string;
+      poweredByUrl?: string;
+      showPoweredBy?: boolean;
+      marqueeItems?: string[];
+      quickLinks?: Array<{ label: string; href: string }>;
+      navbarCtaText?: string;
+      navbarCtaHref?: string;
+      navbarLinks?: Array<{ label: string; href: string }>;
+      contactBadge?: string;
+      contactHeadline?: string;
+      contactHeadlineAccent?: string;
+      contactSubtitle?: string;
+      contactFormTitle?: string;
+      contactFormSubtitle?: string;
+      contactSubmitText?: string;
+      contactProjectTypes?: Array<{ value: string; label: string }>;
+      contactBudgetRanges?: Array<{ value: string; label: string }>;
+      whatsappEnabled?: boolean;
+      whatsappNumber?: string;
+      whatsappMessage?: string;
+    }>()
     .notNull()
     .default({
       copyrightText: "© 2025 MARK2. All rights reserved.",
       disclaimer: "Engineered with precision for global teams.",
+      availabilityText: "Available for new projects",
+      showAvailability: true,
+      poweredByLabel: "Powered by",
+      poweredByName: "Rozanaupdates",
+      poweredByUrl: "https://services.rozanaupdates.com",
+      showPoweredBy: true,
+      marqueeItems: [
+        "DIGITAL EXCELLENCE",
+        "SCALABLE ARCHITECTURE",
+        "PREMIUM DESIGN",
+        "AI AUTOMATION",
+      ],
     }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

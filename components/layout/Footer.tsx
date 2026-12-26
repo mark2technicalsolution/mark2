@@ -1,15 +1,53 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Globe, MessageSquare, Link as LinkIcon, Share2 } from "lucide-react";
 import { FooterMarquee } from "./FooterMarquee";
 import { getSettingsData } from "@/lib/db-helpers";
+import { safeHref } from "@/lib/schemas";
+
+const DEFAULT_FOOTER_LINKS = [
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Products", href: "/products" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Clients", href: "/clients" },
+  { label: "Team", href: "/team" },
+  { label: "Careers", href: "/careers" },
+  { label: "Blog", href: "/blog" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Contact", href: "/contact" },
+];
 
 export async function Footer() {
   const settings = await getSettingsData();
   const siteName = settings?.siteName || "MARK2";
+  const logoUrl = settings?.logoUrl || "";
   const email = settings?.contactEmail || "hello@mark2.in";
-  const description = settings?.description || "We build digital products that scale. A product-engineering agency for startups and growing businesses.";
-  const copyright = settings?.footer?.copyrightText || `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`;
-  
+  const description =
+    settings?.description ||
+    "We build digital products that scale. A product-engineering agency for startups and growing businesses.";
+
+  const footerCfg = settings?.footer;
+  const copyright =
+    footerCfg?.copyrightText ||
+    `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`;
+  const showAvailability = footerCfg?.showAvailability ?? true;
+  const availabilityText =
+    footerCfg?.availabilityText || "Available for new projects";
+  const quickLinks: Array<{ label: string; href: string }> =
+    Array.isArray(footerCfg?.quickLinks) && footerCfg.quickLinks.length > 0
+      ? footerCfg.quickLinks
+      : DEFAULT_FOOTER_LINKS;
+  const marqueeItems = footerCfg?.marqueeItems;
+
+  const showPoweredBy = footerCfg?.showPoweredBy ?? true;
+  const poweredByLabel = footerCfg?.poweredByLabel || "Powered by";
+  const poweredByName = footerCfg?.poweredByName || "Rozanaupdates";
+  const poweredByUrl = safeHref(
+    footerCfg?.poweredByUrl || "https://services.rozanaupdates.com",
+    "https://services.rozanaupdates.com"
+  );
+
   const twitter = settings?.socialLinks?.twitter;
   const linkedin = settings?.socialLinks?.linkedin;
   const github = settings?.socialLinks?.github;
@@ -24,42 +62,48 @@ export async function Footer() {
           <div className="lg:col-span-2 space-y-6 sm:space-y-8">
             <div className="text-center md:text-left">
               <Link href="/" className="inline-block hover:opacity-80 transition-opacity">
-                <h2 className="text-[clamp(2.5rem,7vw,8rem)] font-display text-text-primary leading-none tracking-tight break-words">
-                  M<span className="text-[var(--color-accent)] italic">ARK</span>
-                </h2>
+                {logoUrl ? (
+                  <Image
+                    src={logoUrl}
+                    alt={siteName}
+                    width={240}
+                    height={72}
+                    className="h-14 sm:h-16 w-auto object-contain"
+                  />
+                ) : (
+                  <h2 className="text-[clamp(2.5rem,7vw,8rem)] font-display text-text-primary leading-none tracking-tight break-words">
+                    {siteName.charAt(0)}
+                    <span className="text-[var(--color-accent)] italic">
+                      {siteName.slice(1)}
+                    </span>
+                  </h2>
+                )}
               </Link>
             </div>
             <p className="text-text-secondary max-w-sm text-[15px] leading-relaxed break-words">
               {description}
             </p>
 
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-[var(--color-border)] bg-surface-1 max-w-full flex-wrap">
-              <span className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-              </span>
-              <span className="text-xs sm:text-sm font-medium text-text-primary">Available for new projects</span>
-            </div>
+            {showAvailability && availabilityText && (
+              <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-[var(--color-border)] bg-surface-1 max-w-full flex-wrap">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
+                </span>
+                <span className="text-xs sm:text-sm font-medium text-text-primary">
+                  {availabilityText}
+                </span>
+              </div>
+            )}
           </div>
           {/* Quick Links */}
           <div>
-            <h4 className="text-text-primary font-medium mb-6">Navigation</h4>
+            <h3 className="text-text-primary font-medium mb-6">Navigation</h3>
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {[
-                { label: 'About', href: '/about' },
-                { label: 'Services', href: '/services' },
-                { label: 'Products', href: '/products' },
-                { label: 'Portfolio', href: '/portfolio' },
-                { label: 'Clients', href: '/clients' },
-                { label: 'Team', href: '/team' },
-                { label: 'Careers', href: '/careers' },
-                { label: 'Blog', href: '/blog' },
-                { label: 'Pricing', href: '/pricing' },
-                { label: 'Contact', href: '/contact' },
-              ].map((item) => (
+              {quickLinks.map((item) => (
                 <Link
-                  key={item.label}
-                  href={item.href}
+                  key={`${item.label}-${item.href}`}
+                  href={safeHref(item.href, "/")}
                   className="text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1 group text-sm"
                 >
                   {item.label}
@@ -70,7 +114,7 @@ export async function Footer() {
           </div>
           {/* Socials & Contact */}
           <div>
-            <h4 className="text-text-primary font-medium mb-6">Connect</h4>
+            <h3 className="text-text-primary font-medium mb-6">Connect</h3>
             <ul className="space-y-3 text-sm">
               {twitter && (
                 <li>
@@ -137,30 +181,34 @@ export async function Footer() {
       </div>
 
       {/* GSAP Marquee */}
-      <FooterMarquee />
+      <FooterMarquee items={marqueeItems} />
 
-      <div className="container-site grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-sm text-text-muted">
+      <div className={`container-site grid grid-cols-1 ${showPoweredBy && poweredByName ? "md:grid-cols-3" : "md:grid-cols-2"} items-center gap-4 text-sm text-text-muted`}>
         <p className="text-center md:text-left whitespace-nowrap">{copyright}</p>
 
-        <div className="flex justify-center">
-          <a
-            href="https://services.rozanaupdates.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-1 border border-[var(--color-border-accent)] shadow-[0_2px_12px_rgba(201,169,110,0.14)] hover:border-[var(--color-accent)] hover:shadow-[0_4px_20px_rgba(201,169,110,0.28)] transition-all duration-300 whitespace-nowrap"
-          >
-            <span className="text-[10px] font-semibold tracking-[0.12em] uppercase text-text-muted">
-              Powered by
-            </span>
-            <span className="text-[13px] font-bold tracking-tight text-text-primary group-hover:text-[var(--color-accent-dark)] transition-colors">
-              Rozanaupdates
-            </span>
-            <ArrowRight
-              size={13}
-              className="text-[var(--color-accent-dark)] transition-transform duration-300 group-hover:translate-x-0.5"
-            />
-          </a>
-        </div>
+        {showPoweredBy && poweredByName && (
+          <div className="flex justify-center">
+            <a
+              href={poweredByUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-1 border border-[var(--color-border-accent)] shadow-[0_2px_12px_rgba(201,169,110,0.14)] hover:border-[var(--color-accent)] hover:shadow-[0_4px_20px_rgba(201,169,110,0.28)] transition-all duration-300 whitespace-nowrap"
+            >
+              {poweredByLabel && (
+                <span className="text-[10px] font-semibold tracking-[0.12em] uppercase text-text-muted">
+                  {poweredByLabel}
+                </span>
+              )}
+              <span className="text-[13px] font-bold tracking-tight text-text-primary group-hover:text-[var(--color-accent-dark)] transition-colors">
+                {poweredByName}
+              </span>
+              <ArrowRight
+                size={13}
+                className="text-[var(--color-accent-dark)] transition-transform duration-300 group-hover:translate-x-0.5"
+              />
+            </a>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-center md:justify-end gap-4 sm:gap-6 whitespace-nowrap">
           <Link href="/privacy" className="hover:text-text-primary transition-colors">Privacy Policy</Link>

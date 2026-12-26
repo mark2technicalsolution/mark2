@@ -11,7 +11,7 @@ import {
 } from "@/lib/validation";
 import { sanitizeBlogContent } from "@/lib/blog-sanitize";
 import { safeJsonLd } from "@/lib/json-ld";
-import { isSafeUrl, safeHref, settingsUpdateSchema } from "@/lib/schemas";
+import { isSafeUrl, safeHref, contactSubmissionSchema, settingsUpdateSchema } from "@/lib/schemas";
 import { encrypt, decrypt } from "@/lib/auth";
 
 beforeAll(() => {
@@ -150,6 +150,57 @@ describe("schemas.ts URL & settings validation", () => {
       socialLinks: { github: "https://github.com/mark2" },
     });
     expect(good.success).toBe(true);
+  });
+
+  it("settingsUpdateSchema validates dynamic header, footer, and contact fields", () => {
+    const validDynamic = settingsUpdateSchema.safeParse({
+      footer: {
+        copyrightText: "© 2026 MARK2",
+        poweredByName: "Rozanaupdates",
+        poweredByUrl: "https://services.rozanaupdates.com",
+        showPoweredBy: true,
+        navbarLinks: [{ label: "Home", href: "/" }],
+        quickLinks: [{ label: "Contact", href: "/contact" }],
+        marqueeItems: ["DIGITAL EXCELLENCE"],
+        contactProjectTypes: [{ value: "erp", label: "ERP Software" }],
+        contactBudgetRanges: [{ value: "₹5L - ₹25L", label: "₹5L - ₹25L" }],
+      },
+    });
+    expect(validDynamic.success).toBe(true);
+
+    const invalidPoweredBy = settingsUpdateSchema.safeParse({
+      footer: { poweredByUrl: "javascript:alert(1)" },
+    });
+    expect(invalidPoweredBy.success).toBe(false);
+  });
+
+  it("contactSubmissionSchema accepts valid payloads and rejects bad email/unknown keys", () => {
+    expect(
+      contactSubmissionSchema.safeParse({
+        name: "Aditya",
+        email: "aditya@mark2.in",
+        projectType: "erp",
+        budgetRange: "₹5L - ₹25L",
+        message: "Need custom ERP software.",
+      }).success
+    ).toBe(true);
+
+    expect(
+      contactSubmissionSchema.safeParse({
+        name: "Aditya",
+        email: "not-an-email",
+        message: "Hello",
+      }).success
+    ).toBe(false);
+
+    expect(
+      contactSubmissionSchema.safeParse({
+        name: "Aditya",
+        email: "aditya@mark2.in",
+        message: "Hello",
+        injectedRole: "admin",
+      }).success
+    ).toBe(false);
   });
 });
 

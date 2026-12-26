@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { Plus, Minus } from "lucide-react";
+import { safeJsonLd } from "@/lib/json-ld";
 
 interface FAQSectionProps {
   faqsData?: any[];
@@ -79,7 +80,7 @@ export function FAQSection({ faqsData = [] }: FAQSectionProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: safeJsonLd({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: items.map((item: any) => ({

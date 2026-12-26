@@ -3,25 +3,39 @@ import { Footer } from "@/components/layout/Footer";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { CookieConsent } from "@/components/ui/CookieConsent";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
-import { Preloader } from "@/components/ui/Preloader";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { getSettingsData } from "@/lib/db-helpers";
 
 /**
  * Public site layout — wraps all public pages with nav, footer,
- * smooth scroll, preloader, and scroll progress indicator.
+ * smooth scroll and scroll progress indicator.
  * Admin routes bypass SmoothScroll and Preloader.
  */
-export default function SiteLayout({
+export default async function SiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const settings = await getSettingsData();
+  const footerConfig = settings?.footer;
+
   return (
     <SmoothScroll>
-      <Preloader />
       <ScrollProgress />
-      <Navbar />
+      <Navbar
+        siteName={settings?.siteName || "MARK"}
+        logoUrl={settings?.logoUrl || undefined}
+        navItems={footerConfig?.navbarLinks}
+        ctaText={footerConfig?.navbarCtaText}
+        ctaHref={footerConfig?.navbarCtaHref}
+      />
       <main className="flex-1">{children}</main>
       <Footer />
+      <WhatsAppButton
+        enabled={footerConfig?.whatsappEnabled}
+        phoneNumber={footerConfig?.whatsappNumber}
+        message={footerConfig?.whatsappMessage}
+      />
       <CookieConsent />
     </SmoothScroll>
   );

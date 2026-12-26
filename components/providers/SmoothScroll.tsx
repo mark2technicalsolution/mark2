@@ -2,7 +2,7 @@
 
 import { ReactLenis, useLenis } from "lenis/react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -58,6 +58,14 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   // Disable smooth scroll interception completely for admin pages to guarantee native scrolling
+  const [reduceMotion, setReduceMotion] = useState(true);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduceMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const isAdmin = pathname?.startsWith("/admin");
   if (isAdmin) {
     return <>{children}</>;
@@ -65,7 +73,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
   const LenisProvider = ReactLenis as any;
   return (
-    <LenisProvider root autoRaf={false} options={{ lerp: 0.05, duration: 1.5, smoothWheel: true }}>
+    <LenisProvider root autoRaf={false} options={{ lerp: 0.05, duration: 1.5, smoothWheel: !reduceMotion }}>
       <Suspense fallback={null}>
         <GsapLenisIntegration />
       </Suspense>

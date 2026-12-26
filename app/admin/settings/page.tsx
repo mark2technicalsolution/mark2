@@ -5,7 +5,7 @@ import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ImageUploadInput } from "@/components/admin/ImageUploadInput";
 import { FormField } from "@/components/admin/FormField";
 import { Button } from "@/components/ui/Button";
-import { CheckCircle2, Save, Globe, Info, Share2, Layout, Search, Sliders, Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, Save, Globe, Info, Share2, Layout, Search, Sliders, PanelBottom, Plus, Trash2 } from "lucide-react";
 
 export default function SettingsAdminPage() {
   const [activeTab, setActiveTab] = useState<"general" | "hero" | "about" | "sections" | "social" | "seo" | "footer">("general");
@@ -61,22 +61,76 @@ export default function SettingsAdminPage() {
     footer: {
       copyrightText: "© 2025 MARK2. All rights reserved.",
       disclaimer: "Engineered with precision for global teams.",
+      availabilityText: "Available for new projects",
+      showAvailability: true,
+      poweredByLabel: "Powered by",
+      poweredByName: "Rozanaupdates",
+      poweredByUrl: "https://services.rozanaupdates.com",
+      showPoweredBy: true,
+      marqueeItems: [
+        "DIGITAL EXCELLENCE",
+        "SCALABLE ARCHITECTURE",
+        "PREMIUM DESIGN",
+        "AI AUTOMATION",
+      ],
+      quickLinks: [
+        { label: "About", href: "/about" },
+        { label: "Services", href: "/services" },
+        { label: "Products", href: "/products" },
+        { label: "Portfolio", href: "/portfolio" },
+        { label: "Clients", href: "/clients" },
+        { label: "Team", href: "/team" },
+        { label: "Careers", href: "/careers" },
+        { label: "Blog", href: "/blog" },
+        { label: "Pricing", href: "/pricing" },
+        { label: "Contact", href: "/contact" },
+      ],
+      navbarCtaText: "Start a Project",
+      navbarCtaHref: "/contact",
+      navbarLinks: [
+        { label: "Home", href: "/" },
+        { label: "About", href: "/about" },
+        { label: "Services", href: "/services" },
+        { label: "Products", href: "/products" },
+        { label: "Portfolio", href: "/portfolio" },
+        { label: "Clients", href: "/clients" },
+        { label: "Team", href: "/team" },
+        { label: "Careers", href: "/careers" },
+        { label: "Blog", href: "/blog" },
+        { label: "Pricing", href: "/pricing" },
+        { label: "Contact", href: "/contact" },
+      ],
+      contactBadge: "Get in Touch",
+      contactHeadline: "Let's build something",
+      contactHeadlineAccent: "exceptional.",
+      contactSubtitle:
+        "Whether you have a fully documented spec or just a concept on a napkin, we're ready to engineer it into reality.",
+      contactFormTitle: "Start a Project",
+      contactFormSubtitle:
+        "Fill out the form below and we'll get back to you within 24 hours.",
+      contactSubmitText: "Submit Project Inquiry",
+      contactProjectTypes: [
+        { value: "web", label: "Web Application" },
+        { value: "mobile", label: "Mobile App" },
+        { value: "erp", label: "ERP / SaaS System" },
+        { value: "ai", label: "AI Automation" },
+        { value: "other", label: "Other" },
+      ],
+      contactBudgetRanges: [
+        { value: "₹50k - ₹1L", label: "₹50k - ₹1L" },
+        { value: "₹1L - ₹5L", label: "₹1L - ₹5L" },
+        { value: "₹5L - ₹25L", label: "₹5L - ₹25L" },
+        { value: "₹25L+", label: "₹25L+" },
+        { value: "custom", label: "Custom Retainer" },
+      ],
+      whatsappEnabled: false,
+      whatsappNumber: "",
+      whatsappMessage: "Hi! I'd like to discuss a project with MARK2.",
     },
-    stats: [
-      { label: "Projects Shipped", value: 150, suffix: "+" },
-      { label: "Happy Clients", value: 85, suffix: "+" },
-      { label: "Satisfaction Rate", value: 98, suffix: "%" },
-      { label: "Years Experience", value: 6, suffix: "+" },
-    ],
-    whyChooseUs: [
-      { title: "Zero Technical Debt", description: "Clean modular code built with strict types.", icon: "Code2" },
-    ],
-    processSteps: [
-      { number: 1, title: "Discovery", description: "Architectural blueprint and data modeling.", icon: "Search" },
-    ],
-    technologies: [
-      { name: "Next.js", icon: "", category: "frontend" },
-    ],
+    stats: [] as Array<{ label: string; value: number; suffix: string }>,
+    whyChooseUs: [] as Array<{ title: string; description: string; icon: string }>,
+    processSteps: [] as Array<{ number: number; title: string; description: string; icon: string }>,
+    technologies: [] as Array<{ name: string; icon: string; category: string }>,
   });
 
   const fetchSettings = async () => {
@@ -93,10 +147,10 @@ export default function SettingsAdminPage() {
           about: { ...prev.about, ...(data.settings.about || {}) },
           seo: { ...prev.seo, ...(data.settings.seo || {}) },
           footer: { ...prev.footer, ...(data.settings.footer || {}) },
-          stats: Array.isArray(data.settings.stats) && data.settings.stats.length > 0 ? data.settings.stats : prev.stats,
-          whyChooseUs: Array.isArray(data.settings.whyChooseUs) && data.settings.whyChooseUs.length > 0 ? data.settings.whyChooseUs : prev.whyChooseUs,
-          processSteps: Array.isArray(data.settings.processSteps) && data.settings.processSteps.length > 0 ? data.settings.processSteps : prev.processSteps,
-          technologies: Array.isArray(data.settings.technologies) && data.settings.technologies.length > 0 ? data.settings.technologies : prev.technologies,
+          stats: Array.isArray(data.settings.stats) ? data.settings.stats : [],
+          whyChooseUs: Array.isArray(data.settings.whyChooseUs) ? data.settings.whyChooseUs : [],
+          processSteps: Array.isArray(data.settings.processSteps) ? data.settings.processSteps : [],
+          technologies: Array.isArray(data.settings.technologies) ? data.settings.technologies : [],
         }));
       }
     } catch (err) {
@@ -144,6 +198,7 @@ export default function SettingsAdminPage() {
     { id: "sections", label: "Sections & Metrics", icon: Sliders },
     { id: "social", label: "Social Profiles", icon: Share2 },
     { id: "seo", label: "SEO & OpenGraph", icon: Search },
+    { id: "footer", label: "Header, Footer & Contact", icon: PanelBottom },
   ];
 
   return (
@@ -996,6 +1051,614 @@ export default function SettingsAdminPage() {
                 helperText="Primary social card banner displayed on Twitter, LinkedIn, and Facebook previews."
                 recommendedDimension="1200x630px (16:9 / OG)"
               />
+            </div>
+          )}
+
+          {/* 6. Header & Footer Dynamic Controls */}
+          {activeTab === "footer" && (
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <h3 className="text-sm font-bold text-text-primary pb-2 border-b border-[var(--color-border)]">
+                  Navbar CTA &amp; Links
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField label="Navbar CTA Text">
+                    <input
+                      type="text"
+                      value={formData.footer.navbarCtaText || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, navbarCtaText: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary focus:outline-none focus:border-[var(--color-accent)]"
+                    />
+                  </FormField>
+                  <FormField label="Navbar CTA URL">
+                    <input
+                      type="text"
+                      value={formData.footer.navbarCtaHref || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, navbarCtaHref: e.target.value },
+                        })
+                      }
+                      placeholder="/contact"
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary font-mono focus:outline-none focus:border-[var(--color-accent)]"
+                    />
+                  </FormField>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-text-primary">Navigation Links</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData({
+                          ...formData,
+                          footer: {
+                            ...formData.footer,
+                            navbarLinks: [...(formData.footer.navbarLinks || []), { label: "", href: "/" }],
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-accent-dark)] hover:underline"
+                    >
+                      <Plus size={13} /> Add Link
+                    </button>
+                  </div>
+                  {(formData.footer.navbarLinks || []).map((link, idx) => (
+                    <div key={idx} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                      <input
+                        type="text"
+                        value={link.label}
+                        placeholder="Label"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.navbarLinks || [])];
+                          updated[idx] = { ...updated[idx], label: e.target.value };
+                          setFormData({ ...formData, footer: { ...formData.footer, navbarLinks: updated } });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                      />
+                      <input
+                        type="text"
+                        value={link.href}
+                        placeholder="/path"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.navbarLinks || [])];
+                          updated[idx] = { ...updated[idx], href: e.target.value };
+                          setFormData({ ...formData, footer: { ...formData.footer, navbarLinks: updated } });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = (formData.footer.navbarLinks || []).filter((_, i) => i !== idx);
+                          setFormData({ ...formData, footer: { ...formData.footer, navbarLinks: updated } });
+                        }}
+                        className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg"
+                        aria-label="Remove navbar link"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="text-sm font-bold text-text-primary pb-2 border-b border-[var(--color-border)]">
+                  Footer Content &amp; Branding
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField label="Copyright Text">
+                    <input
+                      type="text"
+                      value={formData.footer.copyrightText || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, copyrightText: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary focus:outline-none focus:border-[var(--color-accent)]"
+                    />
+                  </FormField>
+                  <FormField label="Availability Badge Text">
+                    <input
+                      type="text"
+                      value={formData.footer.availabilityText || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, availabilityText: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary focus:outline-none focus:border-[var(--color-accent)]"
+                    />
+                  </FormField>
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-xs text-text-secondary cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.footer.showAvailability ?? true}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        footer: { ...formData.footer, showAvailability: e.target.checked },
+                      })
+                    }
+                  />
+                  Show availability status badge in footer
+                </label>
+
+                <div className="space-y-3 pt-2 border-t border-[var(--color-border)]">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-text-primary cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.footer.showPoweredBy ?? true}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, showPoweredBy: e.target.checked },
+                        })
+                      }
+                    />
+                    Show &ldquo;Powered by&rdquo; button in footer
+                  </label>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <FormField label="Prefix Label">
+                      <input
+                        type="text"
+                        value={formData.footer.poweredByLabel || ""}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, poweredByLabel: e.target.value },
+                          })
+                        }
+                        className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                      />
+                    </FormField>
+                    <FormField label="Brand Name">
+                      <input
+                        type="text"
+                        value={formData.footer.poweredByName || ""}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, poweredByName: e.target.value },
+                          })
+                        }
+                        className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                      />
+                    </FormField>
+                    <FormField label="Target URL">
+                      <input
+                        type="url"
+                        value={formData.footer.poweredByUrl || ""}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, poweredByUrl: e.target.value },
+                          })
+                        }
+                        className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary font-mono"
+                      />
+                    </FormField>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-text-primary">Footer Marquee Items</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData({
+                          ...formData,
+                          footer: {
+                            ...formData.footer,
+                            marqueeItems: [...(formData.footer.marqueeItems || []), ""],
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-accent-dark)] hover:underline"
+                    >
+                      <Plus size={13} /> Add Phrase
+                    </button>
+                  </div>
+                  {(formData.footer.marqueeItems || []).map((phrase, idx) => (
+                    <div key={idx} className="grid grid-cols-[1fr_auto] gap-2 items-center">
+                      <input
+                        type="text"
+                        value={phrase}
+                        placeholder="MARQUEE PHRASE"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.marqueeItems || [])];
+                          updated[idx] = e.target.value;
+                          setFormData({ ...formData, footer: { ...formData.footer, marqueeItems: updated } });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = (formData.footer.marqueeItems || []).filter((_, i) => i !== idx);
+                          setFormData({ ...formData, footer: { ...formData.footer, marqueeItems: updated } });
+                        }}
+                        className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg"
+                        aria-label="Remove marquee phrase"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-[var(--color-border)]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-text-primary">Footer Quick Links</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData({
+                          ...formData,
+                          footer: {
+                            ...formData.footer,
+                            quickLinks: [...(formData.footer.quickLinks || []), { label: "", href: "/" }],
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-accent-dark)] hover:underline"
+                    >
+                      <Plus size={13} /> Add Link
+                    </button>
+                  </div>
+                  {(formData.footer.quickLinks || []).map((link, idx) => (
+                    <div key={idx} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                      <input
+                        type="text"
+                        value={link.label}
+                        placeholder="Label"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.quickLinks || [])];
+                          updated[idx] = { ...updated[idx], label: e.target.value };
+                          setFormData({ ...formData, footer: { ...formData.footer, quickLinks: updated } });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                      />
+                      <input
+                        type="text"
+                        value={link.href}
+                        placeholder="/path"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.quickLinks || [])];
+                          updated[idx] = { ...updated[idx], href: e.target.value };
+                          setFormData({ ...formData, footer: { ...formData.footer, quickLinks: updated } });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = (formData.footer.quickLinks || []).filter((_, i) => i !== idx);
+                          setFormData({ ...formData, footer: { ...formData.footer, quickLinks: updated } });
+                        }}
+                        className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg"
+                        aria-label="Remove footer link"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4 pt-4 border-t border-[var(--color-border)]">
+                <h3 className="text-sm font-bold text-text-primary pb-2 border-b border-[var(--color-border)]">
+                  Contact Section &amp; Form Options
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormField label="Badge Text">
+                    <input
+                      type="text"
+                      value={formData.footer.contactBadge || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, contactBadge: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                    />
+                  </FormField>
+                  <FormField label="Headline">
+                    <input
+                      type="text"
+                      value={formData.footer.contactHeadline || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, contactHeadline: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                    />
+                  </FormField>
+                  <FormField label="Headline Accent Word">
+                    <input
+                      type="text"
+                      value={formData.footer.contactHeadlineAccent || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, contactHeadlineAccent: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                    />
+                  </FormField>
+                </div>
+
+                <FormField label="Subtitle">
+                  <textarea
+                    rows={2}
+                    value={formData.footer.contactSubtitle || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        footer: { ...formData.footer, contactSubtitle: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                  />
+                </FormField>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormField label="Form Title">
+                    <input
+                      type="text"
+                      value={formData.footer.contactFormTitle || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, contactFormTitle: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                    />
+                  </FormField>
+                  <FormField label="Form Subtitle">
+                    <input
+                      type="text"
+                      value={formData.footer.contactFormSubtitle || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, contactFormSubtitle: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                    />
+                  </FormField>
+                  <FormField label="Submit Button Text">
+                    <input
+                      type="text"
+                      value={formData.footer.contactSubmitText || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, contactSubmitText: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                    />
+                  </FormField>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-text-primary">Project Type Options</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData({
+                          ...formData,
+                          footer: {
+                            ...formData.footer,
+                            contactProjectTypes: [
+                              ...(formData.footer.contactProjectTypes || []),
+                              { value: "", label: "" },
+                            ],
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-accent-dark)] hover:underline"
+                    >
+                      <Plus size={13} /> Add Option
+                    </button>
+                  </div>
+                  {(formData.footer.contactProjectTypes || []).map((opt, idx) => (
+                    <div key={idx} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                      <input
+                        type="text"
+                        value={opt.value}
+                        placeholder="Value (e.g. web)"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.contactProjectTypes || [])];
+                          updated[idx] = { ...updated[idx], value: e.target.value };
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, contactProjectTypes: updated },
+                          });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary font-mono"
+                      />
+                      <input
+                        type="text"
+                        value={opt.label}
+                        placeholder="Label (e.g. Web Application)"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.contactProjectTypes || [])];
+                          updated[idx] = { ...updated[idx], label: e.target.value };
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, contactProjectTypes: updated },
+                          });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = (formData.footer.contactProjectTypes || []).filter((_, i) => i !== idx);
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, contactProjectTypes: updated },
+                          });
+                        }}
+                        className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg"
+                        aria-label="Remove project type"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-text-primary">Budget Range Options</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData({
+                          ...formData,
+                          footer: {
+                            ...formData.footer,
+                            contactBudgetRanges: [
+                              ...(formData.footer.contactBudgetRanges || []),
+                              { value: "", label: "" },
+                            ],
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-accent-dark)] hover:underline"
+                    >
+                      <Plus size={13} /> Add Budget
+                    </button>
+                  </div>
+                  {(formData.footer.contactBudgetRanges || []).map((opt, idx) => (
+                    <div key={idx} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                      <input
+                        type="text"
+                        value={opt.value}
+                        placeholder="Value (e.g. ₹1L - ₹5L)"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.contactBudgetRanges || [])];
+                          updated[idx] = { ...updated[idx], value: e.target.value };
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, contactBudgetRanges: updated },
+                          });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary font-mono"
+                      />
+                      <input
+                        type="text"
+                        value={opt.label}
+                        placeholder="Label (e.g. ₹1L - ₹5L)"
+                        onChange={(e) => {
+                          const updated = [...(formData.footer.contactBudgetRanges || [])];
+                          updated[idx] = { ...updated[idx], label: e.target.value };
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, contactBudgetRanges: updated },
+                          });
+                        }}
+                        className="px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = (formData.footer.contactBudgetRanges || []).filter((_, i) => i !== idx);
+                          setFormData({
+                            ...formData,
+                            footer: { ...formData.footer, contactBudgetRanges: updated },
+                          });
+                        }}
+                        className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg"
+                        aria-label="Remove budget option"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4 pt-4 border-t border-[var(--color-border)]">
+                <h3 className="text-sm font-bold text-text-primary pb-2 border-b border-[var(--color-border)]">
+                  Floating WhatsApp Lead Button
+                </h3>
+
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-text-primary cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.footer.whatsappEnabled ?? false}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        footer: { ...formData.footer, whatsappEnabled: e.target.checked },
+                      })
+                    }
+                  />
+                  Show floating WhatsApp button on public pages
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    label="WhatsApp Number (with country code)"
+                    tooltip="Example: 919876543210 (no spaces or + needed)."
+                  >
+                    <input
+                      type="tel"
+                      value={formData.footer.whatsappNumber || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, whatsappNumber: e.target.value },
+                        })
+                      }
+                      placeholder="91XXXXXXXXXX"
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary font-mono"
+                    />
+                  </FormField>
+                  <FormField label="Pre-filled Message">
+                    <input
+                      type="text"
+                      value={formData.footer.whatsappMessage || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          footer: { ...formData.footer, whatsappMessage: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary"
+                    />
+                  </FormField>
+                </div>
+              </div>
             </div>
           )}
 

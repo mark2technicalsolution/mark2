@@ -161,7 +161,7 @@ export function JobApplicationForm({ jobId, jobTitle }: JobApplicationFormProps)
             required
             value={formData.applicantName}
             onChange={handleChange}
-            placeholder="Aarav Sharma"
+            placeholder="Your full name"
             className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-[var(--color-border)] text-sm text-text-primary focus:outline-none focus:border-[var(--color-accent)]"
           />
         </div>
@@ -176,7 +176,7 @@ export function JobApplicationForm({ jobId, jobTitle }: JobApplicationFormProps)
             required
             value={formData.email}
             onChange={handleChange}
-            placeholder="aarav@example.com"
+            placeholder="you@example.com"
             className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-[var(--color-border)] text-sm text-text-primary focus:outline-none focus:border-[var(--color-accent)]"
           />
         </div>

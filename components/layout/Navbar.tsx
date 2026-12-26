@@ -2,13 +2,15 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { MobileMenu } from "./MobileMenu";
 import type { NavItem } from "@/lib/types";
+import { safeHref } from "@/lib/schemas";
 import { motion } from "framer-motion";
 
-const navItems: NavItem[] = [
+const DEFAULT_NAV_ITEMS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
@@ -22,10 +24,32 @@ const navItems: NavItem[] = [
   { label: "Contact", href: "/contact" },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  siteName?: string;
+  logoUrl?: string;
+  navItems?: NavItem[];
+  ctaText?: string;
+  ctaHref?: string;
+}
+
+export function Navbar({
+  siteName = "MARK",
+  logoUrl,
+  navItems: customNavItems,
+  ctaText = "Start a Project",
+  ctaHref = "/contact",
+}: NavbarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems =
+    Array.isArray(customNavItems) && customNavItems.length > 0
+      ? customNavItems
+      : DEFAULT_NAV_ITEMS;
+  const resolvedBrand = siteName.trim() || "MARK";
+  const resolvedCtaText = ctaText.trim() || "Start a Project";
+  const resolvedCtaHref = safeHref(ctaHref, "/contact");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -56,9 +80,22 @@ export function Navbar() {
             href="/"
             className="flex items-center gap-2 text-text-primary hover:text-accent-dark transition-colors z-10 py-1"
           >
-            <span className="text-lg sm:text-xl font-bold tracking-tight font-display">
-              M<span className="text-[var(--color-accent-light)]">ARK</span>
-            </span>
+            {logoUrl ? (
+              <Image
+                src={logoUrl}
+                alt={resolvedBrand}
+                width={120}
+                height={32}
+                className="h-7 w-auto object-contain"
+              />
+            ) : (
+              <span className="text-lg sm:text-xl font-bold tracking-tight font-display">
+                {resolvedBrand.charAt(0)}
+                <span className="text-[var(--color-accent-light)]">
+                  {resolvedBrand.slice(1)}
+                </span>
+              </span>
+            )}
           </Link>
 
           {/* Desktop Navigation */}
@@ -94,14 +131,14 @@ export function Navbar() {
           {/* Desktop CTA */}
           <div className="hidden lg:block z-10">
             <Link
-              href="/contact"
+              href={resolvedCtaHref}
               className="
                 relative inline-flex items-center justify-center px-6 py-2.5 overflow-hidden
                 text-[13px] font-medium text-surface-1 rounded-full
                 group bg-text-primary border border-transparent hover:border-accent transition-all duration-300 min-h-[40px]
               "
             >
-              <span className="relative z-10">Start a Project</span>
+              <span className="relative z-10">{resolvedCtaText}</span>
             </Link>
           </div>
 

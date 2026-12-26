@@ -42,7 +42,7 @@ function ContactCard({ icon: Icon, title, content, href }: { icon: any, title: s
         <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.5} />
       </div>
       <div className="relative z-20 flex flex-col justify-center min-h-[2.5rem] sm:min-h-[3rem] min-w-0">
-        <h4 className="text-[11px] sm:text-xs font-bold text-text-primary mb-1 uppercase tracking-wider">{title}</h4>
+        <h3 className="text-[11px] sm:text-xs font-bold text-text-primary mb-1 uppercase tracking-wider">{title}</h3>
         <div className="text-sm sm:text-base text-text-secondary group-hover:text-text-primary transition-colors leading-relaxed break-words font-medium">
           {content}
         </div>

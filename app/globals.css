@@ -21,7 +21,7 @@
   --color-accent: #C9A96E; 
   --color-accent-light: #D4B986;
   --color-accent-lighter: #E0CA9E;
-  --color-accent-dark: #B39255;
+  --color-accent-dark: #806126;
   --color-accent-glow: rgba(201, 169, 110, 0.15);
   --color-accent-glow-strong: rgba(201, 169, 110, 0.3);
   --gradient-accent: linear-gradient(135deg, #FFFFFF 0%, #C9A96E 50%, #FFFFFF 100%);
@@ -29,7 +29,7 @@
   /* Text hierarchy */
   --color-text-primary: #111111;
   --color-text-secondary: #555555;
-  --color-text-muted: #777777;
+  --color-text-muted: #666666;
   --color-text-accent: var(--color-accent-dark);
 
   /* Borders */
@@ -163,10 +163,10 @@
   --color-surface-4: #E8E8E6;
   --color-accent: #C9A96E;
   --color-accent-light: #D4B986;
-  --color-accent-dark: #B39255;
+  --color-accent-dark: #806126;
   --color-text-primary: #111111;
   --color-text-secondary: #555555;
-  --color-text-muted: #777777;
+  --color-text-muted: #666666;
 
   /* Fonts */
   --font-display: var(--font-instrument-serif);
@@ -555,3 +555,11 @@ body {
   background: var(--color-surface-1);
 }
 
+
+
+/* Keep decorative gold while ensuring text remains readable on light surfaces. */
+.text-\[var\(--color-accent\)\] { color: #806126; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
