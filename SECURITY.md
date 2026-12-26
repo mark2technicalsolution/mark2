@@ -33,3 +33,13 @@
 1. Generate a new secret (`>= 32` chars): `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 2. Update `JWT_SECRET` in Vercel Environment Variables and redeploy.
 3. All existing admin sessions are immediately invalidated and admins will re-authenticate cleanly.
+
+## Security verification update
+
+The security changes validate current database roles and token versions on private page requests and API guards. Individual lead deletion now requires the admin role. Login remains at /admin/login, with its component moved into a route group so the private layout can enforce authorization.
+
+Request bodies are bounded while streaming. Admin content inputs validate column types and common JSON fields before route-specific allowlists apply. Uploads require matching extension and MIME type, supported signatures and bounded multipart bodies. Address headers are trusted only for a configured proxy or detected Vercel environment. Deployments behind another proxy must set TRUSTED_PROXY to the supported provider and ensure that provider controls those headers. Without a trusted address, clients share the unknown rate-limit bucket.
+
+The esbuild development dependency override resolves the reported advisory. npm audit reported zero vulnerabilities. Type-check, lint, production build and 26 tests passed. A local Chrome check verified login rendering, anonymous admin redirects, API denial, security headers on denial responses and cross-origin rejection.
+
+Open verification includes authenticated CRUD with a populated database, real Cloudinary uploads, configured Turnstile and email delivery. Public pages still use an inline-compatible CSP to support static rendering. The admin CSP uses request nonces. Nested legacy JSON content remains partly flexible for editor compatibility and needs fixture coverage from real content. The rate-limit table's retention policy remains open. This update does not certify all security requirements as complete.
