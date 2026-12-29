@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Monitor, Smartphone, Server, Megaphone, Paintbrush, Layers, Database, Cpu, ArrowUpRight } from "lucide-react";
+import { Monitor, Smartphone, Server, Megaphone, Paintbrush, Layers, Database, Cpu, ArrowUpRight, Globe, Cloud } from "lucide-react";
 import Link from "next/link";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { Parallax } from "@/components/ui/Parallax";
@@ -17,7 +17,9 @@ const iconMap: Record<string, React.ComponentType<{ size?: number; strokeWidth?:
   Paintbrush,
   Layers,
   Database,
-  Cpu
+  Cpu,
+  Globe,
+  Cloud
 };
 
 function ServiceCard({ service, index, isLarge }: { service: any, index: number, isLarge: boolean }) {
@@ -36,7 +38,7 @@ function ServiceCard({ service, index, isLarge }: { service: any, index: number,
   const speed = index % 2 === 0 ? 1.05 : 0.95;
 
   return (
-    <Parallax speed={speed} className={`service-card opacity-0 translate-y-8 h-full hover:z-10 ${isLarge ? "lg:col-span-2" : "lg:col-span-1"}`}>
+    <Parallax speed={speed} className={`service-card h-full hover:z-10 ${isLarge ? "lg:col-span-2" : "lg:col-span-1"}`}>
       <Link href={`/services/${service.slug}`} className="block h-full w-full">
         <div
           onMouseMove={handleMouseMove}
@@ -105,18 +107,22 @@ export function ServicesSection({
       const cards = gsap.utils.toArray<HTMLElement>(".service-card");
       if (cards.length === 0) return;
 
-      gsap.to(cards, {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 70%",
-          toggleActions: "play reverse play reverse",
-        },
-      });
+      gsap.fromTo(
+        cards,
+        { y: 18 },
+        {
+          y: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 95%",
+            once: true,
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
