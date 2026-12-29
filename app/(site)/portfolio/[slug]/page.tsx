@@ -1,7 +1,7 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import { notFound } from "next/navigation";
 import {
   getPortfolioBySlug,
-  getPortfolioData,
   getRelatedPortfolioItems,
   getServicesBySlugs,
 } from "@/lib/db-helpers";
@@ -46,12 +46,7 @@ const iconMap: Record<string, React.ComponentType<{ size?: number; className?: s
   Zap,
 };
 
-export async function generateStaticParams() {
-  const list = await getPortfolioData();
-  return list.map((item: any) => ({
-    slug: item.slug,
-  }));
-}
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({
   params,
@@ -68,23 +63,23 @@ export async function generateMetadata({
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/portfolio/${project.slug}`;
   const metaTitle = project.metaTitle
-    ? project.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*—\s*Kas Denge.*$/i, "").replace(/\s*\|\s*MARK2.*$/i, "").replace(/\s*—\s*MARK2.*$/i, "")
+    ? project.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*—\s*Kas Denge.*$/i, "").replace(/\s*\|\s*Nexmool.*$/i, "").replace(/\s*—\s*Nexmool.*$/i, "")
     : `${project.title} — Case Study`;
   const metaDescription =
     project.metaDescription ||
     project.shortDescription ||
     project.oneLiner ||
-    `Explore how MARK2 engineered ${project.title} with high scalability, low latency, and modern software architecture.`;
+    `Explore how Nexmool engineered ${project.title} with high scalability, low latency, and modern software architecture.`;
 
   const keywords = [
     ...(project.keywords && project.keywords.length > 0 ? project.keywords : []),
     `${project.title}`,
-    `MARK2 Technologies`,
-    `MARK2 case study`,
-    `MARK2 portfolio`
+    `Nexmool`,
+    `Nexmool case study`,
+    `Nexmool portfolio`
   ];
 
   return {
@@ -98,7 +93,7 @@ export async function generateMetadata({
       title: metaTitle,
       description: metaDescription,
       url: canonicalUrl,
-      siteName: "MARK2",
+      siteName: SEO_CONFIG.siteName,
       type: "article",
       images: [
         {
@@ -138,7 +133,7 @@ export default async function PortfolioDetailPage({
   // Fetch related portfolio projects (same category or others)
   const relatedProjects = (await getRelatedPortfolioItems(project.slug, project.category, 3)) as PortfolioItem[];
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const pageUrl = `${siteUrl}/portfolio/${project.slug}`;
 
   // Structured Data (Schema.org CreativeWork / SoftwareApplication)
@@ -157,14 +152,14 @@ export default async function PortfolioDetailPage({
     } : undefined,
     provider: {
       "@type": "Organization",
-      name: "MARK2 Technologies",
+      name: SEO_CONFIG.siteName,
       url: siteUrl,
       logo: `${siteUrl}/opengraph-image`,
     },
     url: pageUrl,
     author: {
       "@type": "Organization",
-      name: "MARK2 Technologies",
+      name: SEO_CONFIG.siteName,
       url: siteUrl,
     },
   };

@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
           ? tags.map((t: unknown) => sanitizeText(t, 50)).filter(Boolean)
           : [],
         author: {
-          name: sanitizeText(author?.name || "MARK2 Team", 100),
+          name: sanitizeText(author?.name || "Nexmool Team", 100),
           role: sanitizeText(author?.role || "Technical Architect", 100),
           avatar:
             typeof author?.avatar === "string"

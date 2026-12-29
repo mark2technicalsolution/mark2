@@ -7,18 +7,16 @@ import { ArrowUpRight, Clock, Tag } from "lucide-react";
 import { buildBreadcrumbSchema, safeJsonLd } from "@/lib/json-ld";
 import { buildPageMetadata, SEO_CONFIG } from "@/lib/seo";
 
-export const revalidate = 3600;
-
 const siteUrl = SEO_CONFIG.siteUrl;
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Software Development Blog — Engineering Insights & Technical Articles",
   description:
-    "Technical articles, engineering guides, and real-world insights from the MARK2 team on custom software development, Next.js, React, ERP systems, AI automation, and SaaS architecture.",
+    "Technical articles, engineering guides, and real-world insights from the Nexmool team on custom software development, Next.js, React, ERP systems, AI automation, and SaaS architecture.",
   ogTitle: "Software Development Blog",
   ogDescription:
-    "Technical articles and engineering insights from the MARK2 team on web development, ERP, mobile apps, and AI automation.",
-  ogAlt: "Software Development Blog — MARK2",
+    "Technical articles and engineering insights from the Nexmool team on web development, ERP, mobile apps, and AI automation.",
+  ogAlt: "Software Development Blog — Nexmool",
   path: "/blog",
 });
 
@@ -34,12 +32,12 @@ export default async function BlogPage() {
   const blogCollectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "MARK2 Engineering Blog",
-    description: "Technical articles, engineering guides, and insights from the MARK2 team.",
+    name: "Nexmool Engineering Blog",
+    description: "Technical articles, engineering guides, and insights from the Nexmool team.",
     url: `${siteUrl}/blog`,
     provider: {
       "@type": "Organization",
-      name: "MARK2",
+      name: SEO_CONFIG.siteName,
       url: siteUrl,
     },
     hasPart: (blogs || []).map((post: any) => ({
@@ -51,11 +49,11 @@ export default async function BlogPage() {
       dateModified: post.updatedAt || post.publishedAt,
       author: {
         "@type": "Person",
-        name: post.author?.name || "MARK2 Team",
+        name: post.author?.name || "Nexmool Team",
       },
       publisher: {
         "@type": "Organization",
-        name: "MARK2",
+        name: SEO_CONFIG.siteName,
         url: siteUrl,
         logo: {
           "@type": "ImageObject",
@@ -148,7 +146,7 @@ export default async function BlogPage() {
                           {post.author?.name?.substring(0, 2) || "MK"}
                         </div>
                         <div>
-                          <p className="text-xs font-medium text-text-primary">{post.author?.name || "MARK2 Team"}</p>
+                          <p className="text-xs font-medium text-text-primary">{post.author?.name || "Nexmool Team"}</p>
                           <p className="text-xs text-text-muted">{post.author?.role || "Engineer"}</p>
                         </div>
                       </div>

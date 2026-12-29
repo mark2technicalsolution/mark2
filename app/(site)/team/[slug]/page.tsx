@@ -1,7 +1,8 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { getTeamMemberBySlug, getTeamData } from "@/lib/db-helpers";
+import { getTeamMemberBySlug } from "@/lib/db-helpers";
 import { Badge } from "@/components/ui/Badge";
 import { Link as LinkIcon, Globe, MessageSquare, ArrowLeft, Calendar, Award, Briefcase } from "lucide-react";
 import Link from "next/link";
@@ -11,22 +12,17 @@ import { safeHref } from "@/lib/safe-url";
 
 export const revalidate = 3600;
 
-export async function generateStaticParams() {
-  const members = await getTeamData();
-  return members.map((member: any) => ({
-    slug: member.slug,
-  }));
-}
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const member = await getTeamMemberBySlug(slug);
   if (!member) return { title: "Member Not Found" };
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/team/${member.slug}`;
   const title = `${member.name} — ${member.role}`;
-  const description = member.bio || `${member.name} is a ${member.role} at MARK2 specializing in ${member.specialization || "software engineering"}.`;
+  const description = member.bio || `${member.name} is a ${member.role} at Nexmool specializing in ${member.specialization || "software engineering"}.`;
 
   return {
     title,
@@ -38,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       description,
       url: canonicalUrl,
-      siteName: "MARK2",
+      siteName: SEO_CONFIG.siteName,
       type: "profile",
       images: [
         {
@@ -68,7 +64,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
 
   const techTags = member.techTags || [];
   const certifications = member.certifications || [];
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const memberUrl = `${siteUrl}/team/${member.slug}`;
 
   const breadcrumbSchema = {
@@ -103,7 +99,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
     jobTitle: member.role,
     worksFor: {
       "@type": "Organization",
-      name: "MARK2 Technologies",
+      name: SEO_CONFIG.siteName,
       url: siteUrl,
     },
     url: memberUrl,
@@ -139,7 +135,7 @@ export default async function TeamMemberPage({ params }: { params: Promise<{ slu
               {member.photo ? (
                 <Image
                   src={member.photo}
-                  alt={`Portrait of ${member.name}, ${member.role} at MARK2`}
+                  alt={`Portrait of ${member.name}, ${member.role} at Nexmool`}
                   fill
                   priority
                   sizes="(max-width: 640px) 96px, 128px"

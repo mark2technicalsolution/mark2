@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProductsData } from "@/lib/db-helpers";
 import { Product } from "@/lib/types";
@@ -33,10 +34,10 @@ export async function generateMetadata({
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/products/${product.slug}`;
   const metaTitle = product.metaTitle
-    ? product.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*—\s*Kas Denge.*$/i, "").replace(/\s*\|\s*MARK2.*$/i, "").replace(/\s*—\s*MARK2.*$/i, "")
+    ? product.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*—\s*Kas Denge.*$/i, "").replace(/\s*\|\s*Nexmool.*$/i, "").replace(/\s*—\s*Nexmool.*$/i, "")
     : `${product.name} — ${product.tagline}`;
   const metaDescription =
     product.metaDescription ||
@@ -46,9 +47,9 @@ export async function generateMetadata({
   const keywords = [
     ...(product.keywords && product.keywords.length > 0 ? product.keywords : []),
     `${product.name}`,
-    `MARK2 Technologies`,
-    `MARK2 ${product.category?.toLowerCase() || 'software'}`,
-    `MARK2 products`
+    `Nexmool`,
+    `Nexmool ${product.category?.toLowerCase() || 'software'}`,
+    `Nexmool products`
   ];
 
   return {
@@ -62,7 +63,7 @@ export async function generateMetadata({
       title: metaTitle,
       description: metaDescription,
       url: canonicalUrl,
-      siteName: "MARK2",
+      siteName: SEO_CONFIG.siteName,
       type: "website",
       images: [
         {
@@ -82,12 +83,7 @@ export async function generateMetadata({
   };
 }
 
-export async function generateStaticParams() {
-  const products = await getProductsData();
-  return products.map((product: Product) => ({
-    slug: product.slug,
-  }));
-}
+export async function generateStaticParams() { return []; }
 
 export default async function ProductPage({
   params,
@@ -107,7 +103,7 @@ export default async function ProductPage({
     .filter((p) => p.slug !== product.slug && p.isActive !== false)
     .slice(0, 3);
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const pageUrl = `${siteUrl}/products/${product.slug}`;
 
   // Structured Data (Schema.org JSON-LD)
@@ -120,11 +116,11 @@ export default async function ProductPage({
     description: product.description,
     brand: {
       "@type": "Brand",
-      name: "MARK2 Technologies",
+      name: SEO_CONFIG.siteName,
     },
     manufacturer: {
       "@type": "Organization",
-      name: "MARK2 Technologies",
+      name: SEO_CONFIG.siteName,
       url: siteUrl
     },
     offers: {

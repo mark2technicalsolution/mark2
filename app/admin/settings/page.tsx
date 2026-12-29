@@ -1,5 +1,8 @@
 "use client";
 
+import { SEO_CONFIG } from "@/lib/seo/config";
+
+
 import { useEffect, useState } from "react";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { ImageUploadInput } from "@/components/admin/ImageUploadInput";
@@ -15,19 +18,19 @@ export default function SettingsAdminPage() {
   const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
-    siteName: "MARK2",
+    siteName: SEO_CONFIG.siteName as string,
     tagline: "We Build Digital Products That Scale",
     description: "A product-engineering agency that ships web apps, mobile apps, ERP/SaaS systems, and AI automation.",
     logoUrl: "",
     faviconUrl: "",
-    contactEmail: "hello@mark2.in",
+    contactEmail: SEO_CONFIG.contactEmail,
     contactPhone: "",
-    address: "Mumbai, India & Global Remote",
+    address: SEO_CONFIG.address,
     googleMapsUrl: "",
     socialLinks: {
-      linkedin: "https://www.linkedin.com/company/mark2-technologies",
-      github: "https://github.com/aadityaexe/mark",
-      twitter: "https://x.com/mark2_in",
+      linkedin: SEO_CONFIG.socials.linkedin,
+      github: SEO_CONFIG.socials.github,
+      twitter: SEO_CONFIG.socials.twitter,
       instagram: "",
       facebook: "",
     },
@@ -43,23 +46,23 @@ export default function SettingsAdminPage() {
     },
     about: {
       subtitle:
-        "MARK2 was founded with a single mission: to build scalable, maintainable software that solves real business problems. No shortcuts, no black boxes.",
+        "Nexmool was founded with a single mission: to build scalable, maintainable software that solves real business problems. No shortcuts, no black boxes.",
       mission:
         "To empower businesses by building mission-critical software solutions with uncompromising engineering rigor.",
       vision:
         "To be the premier engineering partner for visionary founders and forward-thinking enterprises worldwide.",
       story:
-        "Founded by engineers who spent years architecting high-traffic distributed systems, MARK2 was built on the belief that code quality and business velocity do not have to be trade-offs.",
+        "Founded by engineers who spent years architecting high-traffic distributed systems, Nexmool was built on the belief that code quality and business velocity do not have to be trade-offs.",
     },
     seo: {
-      defaultTitle: "MARK2 — We Build Digital Products That Scale",
+      defaultTitle: "Nexmool — We Build Digital Products That Scale",
       defaultDescription:
         "A product-engineering agency that ships web apps, mobile apps, ERP/SaaS systems, and AI automation for startups and growing businesses.",
       keywords: ["web development", "react", "nextjs", "mobile apps", "custom software"],
       ogImageUrl: "",
     },
     footer: {
-      copyrightText: "© 2026 MARK2. All rights reserved.",
+      copyrightText: "© 2026 Nexmool. All rights reserved.",
       disclaimer: "Engineered with precision for global teams.",
     },
     stats: [

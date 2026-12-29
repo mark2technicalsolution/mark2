@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import { describe, it, expect, beforeAll } from "vitest";
 import {
   isValidObjectId,
@@ -128,14 +129,14 @@ describe("schemas.ts URL & settings validation", () => {
   it("blocks javascript: and data: URLs", () => {
     expect(isSafeUrl("javascript:alert(1)")).toBe(false);
     expect(isSafeUrl("data:text/html,<script>alert(1)</script>")).toBe(false);
-    expect(isSafeUrl("https://mark2.in")).toBe(true);
+    expect(isSafeUrl("https://nexmool.com")).toBe(true);
     expect(isSafeUrl("/contact")).toBe(true);
     expect(safeHref("javascript:alert(1)")).toBe("#");
   });
 
   it("settingsUpdateSchema rejects unknown keys and dangerous URLs", () => {
     const bad = settingsUpdateSchema.safeParse({
-      siteName: "MARK2",
+      siteName: SEO_CONFIG.siteName,
       unknownInjectedKey: "evil",
     });
     expect(bad.success).toBe(false);
@@ -146,7 +147,7 @@ describe("schemas.ts URL & settings validation", () => {
     expect(badUrl.success).toBe(false);
 
     const good = settingsUpdateSchema.safeParse({
-      siteName: "MARK2",
+      siteName: SEO_CONFIG.siteName,
       socialLinks: { github: "https://github.com/mark2" },
     });
     expect(good.success).toBe(true);

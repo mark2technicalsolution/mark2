@@ -5,6 +5,8 @@ import { requireAdminSession, invalidateUserSessionCache } from "@/lib/auth-guar
 import { db } from "@/lib/db";
 import { users } from "@/db/schema";
 import { readJsonWithLimit } from "@/lib/api";
+import { rateLimit, rateLimitExceededResponse } from "@/lib/rate-limit";
+import { extractClientIp } from "@/lib/validation";
 import { clearSessionCookie, encrypt, setSessionCookie } from "@/lib/auth";
 import { logEvent } from "@/lib/logger";
 
@@ -13,6 +15,12 @@ const BCRYPT_COST = 12;
 export async function POST(req: NextRequest) {
   const auth = await requireAdminSession();
   if (!auth.authorized) return auth.response;
+
+  const ip = extractClientIp(req);
+  const rl = await rateLimit(`change-password:${auth.session.userId}:${ip}`, 5, 15 * 60 * 1000, {
+    failClosed: true,
+  });
+  if (!rl.allowed) return rateLimitExceededResponse(rl);
 
   try {
     const bodyResult = await readJsonWithLimit<{

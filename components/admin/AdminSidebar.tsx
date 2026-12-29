@@ -1,4 +1,6 @@
 "use client";
+import { SEO_CONFIG } from "@/lib/seo/config";
+
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -103,7 +105,7 @@ export function AdminSidebar({ userEmail, userName, unreadMessagesCount = 0 }: A
             M
           </div>
           <span className="font-display font-bold text-text-primary text-base tracking-tight">
-            M<span className="text-[var(--color-accent-dark)]">ARK</span>
+            {SEO_CONFIG.siteName}
             <span className="ml-1 text-[10px] uppercase font-mono tracking-widest text-text-muted bg-surface-3 px-1.5 py-0.5 rounded border border-[var(--color-border)]">
               CMS
             </span>
@@ -140,7 +142,7 @@ export function AdminSidebar({ userEmail, userName, unreadMessagesCount = 0 }: A
               M
             </div>
             <span className="font-display font-bold text-text-primary text-base tracking-tight">
-              M<span className="text-[var(--color-accent-dark)]">ARK</span>
+              {SEO_CONFIG.siteName}
               <span className="ml-1 text-[10px] uppercase font-mono tracking-widest text-text-muted bg-surface-3 px-1.5 py-0.5 rounded border border-[var(--color-border)]">
                 CMS
               </span>
@@ -232,7 +234,7 @@ export function AdminSidebar({ userEmail, userName, unreadMessagesCount = 0 }: A
           <div className="flex items-center justify-between pt-1 px-1">
             <div className="flex flex-col min-w-0 pr-2">
               <span className="text-xs font-semibold text-text-primary truncate">{userName || "Administrator"}</span>
-              <span className="text-[11px] text-text-muted truncate">{userEmail || "admin@mark2.in"}</span>
+              <span className="text-[11px] text-text-muted truncate">{userEmail || ""}</span>
             </div>
             <form action="/api/auth/logout" method="POST" onSubmit={handleLogout}>
               <button

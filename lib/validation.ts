@@ -1,5 +1,5 @@
 // ============================================================
-// MARK2 — Validation & Security Utilities
+// Nexmool — Validation & Security Utilities
 // ============================================================
 
 import type { NextRequest } from "next/server";

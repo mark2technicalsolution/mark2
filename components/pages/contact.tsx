@@ -7,16 +7,14 @@ import { buildPageMetadata, SEO_CONFIG } from "@/lib/seo";
 const siteUrl = SEO_CONFIG.siteUrl;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Contact MARK2 — Start Your Software Project",
+  title: "Contact Nexmool — Start Your Software Project",
   description:
-    "Get in touch with MARK2's engineering team to start your custom web app, mobile app, enterprise ERP, or AI automation project. Based in India, serving clients worldwide.",
+    "Get in touch with Nexmool's engineering team to start your custom web app, mobile app, enterprise ERP, or AI automation project. Based in India, serving clients worldwide.",
   ogDescription:
     "Get in touch with our engineering team to discuss your web app, mobile app, or enterprise platform requirements.",
-  ogAlt: "Contact MARK2",
+  ogAlt: "Contact Nexmool",
   path: "/contact",
 });
-
-export const revalidate = 3600;
 
 export default async function ContactPage() {
   const settingsData = await getSettingsData();
@@ -29,18 +27,18 @@ export default async function ContactPage() {
   const contactPageSchema = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    name: "Contact MARK2",
+    name: "Contact Nexmool",
     description: "Inquire about new software engineering, web application, mobile app, and ERP projects.",
     url: `${siteUrl}/contact`,
     mainEntity: {
       "@type": "Organization",
-      name: "MARK2",
+      name: SEO_CONFIG.siteName,
       url: siteUrl,
-      email: settingsData?.contactEmail || "hello@mark2.in",
+      email: settingsData?.contactEmail || SEO_CONFIG.contactEmail,
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "sales and engineering inquiry",
-        email: settingsData?.contactEmail || "hello@mark2.in",
+        email: settingsData?.contactEmail || SEO_CONFIG.contactEmail,
       },
     },
   };

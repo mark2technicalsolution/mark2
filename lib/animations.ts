@@ -1,5 +1,5 @@
 // ============================================================
-// MARK2 — Animation Constants & Utilities
+// Nexmool — Animation Constants & Utilities
 // ============================================================
 
 // Shared easing curve — used everywhere for consistency

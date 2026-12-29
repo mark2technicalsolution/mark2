@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -29,12 +30,7 @@ import {
 
 export const dynamicParams = true;
 
-export async function generateStaticParams() {
-  const clients = await getClientsData();
-  return clients.map((c: Client) => ({
-    slug: c.slug,
-  }));
-}
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({
   params,
@@ -56,15 +52,15 @@ export async function generateMetadata({
   const description =
     client.tagline ||
     client.description ||
-    `Discover how MARK2 Technologies partnered with ${client.name} to engineer scalable digital systems and cloud architecture.`;
+    `Discover how Nexmool partnered with ${client.name} to engineer scalable digital systems and cloud architecture.`;
 
   const keywords = [
     `${client.name}`,
-    `MARK2 client`,
-    `MARK2 clients`,
-    `MARK2 projects`,
-    `MARK2 case studies`,
-    `MARK2 portfolio`,
+    `Nexmool client`,
+    `Nexmool clients`,
+    `Nexmool projects`,
+    `Nexmool case studies`,
+    `Nexmool portfolio`,
     ...(client.industry ? [`${client.industry} software development`] : []),
     ...(client.technologies || []),
   ];
@@ -75,7 +71,7 @@ export async function generateMetadata({
     path: `/clients/${client.slug}`,
     type: "article",
     keywords,
-    ogAlt: `${client.name} Partnership — MARK2`,
+    ogAlt: `${client.name} Partnership — Nexmool`,
   });
 }
 
@@ -105,7 +101,7 @@ export default async function ClientDetailPage({
     relatedProject = (await getPortfolioBySlug(client.caseStudySlug)) as PortfolioItem | null;
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+  const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/clients/${client.slug}`;
 
   // Find next and previous clients for navigation
@@ -157,10 +153,10 @@ export default async function ClientDetailPage({
     name: client.name,
     url: client.website || canonicalUrl,
     description: client.description || client.tagline,
-    // AI Entity Relational mapping linking the Client -> MARK2
+    // AI Entity Relational mapping linking the Client -> Nexmool
     supplier: {
       "@type": "Organization",
-      name: "MARK2 Technologies",
+      name: SEO_CONFIG.siteName,
       url: siteUrl
     }
   };
@@ -341,7 +337,7 @@ export default async function ClientDetailPage({
                 </div>
               )}
 
-              {/* Partnership Story / What MARK2 Engineered */}
+              {/* Partnership Story / What Nexmool Engineered */}
               {client.aboutPartnership && (
                 <div className="p-8 rounded-3xl bg-surface-1 border border-[var(--color-border)]">
                   <h3 className="text-lg font-display font-bold text-text-primary mb-3">

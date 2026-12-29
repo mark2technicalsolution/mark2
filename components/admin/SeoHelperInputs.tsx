@@ -1,5 +1,8 @@
 "use client";
 
+import { SEO_CONFIG } from "@/lib/seo/config";
+
+
 import React from "react";
 import { Globe, Search } from "lucide-react";
 import { ArrayInput } from "./ArrayInput";
@@ -24,7 +27,7 @@ export function SeoHelperInputs({
   keywords,
   onChangeKeywords,
   canonicalPath,
-  fallbackTitle = "MARK2",
+  fallbackTitle = SEO_CONFIG.siteName,
   fallbackDescription = "Enterprise digital engineering, scalable architecture, and AI automation.",
 }: SeoHelperInputsProps) {
   const titleCount = metaTitle.length;
@@ -32,7 +35,7 @@ export function SeoHelperInputs({
 
   const displayTitle = metaTitle || fallbackTitle;
   const displayDesc = metaDescription || fallbackDescription;
-  const siteUrl = "https://www.mark2.in";
+  const siteUrl = "https://nexmool.com";
 
   return (
     <div className="space-y-4">
@@ -49,7 +52,7 @@ export function SeoHelperInputs({
             <span className="truncate">{siteUrl}{canonicalPath}</span>
           </div>
           <p className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer truncate">
-            {displayTitle} | MARK2
+            {displayTitle} | Nexmool
           </p>
           <p className="text-xs text-text-secondary leading-snug line-clamp-2">
             {displayDesc}

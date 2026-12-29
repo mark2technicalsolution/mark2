@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import { NextRequest, NextResponse, after } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -29,7 +30,8 @@ async function sendApplicationEmail(params: {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return;
 
-  const from = process.env.RESEND_FROM_EMAIL || "MARK2 Careers <noreply@mark2.in>";
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!from || !params.to) return;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -198,7 +200,7 @@ export async function POST(req: NextRequest) {
     const notifyTo =
       (siteSettings && typeof siteSettings.contactEmail === "string" && siteSettings.contactEmail) ||
       process.env.CONTACT_NOTIFICATION_EMAIL ||
-      "hello@mark2.in";
+      SEO_CONFIG.contactEmail;
 
     after(() =>
       sendApplicationEmail({

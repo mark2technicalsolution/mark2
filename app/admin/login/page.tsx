@@ -1,4 +1,6 @@
 "use client";
+import { SEO_CONFIG } from "@/lib/seo/config";
+
 
 import { useState } from "react";
 import Link from "next/link";
@@ -68,7 +70,7 @@ export default function LoginPage() {
         <div className="relative z-10">
           <Link href="/" className="inline-flex items-center gap-2 group">
             <span className="text-2xl font-bold tracking-tight font-display">
-              M<span className="text-[#C9A96E]">ARK</span>
+              {SEO_CONFIG.siteName}
             </span>
           </Link>
         </div>
@@ -90,7 +92,7 @@ export default function LoginPage() {
 
         {/* Bottom Footer */}
         <div className="relative z-10 flex items-center justify-between text-xs text-white/40 border-t border-white/10 pt-6">
-          <span>mark2.in</span>
+          <span>nexmool.com</span>
           <span>Encrypted Session Access</span>
         </div>
       </div>
@@ -113,10 +115,10 @@ export default function LoginPage() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-white/75 hover:text-white transition-colors group"
             >
               <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
-              Back to mark2.in
+              Back to nexmool.com
             </Link>
             <span className="text-lg font-bold tracking-tight font-display text-white">
-              M<span className="text-[#C9A96E]">ARK</span>
+              {SEO_CONFIG.siteName}
             </span>
           </div>
           <div className="relative z-10">
@@ -139,7 +141,7 @@ export default function LoginPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-primary transition-colors group"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
-            Back to mark2.in
+            Back to nexmool.com
           </Link>
         </div>
 
@@ -189,7 +191,7 @@ export default function LoginPage() {
                   required
                   aria-describedby={error ? "login-error" : undefined}
                   className="w-full pl-10 pr-4 py-3 min-h-[48px] bg-surface-1 border border-[var(--color-border)] rounded-xl text-text-primary placeholder:text-text-muted/60 focus:outline-none focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/20 text-sm transition-all shadow-xs"
-                  placeholder="admin@mark2.in"
+                  placeholder=""
                 />
               </div>
             </div>

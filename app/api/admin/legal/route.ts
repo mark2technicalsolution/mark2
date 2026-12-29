@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
@@ -94,7 +95,7 @@ export async function PUT(req: NextRequest) {
       subtitle: sanitizeText(data.subtitle || "", 500),
       badge: sanitizeText(data.badge || "Legal", 100),
       lastUpdated: sanitizeText(data.lastUpdated || "September 2026", 100),
-      contactEmail: sanitizeText(data.contactEmail || "hello@mark2.in", 150),
+      contactEmail: sanitizeText(data.contactEmail || SEO_CONFIG.contactEmail, 150),
       sections,
       updatedAt: new Date(),
     };

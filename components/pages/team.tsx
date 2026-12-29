@@ -6,16 +6,14 @@ import { buildPageMetadata, SEO_CONFIG } from "@/lib/seo";
 
 const siteUrl = SEO_CONFIG.siteUrl;
 
-export const revalidate = 3600;
-
 export const metadata: Metadata = buildPageMetadata({
   title: "Engineering Team — Developers, Architects & Designers",
   description:
-    "Meet the MARK2 engineering team: developers, software architects, UI/UX designers, and mobile app engineers building scalable digital products for high-growth businesses.",
+    "Meet the Nexmool engineering team: developers, software architects, UI/UX designers, and mobile app engineers building scalable digital products for high-growth businesses.",
   ogTitle: "Engineering Team — Developers & Architects",
   ogDescription:
-    "Meet the MARK2 engineering team: developers, software architects, UI/UX designers, and mobile app engineers.",
-  ogAlt: "Engineering Team — MARK2",
+    "Meet the Nexmool engineering team: developers, software architects, UI/UX designers, and mobile app engineers.",
+  ogAlt: "Engineering Team — Nexmool",
   path: "/team",
 });
 
@@ -31,7 +29,7 @@ export default async function TeamPage() {
   const teamSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "MARK2 Engineering Team",
+    name: "Nexmool Engineering Team",
     itemListElement: (teamData || []).map((m: any, idx: number) => ({
       "@type": "ListItem",
       position: idx + 1,
@@ -42,7 +40,7 @@ export default async function TeamPage() {
         image: m.photo || undefined,
         worksFor: {
           "@type": "Organization",
-          name: "MARK2",
+          name: SEO_CONFIG.siteName,
           url: siteUrl,
         },
         url: `${siteUrl}/team/${m.slug}`,

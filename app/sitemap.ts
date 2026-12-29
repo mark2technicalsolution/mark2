@@ -11,9 +11,9 @@ import {
 } from '@/lib/db-helpers';
 import type { PortfolioItem, TeamMember, Product, Service, Client, Job } from '@/lib/types';
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
-const STATIC_LAST_MODIFIED = new Date('2026-11-28T00:00:00.000Z');
+
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SEO_CONFIG.siteUrl;
@@ -35,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${baseUrl}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
       { url: `${baseUrl}/terms`, changeFrequency: 'yearly', priority: 0.3 },
     ] as const
-  ).map((r): MetadataRoute.Sitemap[number] => ({ ...r, lastModified: STATIC_LAST_MODIFIED }));
+  );
 
   let portfolioUrls: MetadataRoute.Sitemap = [];
   let teamUrls: MetadataRoute.Sitemap = [];
@@ -63,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(item.updatedAt)
         : item.createdAt
           ? new Date(item.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'monthly',
       priority: 0.8,
     }));
@@ -74,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(member.updatedAt)
         : member.createdAt
           ? new Date(member.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'monthly',
       priority: 0.5,
     }));
@@ -85,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(product.updatedAt)
         : product.createdAt
           ? new Date(product.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'weekly',
       priority: 0.8,
     }));
@@ -96,7 +96,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(service.updatedAt)
         : service.createdAt
           ? new Date(service.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'weekly',
       priority: 0.9,
     }));
@@ -109,7 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? new Date(client.updatedAt)
           : client.createdAt
             ? new Date(client.createdAt)
-            : new Date(),
+            : undefined,
         changeFrequency: 'monthly',
         priority: 0.6,
       }));
@@ -120,7 +120,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(post.updatedAt)
         : post.createdAt
           ? new Date(post.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'weekly',
       priority: 0.7,
     }));
@@ -131,12 +131,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? new Date(job.updatedAt)
         : job.createdAt
           ? new Date(job.createdAt)
-          : new Date(),
+          : undefined,
       changeFrequency: 'weekly',
       priority: 0.6,
     }));
-  } catch (err) {
-    console.error('Failed to generate dynamic sitemap URLs during build:', err);
+  } catch {
+    throw new Error('Sitemap temporarily unavailable');
   }
 
   return [

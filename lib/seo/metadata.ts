@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SEO_CONFIG } from "./config";
+import { SEO_CONFIG, INDEXING_ENABLED } from "./config";
 import { buildCanonicalUrl } from "./canonical";
 
 export interface PageMetadataInput {
@@ -59,7 +59,7 @@ export function buildPageMetadata({
           },
         }
       : {}),
-    ...(noIndex
+    ...((noIndex || !INDEXING_ENABLED)
       ? {
           robots: {
             index: false,

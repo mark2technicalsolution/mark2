@@ -13,19 +13,17 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-export const revalidate = 3600;
-
 const siteUrl = SEO_CONFIG.siteUrl;
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Our Clients & Partnerships — Global Enterprises & Startups",
   description:
-    "Explore the high-growth companies, fintech leaders, and global enterprises that build and scale their core software platforms with MARK2.",
+    "Explore the high-growth companies, fintech leaders, and global enterprises that build and scale their core software platforms with Nexmool.",
   ogTitle: "Our Clients & Partnerships",
-  ogAlt: "Our Clients & Partnerships | MARK2",
+  ogAlt: "Our Clients & Partnerships | Nexmool",
   path: "/clients",
   keywords: [
-    "MARK2 clients",
+    "Nexmool clients",
     "software development partnerships",
     "enterprise software clients",
     "custom software case studies",
@@ -47,13 +45,13 @@ export default async function ClientsPage() {
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "MARK2 Technologies Client Partnerships",
+    name: "Nexmool Client Partnerships",
     description:
       "Verified client partnerships, enterprise software deployments, and system engineering deliverables.",
     url: `${siteUrl}/clients`,
     provider: {
       "@type": "Organization",
-      name: "MARK2 Technologies",
+      name: SEO_CONFIG.siteName,
       url: siteUrl,
     },
     about: {

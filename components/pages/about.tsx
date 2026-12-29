@@ -6,8 +6,6 @@ import { getSettingsData } from "@/lib/db-helpers";
 import { buildBreadcrumbSchema, safeJsonLd } from "@/lib/json-ld";
 import { buildPageMetadata, SEO_CONFIG } from "@/lib/seo";
 
-export const revalidate = 3600;
-
 const siteUrl = SEO_CONFIG.siteUrl;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,29 +13,29 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     settings?.seo?.aboutDescription ||
     settings?.about?.subtitle ||
-    "MARK2 is a custom software development company based in India. We build scalable web applications, mobile apps, enterprise ERP systems, and AI automation products for high-growth businesses worldwide.";
+    "Nexmool is a custom software development company based in India. We build scalable web applications, mobile apps, enterprise ERP systems, and AI automation products for high-growth businesses worldwide.";
 
   return buildPageMetadata({
-    title: "About MARK2 — Custom Software Development Company",
+    title: "About Nexmool — Custom Software Development Company",
     description,
     ogDescription:
-      "MARK2 is a custom software development company building scalable web apps, mobile apps, enterprise ERP, and AI automation for high-growth businesses.",
-    ogAlt: "About MARK2 — Custom Software Development Company",
+      "Nexmool is a custom software development company building scalable web apps, mobile apps, enterprise ERP, and AI automation for high-growth businesses.",
+    ogAlt: "About Nexmool — Custom Software Development Company",
     path: "/about",
     keywords: [
-      "MARK2",
+      SEO_CONFIG.siteName,
       "custom software development company India",
       "software engineering agency",
       "product engineering company",
       "web application development India",
-      "about MARK2",
+      "about Nexmool",
     ],
   });
 }
 
 export default async function AboutPage() {
   const settings = await getSettingsData();
-  const aboutSubtitle = settings?.about?.subtitle || "MARK2 was founded with a single mission: to build scalable, maintainable software that solves real business problems. No shortcuts, no black boxes — just rigorous engineering.";
+  const aboutSubtitle = settings?.about?.subtitle || "Nexmool was founded with a single mission: to build scalable, maintainable software that solves real business problems. No shortcuts, no black boxes — just rigorous engineering.";
   const mission = settings?.about?.mission || "To empower businesses by building mission-critical software solutions with uncompromising engineering rigor.";
   const vision = settings?.about?.vision || "To be the premier engineering partner for visionary founders and forward-thinking enterprises across India and worldwide.";
   const story = settings?.about?.story;

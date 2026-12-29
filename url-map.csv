@@ -1,0 +1,20 @@
+old_url,new_url,redirect_type,expected_status,notes
+https://www.mark2.in/,https://nexmool.com/,308,200,Static home (gated by ENABLE_DOMAIN_REDIRECTS)
+https://mark2.in/,https://nexmool.com/,308,200,Apex legacy host direct to apex nexmool.com (no chain)
+https://www.nexmool.com/,https://nexmool.com/,308,200,WWW nexmool host direct to apex nexmool.com
+https://www.mark2.in/services,https://nexmool.com/services,308,200,Services catalog
+https://www.mark2.in/portfolio,https://nexmool.com/portfolio,308,200,Portfolio catalog
+https://www.mark2.in/contact,https://nexmool.com/contact,308,200,Contact page
+https://www.mark2.in/pricing,https://nexmool.com/pricing,308,200,Pricing page
+https://www.mark2.in/products,https://nexmool.com/products,308,200,Products catalog
+https://www.mark2.in/blog,https://nexmool.com/blog,308,200,Blog index
+https://www.mark2.in/about,https://nexmool.com/about,308,200,About page
+https://www.mark2.in/careers,https://nexmool.com/careers,308,200,Careers board
+https://www.mark2.in/clients,https://nexmool.com/clients,308,200,Clients directory
+https://www.mark2.in/team,https://nexmool.com/team,308,200,Team directory
+https://www.mark2.in/privacy,https://nexmool.com/privacy,308,200,Privacy policy
+https://www.mark2.in/terms,https://nexmool.com/terms,308,200,Terms and conditions
+https://nexmool.com/privacy-policy,https://nexmool.com/privacy,308,200,Legacy alias redirect (always enabled)
+https://nexmool.com/terms-and-conditions,https://nexmool.com/terms,308,200,Legacy alias redirect (always enabled)
+https://nexmool.com/terms-conditions,https://nexmool.com/terms,308,200,Legacy alias redirect (always enabled)
+https://nexmool.com/terms-of-service,https://nexmool.com/terms,308,200,Legacy alias redirect (always enabled)

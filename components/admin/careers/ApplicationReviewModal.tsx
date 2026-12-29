@@ -80,7 +80,7 @@ function buildMailto(email: string, subject: string, body: string) {
 
 function getWhatsAppUrl(phone: string, name: string, role: string) {
   const digits = phone.replace(/[^0-9]/g, "");
-  const msg = `Hi ${name}, this is the MARK2 hiring team regarding your application for ${role}.`;
+  const msg = `Hi ${name}, this is the Nexmool hiring team regarding your application for ${role}.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -419,8 +419,8 @@ export function ApplicationReviewModal({
               <a
                 href={buildMailto(
                   application.email,
-                  `Screening Call Invitation: ${application.jobTitle} — MARK2`,
-                  `Hi ${application.applicantName},\n\nThank you for applying for the ${application.jobTitle} role at MARK2. We reviewed your profile and would love to invite you for a 20-minute screening call.\n\nPlease share your preferred availability over the next 2–3 days.\n\nBest regards,\nMARK2 Hiring Team`
+                  `Screening Call Invitation: ${application.jobTitle} — Nexmool`,
+                  `Hi ${application.applicantName},\n\nThank you for applying for the ${application.jobTitle} role at Nexmool. We reviewed your profile and would love to invite you for a 20-minute screening call.\n\nPlease share your preferred availability over the next 2–3 days.\n\nBest regards,\nNexmool Hiring Team`
                 )}
                 className="px-2.5 py-1 rounded-lg bg-surface-1 border border-[var(--color-border)] text-[11px] font-medium text-text-primary hover:border-[var(--color-accent)]"
               >
@@ -429,8 +429,8 @@ export function ApplicationReviewModal({
               <a
                 href={buildMailto(
                   application.email,
-                  `Technical Assessment: ${application.jobTitle} — MARK2`,
-                  `Hi ${application.applicantName},\n\nCongratulations on moving forward for the ${application.jobTitle} position! As the next step, please complete our practical technical assessment.\n\nBest regards,\nMARK2 Hiring Team`
+                  `Technical Assessment: ${application.jobTitle} — Nexmool`,
+                  `Hi ${application.applicantName},\n\nCongratulations on moving forward for the ${application.jobTitle} position! As the next step, please complete our practical technical assessment.\n\nBest regards,\nNexmool Hiring Team`
                 )}
                 className="px-2.5 py-1 rounded-lg bg-surface-1 border border-[var(--color-border)] text-[11px] font-medium text-text-primary hover:border-[var(--color-accent)]"
               >
@@ -439,8 +439,8 @@ export function ApplicationReviewModal({
               <a
                 href={buildMailto(
                   application.email,
-                  `Offer Letter: ${application.jobTitle} — MARK2`,
-                  `Hi ${application.applicantName},\n\nWe are thrilled to extend an offer for you to join MARK2 as a ${application.jobTitle}! Please find the next steps below.\n\nWelcome aboard!\nMARK2 Hiring Team`
+                  `Offer Letter: ${application.jobTitle} — Nexmool`,
+                  `Hi ${application.applicantName},\n\nWe are thrilled to extend an offer for you to join Nexmool as a ${application.jobTitle}! Please find the next steps below.\n\nWelcome aboard!\nNexmool Hiring Team`
                 )}
                 className="px-2.5 py-1 rounded-lg bg-surface-1 border border-[var(--color-border)] text-[11px] font-medium text-emerald-700 hover:border-emerald-500"
               >
@@ -449,8 +449,8 @@ export function ApplicationReviewModal({
               <a
                 href={buildMailto(
                   application.email,
-                  `Update on your application for ${application.jobTitle} — MARK2`,
-                  `Hi ${application.applicantName},\n\nThank you for taking the time to apply for ${application.jobTitle} at MARK2. After careful review, we won't be moving forward at this time, but we will keep your profile on file for future openings.\n\nWishing you the very best,\nMARK2 Hiring Team`
+                  `Update on your application for ${application.jobTitle} — Nexmool`,
+                  `Hi ${application.applicantName},\n\nThank you for taking the time to apply for ${application.jobTitle} at Nexmool. After careful review, we won't be moving forward at this time, but we will keep your profile on file for future openings.\n\nWishing you the very best,\nNexmool Hiring Team`
                 )}
                 className="px-2.5 py-1 rounded-lg bg-surface-1 border border-[var(--color-border)] text-[11px] font-medium text-text-secondary hover:border-red-400"
               >

@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import { NextRequest, NextResponse, after } from "next/server";
 import crypto from "crypto";
 import { db } from "@/lib/db";
@@ -26,7 +27,8 @@ async function sendResendNotification(params: {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return;
 
-  const from = process.env.RESEND_FROM_EMAIL || "MARK2 <noreply@mark2.in>";
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!from || !params.to) return;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -240,7 +242,7 @@ export async function POST(req: NextRequest) {
     const destinationEmail =
       process.env.CONTACT_NOTIFICATION_EMAIL ||
       currentSettings?.contactEmail ||
-      "hello@mark2.in";
+      SEO_CONFIG.contactEmail;
 
     const [newMessage] = await db
       .insert(messages)

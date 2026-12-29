@@ -1,5 +1,6 @@
 "use client";
 
+import { safeJsonLd } from "@/lib/json-ld";
 import { useState } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
@@ -42,12 +43,13 @@ export function FAQSection({ faqsData = [] }: FAQSectionProps) {
                 className="border border-[var(--color-border)] rounded-[var(--radius-lg)] bg-surface-1 overflow-hidden transition-colors hover:border-[var(--color-border-accent)]"
               >
                 <button
+                  id={`faq-question-${itemId}`}
                   className="w-full text-left px-6 py-5 flex items-center justify-between gap-6 focus:outline-none focus:bg-surface-2 transition-colors"
                   onClick={() => toggleItem(index)}
                   aria-expanded={isOpen}
                   aria-controls={`faq-answer-${itemId}`}
                 >
-                  <span className="text-[var(--text-heading-xs)] font-semibold text-text-primary">
+                  <span className="text-[var(--text-subheading)] font-semibold text-text-primary">
                     {item.question}
                   </span>
                   <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isOpen ? 'bg-accent/10 text-accent' : 'bg-surface-2 text-text-muted'}`}>
@@ -64,7 +66,7 @@ export function FAQSection({ faqsData = [] }: FAQSectionProps) {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-6 pb-6 pt-2 text-[var(--text-body-md)] text-text-secondary leading-relaxed">
+                    <div className="px-6 pb-6 pt-2 text-[var(--text-body)] text-text-secondary leading-relaxed">
                       {item.answer}
                     </div>
                   </div>
@@ -79,7 +81,7 @@ export function FAQSection({ faqsData = [] }: FAQSectionProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: safeJsonLd({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: items.map((item: any) => ({

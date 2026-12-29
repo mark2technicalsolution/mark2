@@ -304,7 +304,7 @@ export function JobApplicationForm({ jobId, jobTitle }: JobApplicationFormProps)
           rows={5}
           value={formData.coverLetter}
           onChange={handleChange}
-          placeholder="Tell us about projects you've shipped, your technical strengths, and why you'd like to join MARK2..."
+          placeholder="Tell us about projects you've shipped, your technical strengths, and why you'd like to join Nexmool..."
           className="w-full px-3.5 py-2.5 rounded-xl bg-surface-2 border border-[var(--color-border)] text-sm text-text-primary focus:outline-none focus:border-[var(--color-accent)] resize-y"
         />
       </div>

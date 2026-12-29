@@ -1,3 +1,4 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Globe, MessageSquare, Link as LinkIcon, Share2 } from "lucide-react";
 import { FooterMarquee } from "./FooterMarquee";
@@ -5,8 +6,8 @@ import { getSettingsData } from "@/lib/db-helpers";
 
 export async function Footer() {
   const settings = await getSettingsData();
-  const siteName = settings?.siteName || "MARK2";
-  const email = settings?.contactEmail || "hello@mark2.in";
+  const siteName = settings?.siteName || SEO_CONFIG.siteName;
+  const email = settings?.contactEmail || SEO_CONFIG.contactEmail;
   const description = settings?.description || "We build digital products that scale. A product-engineering agency for startups and growing businesses.";
   const copyright = settings?.footer?.copyrightText || `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`;
   
@@ -25,7 +26,7 @@ export async function Footer() {
             <div className="text-center md:text-left">
               <Link href="/" className="inline-block hover:opacity-80 transition-opacity">
                 <h2 className="text-[clamp(2.5rem,7vw,8rem)] font-display text-text-primary leading-none tracking-tight break-words">
-                  M<span className="text-[var(--color-accent)] italic">ARK</span>
+                  {SEO_CONFIG.siteName}
                 </h2>
               </Link>
             </div>

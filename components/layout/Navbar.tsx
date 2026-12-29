@@ -1,4 +1,6 @@
 "use client";
+import { SEO_CONFIG } from "@/lib/seo/config";
+
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -57,7 +59,7 @@ export function Navbar() {
             className="flex items-center gap-2 text-text-primary hover:text-accent-dark transition-colors z-10 py-1"
           >
             <span className="text-lg sm:text-xl font-bold tracking-tight font-display">
-              M<span className="text-[var(--color-accent-light)]">ARK</span>
+              {SEO_CONFIG.siteName}
             </span>
           </Link>
 

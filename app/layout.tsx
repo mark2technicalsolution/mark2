@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Instrument_Serif } from "next/font/google";
+import { INDEXING_ENABLED } from "@/lib/seo/config";
 import { SEO_CONFIG } from "@/lib/seo";
 import "./globals.css";
 
@@ -27,8 +28,8 @@ export const metadata: Metadata = {
   },
   description: SEO_CONFIG.defaultDescription,
   keywords: [
-    "MARK2",
-    "mark2.in",
+    SEO_CONFIG.siteName,
+    "ERP software",
     "product engineering agency",
     "custom software development",
     "web application development",
@@ -42,34 +43,34 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_IN",
     url: siteUrl,
-    siteName: "MARK2",
-    title: "MARK2 — We Build Digital Products That Scale",
+    siteName: SEO_CONFIG.siteName,
+    title: SEO_CONFIG.defaultTitle,
     description:
-      "A premier product-engineering agency that ships high-throughput web apps, mobile applications, enterprise ERP platforms, and AI automation for fast-growing businesses.",
+      SEO_CONFIG.defaultDescription,
     images: [
       {
         url: `${siteUrl}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: "MARK2 — We Build Digital Products That Scale",
+        alt: SEO_CONFIG.defaultTitle,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MARK2 — We Build Digital Products That Scale",
+    title: SEO_CONFIG.defaultTitle,
     description:
-      "A premier product-engineering agency that ships high-throughput web apps, mobile applications, enterprise ERP platforms, and AI automation for fast-growing businesses.",
+      SEO_CONFIG.defaultDescription,
     images: [`${siteUrl}/twitter-image`],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: INDEXING_ENABLED,
+    follow: INDEXING_ENABLED,
     googleBot: {
-      index: true,
-      follow: true,
+      index: INDEXING_ENABLED,
+      follow: INDEXING_ENABLED,
       "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,

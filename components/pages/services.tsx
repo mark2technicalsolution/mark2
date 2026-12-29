@@ -10,11 +10,11 @@ const siteUrl = SEO_CONFIG.siteUrl;
 export const metadata: Metadata = buildPageMetadata({
   title: "Software Development Services — Web, Mobile, ERP & AI Automation",
   description:
-    "Custom software development services by MARK2: web application development, mobile app development, enterprise ERP systems, SaaS platforms, and AI automation — built for high-growth businesses in India and globally.",
+    "Custom software development services by Nexmool: web application development, mobile app development, enterprise ERP systems, SaaS platforms, and AI automation — built for high-growth businesses in India and globally.",
   ogTitle: "Software Development Services — Web, Mobile, ERP & AI",
   ogDescription:
     "Custom software development services: web apps, mobile apps, enterprise ERP, SaaS platforms, and AI automation built for high-growth businesses.",
-  ogAlt: "Software Development Services — MARK2",
+  ogAlt: "Software Development Services — Nexmool",
   path: "/services",
   keywords: [
     "custom software development services",
@@ -25,8 +25,6 @@ export const metadata: Metadata = buildPageMetadata({
     "SaaS development company",
   ],
 });
-
-export const revalidate = 3600;
 
 export default async function ServicesPage() {
   const servicesData = await getServicesData();
@@ -39,7 +37,7 @@ export default async function ServicesPage() {
   const serviceListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "MARK2 Engineering Services",
+    name: "Nexmool Engineering Services",
     description: "Production-grade software engineering, ERP architectures, mobile applications, and AI automation systems.",
     itemListElement: (servicesData || []).map((s: any, idx: number) => ({
       "@type": "ListItem",
@@ -50,7 +48,7 @@ export default async function ServicesPage() {
         description: s.shortDescription || s.tagline || s.description,
         provider: {
           "@type": "Organization",
-          name: "MARK2",
+          name: SEO_CONFIG.siteName,
           url: siteUrl,
         },
         url: `${siteUrl}/services/${s.slug}`,
@@ -72,7 +70,7 @@ export default async function ServicesPage() {
         badge="Our Services"
         title="Engineering solutions for complex problems."
         subtitle="We don't just write code. We architect systems that scale with your business."
-        lead="MARK2 provides full-lifecycle product engineering services across custom web applications, cross-platform mobile apps (React Native, iOS, Android), enterprise ERP systems, and autonomous AI agents. Every system is built on modern microservices and modular architectures with automated CI/CD and direct senior engineering oversight."
+        lead="Nexmool provides full-lifecycle product engineering services across custom web applications, cross-platform mobile apps (React Native, iOS, Android), enterprise ERP systems, and autonomous AI agents. Every system is built on modern microservices and modular architectures with automated CI/CD and direct senior engineering oversight."
       />
 
       <ServicesSection servicesData={servicesData} hideHeader={true} />

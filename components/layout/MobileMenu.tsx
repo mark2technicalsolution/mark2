@@ -1,4 +1,6 @@
 "use client";
+import { SEO_CONFIG } from "@/lib/seo/config";
+
 
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -36,7 +38,7 @@ export function MobileMenu({
               className="flex items-center gap-2 text-text-primary hover:text-accent-dark transition-colors py-1"
             >
               <span className="text-lg sm:text-xl font-bold tracking-tight font-display">
-                M<span className="text-[var(--color-accent-light)]">ARK</span>
+                {SEO_CONFIG.siteName}
               </span>
             </Link>
             <button
@@ -106,13 +108,11 @@ export function MobileMenu({
             </Link>
 
             <div className="flex justify-between items-center text-xs sm:text-sm text-text-muted">
-              <a href="mailto:hello@mark2.in" className="hover:text-text-primary transition-colors">
-                hello@mark2.in
-              </a>
+              {SEO_CONFIG.contactEmail && <a href={`mailto:${SEO_CONFIG.contactEmail}`}>{SEO_CONFIG.contactEmail}</a>}
               <div className="flex gap-4">
-                <a href="https://x.com/mark2_in" target="_blank" rel="noopener noreferrer" className="hover:text-text-primary transition-colors p-1">TW</a>
-                <a href="https://www.linkedin.com/company/mark2-technologies" target="_blank" rel="noopener noreferrer" className="hover:text-text-primary transition-colors p-1">IN</a>
-                <a href="https://github.com/aadityaexe/mark" target="_blank" rel="noopener noreferrer" className="hover:text-text-primary transition-colors p-1">GH</a>
+                {SEO_CONFIG.socials.twitter && <a href={SEO_CONFIG.socials.twitter} target="_blank" rel="noopener noreferrer" className="hover:text-text-primary transition-colors p-1">TW</a>}
+                {SEO_CONFIG.socials.linkedin && <a href={SEO_CONFIG.socials.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-text-primary transition-colors p-1">IN</a>}
+                {SEO_CONFIG.socials.github && <a href={SEO_CONFIG.socials.github} target="_blank" rel="noopener noreferrer" className="hover:text-text-primary transition-colors p-1">GH</a>}
               </div>
             </div>
           </motion.div>

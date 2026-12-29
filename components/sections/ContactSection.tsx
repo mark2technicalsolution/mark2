@@ -1,5 +1,8 @@
 "use client";
 
+import { SEO_CONFIG } from "@/lib/seo/config";
+
+
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
@@ -78,9 +81,9 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
-  const email = settingsData?.contactEmail || "hello@mark2.in";
+  const email = settingsData?.contactEmail || SEO_CONFIG.contactEmail;
   const phone = settingsData?.contactPhone || "";
-  const address = settingsData?.address || "Mumbai, India & Global Remote";
+  const address = settingsData?.address || SEO_CONFIG.address;
 
   // Allowlist of error codes mapped to static messages (prevents reflected content spoofing)
   useEffect(() => {

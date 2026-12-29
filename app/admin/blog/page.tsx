@@ -50,7 +50,7 @@ export default function BlogAdminPage() {
     featuredImage: "",
     category: "Engineering",
     tags: [] as string[],
-    authorName: "MARK2 Team",
+    authorName: "Nexmool Team",
     authorRole: "Technical Architect",
     status: "published",
     metaTitle: "",
@@ -87,7 +87,7 @@ export default function BlogAdminPage() {
       featuredImage: "",
       category: "Engineering",
       tags: ["Next.js", "Architecture", "TypeScript"],
-      authorName: "MARK2 Team",
+      authorName: "Nexmool Team",
       authorRole: "Technical Architect",
       status: "published",
       metaTitle: "",
@@ -109,7 +109,7 @@ export default function BlogAdminPage() {
       featuredImage: post.featuredImage || "",
       category: post.category || "Engineering",
       tags: Array.isArray(post.tags) ? post.tags : [],
-      authorName: post.author?.name || "MARK2 Team",
+      authorName: post.author?.name || "Nexmool Team",
       authorRole: post.author?.role || "Technical Architect",
       status: post.status || "published",
       metaTitle: post.metaTitle || "",
@@ -246,7 +246,7 @@ export default function BlogAdminPage() {
       header: "Author",
       cell: (row) => (
         <div className="text-xs">
-          <p className="font-medium text-text-primary">{row.author?.name || "MARK2 Team"}</p>
+          <p className="font-medium text-text-primary">{row.author?.name || "Nexmool Team"}</p>
           <p className="text-[10px] text-text-muted">{row.author?.role || "Architect"}</p>
         </div>
       ),
@@ -488,7 +488,7 @@ export default function BlogAdminPage() {
                     type="text"
                     value={formData.authorName}
                     onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
-                    placeholder="e.g. MARK2 Team"
+                    placeholder="e.g. Nexmool Team"
                     className="w-full px-3 py-2 text-xs bg-surface-2 border border-[var(--color-border)] rounded-lg text-text-primary focus:outline-none focus:border-[var(--color-accent)]"
                   />
                 </FormField>

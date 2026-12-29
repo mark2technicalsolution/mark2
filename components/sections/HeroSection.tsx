@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import dynamic from "next/dynamic";
-import gsap from "gsap";
+
 import { useCountUp } from "@/hooks/useCountUp";
 import { Button } from "@/components/ui/Button";
 import { Parallax } from "@/components/ui/Parallax";
@@ -12,6 +12,18 @@ const Scene = dynamic(
   () => import("@/components/3d/Scene").then((mod) => ({ default: mod.Scene })),
   { ssr: false }
 );
+
+function DeferredScene() {
+ const [ready, setReady] = useState(false);
+ useEffect(() => {
+   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+   const show = () => setReady(true);
+   window.addEventListener("pointerdown", show, { once: true });
+   window.addEventListener("keydown", show, { once: true });
+   return () => { window.removeEventListener("pointerdown", show); window.removeEventListener("keydown", show); };
+ }, []);
+ return ready ? <Scene /> : null;
+}
 
 function Stat({ label, value, suffix, index: _index }: { label: string; value: number; suffix: string, index: number }) {
   const { ref, displayValue } = useCountUp({ end: value, duration: 2000 });
@@ -48,82 +60,7 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
   const ctaSecondaryHref = settingsData?.hero?.ctaSecondaryHref || "/portfolio";
   const heroStats = Array.isArray(settingsData?.stats) ? settingsData.stats : [];
   
-  useEffect(() => {
-    let hasAnimated = false;
 
-    const runHeroAnimation = () => {
-      if (hasAnimated) return;
-      hasAnimated = true;
-
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      if (badgeRef.current) {
-        tl.fromTo(
-          badgeRef.current,
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.8 },
-          0.1
-        );
-      }
-
-      if (headlineRef.current) {
-        tl.fromTo(
-          headlineRef.current,
-          { y: 40, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1 },
-          0.2
-        );
-      }
-
-      if (copyRef.current) {
-        tl.fromTo(
-          copyRef.current,
-          { y: 30, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1 },
-          0.35
-        );
-      }
-
-      if (buttonsRef.current) {
-        tl.fromTo(
-          buttonsRef.current,
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.8 },
-          0.5
-        );
-      }
-
-      const statItems = document.querySelectorAll(".stat-item");
-      if (statItems.length > 0) {
-        tl.fromTo(
-          statItems,
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.8, stagger: 0.1 },
-          0.65
-        );
-      }
-    };
-
-    // If preloader is already completed or skipped
-    if (typeof window !== "undefined" && (window as any).__MARK_PRELOADER_DONE__) {
-      runHeroAnimation();
-    } else {
-      const handlePreloaderReveal = () => {
-        runHeroAnimation();
-      };
-      window.addEventListener("mark:preloader-reveal", handlePreloaderReveal);
-
-      // Fallback timer in case preloader was skipped or event missed
-      const fallback = setTimeout(() => {
-        runHeroAnimation();
-      }, 3000);
-
-      return () => {
-        window.removeEventListener("mark:preloader-reveal", handlePreloaderReveal);
-        clearTimeout(fallback);
-      };
-    }
-  }, []);
 
   return (
     <section 
@@ -137,7 +74,7 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
       </div>
 
       {/* Lightweight 3D scene — renders only here, not globally */}
-      <Scene />
+      <DeferredScene />
 
       <Parallax speed={1.1} className="container-site relative z-10 w-full flex flex-col items-center text-center">
         <div className="max-w-4xl w-full">

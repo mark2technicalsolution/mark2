@@ -1,5 +1,8 @@
 "use client";
 
+import { SEO_CONFIG } from "@/lib/seo/config";
+
+
 import { useState, useEffect, useCallback } from "react";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { useToast } from "@/components/admin/Toast";
@@ -46,7 +49,7 @@ export default function LegalAdminPage() {
     subtitle: "",
     badge: "Legal & Security",
     lastUpdated: "September 2026",
-    contactEmail: "hello@mark2.in",
+    contactEmail: SEO_CONFIG.contactEmail,
     sections: [],
   });
 
@@ -56,7 +59,7 @@ export default function LegalAdminPage() {
     subtitle: "",
     badge: "Legal & Contracts",
     lastUpdated: "September 2026",
-    contactEmail: "hello@mark2.in",
+    contactEmail: SEO_CONFIG.contactEmail,
     sections: [],
   });
 
@@ -404,7 +407,7 @@ export default function LegalAdminPage() {
                 value={currentDoc.contactEmail}
                 onChange={(e) => handleFieldChange("contactEmail", e.target.value)}
                 className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-surface-2 border border-[var(--color-border)] text-text-primary focus:outline-none focus:border-[var(--color-accent)]"
-                placeholder="hello@mark2.in"
+                placeholder={SEO_CONFIG.contactEmail}
               />
             </div>
 

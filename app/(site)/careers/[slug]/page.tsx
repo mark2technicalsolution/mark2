@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getJobsData, getJobBySlug } from "@/lib/db-helpers";
+import { getJobBySlug } from "@/lib/db-helpers";
 import { Parallax } from "@/components/ui/Parallax";
 import { JobApplicationForm } from "@/components/careers/JobApplicationForm";
 import { safeJsonLd } from "@/lib/json-ld";
@@ -25,10 +25,7 @@ export const revalidate = 300;
 
 const siteUrl = SEO_CONFIG.siteUrl;
 
-export async function generateStaticParams() {
-  const jobs = await getJobsData();
-  return (jobs || []).map((job: Job) => ({ slug: job.slug }));
-}
+export async function generateStaticParams() { return []; }
 
 export const dynamicParams = true;
 
@@ -49,7 +46,7 @@ export async function generateMetadata({
   }
 
   const rawTitle = job.metaTitle || `${job.title} — Careers`;
-  const metaTitle = rawTitle.replace(/\s*\|\s*MARK2.*$/i, "");
+  const metaTitle = rawTitle.replace(/\s*\|\s*Nexmool.*$/i, "");
   const metaDescription = job.metaDescription || job.summary;
 
   return buildPageMetadata({
@@ -79,7 +76,7 @@ export default async function JobDetailPage({
     employmentType: job.employmentType.toUpperCase().replace("-", "_"),
     hiringOrganization: {
       "@type": "Organization",
-      name: "MARK2",
+      name: SEO_CONFIG.siteName,
       sameAs: siteUrl,
     },
     jobLocationType: job.workMode === "Remote" ? "TELECOMMUTE" : undefined,

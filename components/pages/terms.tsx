@@ -1,19 +1,18 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Parallax } from "@/components/ui/Parallax";
 import { getLegalDocument } from "@/lib/db-helpers";
 import { safeJsonLd } from "@/lib/json-ld";
 
-export const revalidate = 3600;
-
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.mark2.in";
+const siteUrl = SEO_CONFIG.siteUrl;
 
 export async function generateMetadata(): Promise<Metadata> {
   const doc = await getLegalDocument("terms");
   const title = doc?.title || "Terms & Conditions";
   const description =
     doc?.subtitle ||
-    "Review the terms and conditions governing software development services, engagements, and intellectual property rights at MARK2.";
+    "Review the terms and conditions governing software development services, engagements, and intellectual property rights at Nexmool.";
 
   return {
     title,
@@ -25,14 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${title}`,
       description,
       url: `${siteUrl}/terms`,
-      siteName: "MARK2",
+      siteName: SEO_CONFIG.siteName,
       type: "website",
       images: [
         {
           url: `${siteUrl}/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: `${title} | MARK2`,
+          alt: `${title} | Nexmool`,
         },
       ],
     },

@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return [
+    const baseRedirects = [
       {
         source: "/privacy-policy",
         destination: "/privacy",
@@ -46,15 +46,31 @@ const nextConfig: NextConfig = {
         destination: "/terms",
         permanent: true,
       },
+    ];
+
+    // Gated until DNS and TLS for nexmool.com and legacy mark2.in hosts are confirmed live.
+    if (process.env.ENABLE_DOMAIN_REDIRECTS !== "true") {
+      return baseRedirects;
+    }
+
+    return [
+      ...baseRedirects,
       {
         source: "/:path*",
-        has: [
-          {
-            type: "host",
-            value: "mark2.in",
-          },
-        ],
-        destination: "https://www.mark2.in/:path*",
+        has: [{ type: "host", value: "mark2.in" }],
+        destination: "https://nexmool.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.mark2.in" }],
+        destination: "https://nexmool.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.nexmool.com" }],
+        destination: "https://nexmool.com/:path*",
         permanent: true,
       },
     ];

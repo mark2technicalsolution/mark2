@@ -21,7 +21,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          NEXT_PUBLIC_APP_URL: https://www.mark2.in
+          NEXT_PUBLIC_APP_URL: https://nexmool.com
       - run: npm audit --audit-level=high
 
   deploy:

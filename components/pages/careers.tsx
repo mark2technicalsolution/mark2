@@ -5,17 +5,15 @@ import { buildPageMetadata, SEO_CONFIG } from "@/lib/seo";
 import { CareersView } from "@/components/careers/CareersView";
 import type { Job } from "@/lib/types";
 
-export const revalidate = 300;
-
 const siteUrl = SEO_CONFIG.siteUrl;
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Careers — Build Your Future With Us",
   description:
-    "Build your future with MARK2. Explore open roles in engineering, design, and product, learn about our mission, culture, benefits, and hiring process.",
+    "Build your future with Nexmool. Explore open roles in engineering, design, and product, learn about our mission, culture, benefits, and hiring process.",
   ogDescription:
-    "Explore open engineering, design, and product roles at MARK2. Remote-friendly culture, high ownership, and real-world impact.",
-  ogAlt: "Careers at MARK2",
+    "Explore open engineering, design, and product roles at Nexmool. Remote-friendly culture, high ownership, and real-world impact.",
+  ogAlt: "Careers at Nexmool",
   path: "/careers",
 });
 
@@ -23,7 +21,7 @@ export default async function CareersPage() {
   const [jobs, settings] = await Promise.all([getJobsData(), getSettingsData()]);
 
   const companyInfo = {
-    siteName: settings?.siteName || "MARK2",
+    siteName: settings?.siteName || SEO_CONFIG.siteName,
     description:
       settings?.description ||
       "A product-engineering agency that ships web apps, mobile apps, ERP/SaaS systems, and AI automation for startups and growing businesses.",
@@ -51,7 +49,7 @@ export default async function CareersPage() {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
-    description: job.summary || job.description || `${job.title} role at MARK2`,
+    description: job.summary || job.description || `${job.title} role at Nexmool`,
     datePosted: job.createdAt
       ? new Date(job.createdAt).toISOString().split("T")[0]
       : new Date("2026-11-28").toISOString().split("T")[0],
@@ -63,7 +61,7 @@ export default async function CareersPage() {
       : "FULL_TIME",
     hiringOrganization: {
       "@type": "Organization",
-      name: "MARK2",
+      name: SEO_CONFIG.siteName,
       sameAs: siteUrl,
       logo: `${siteUrl}/logo/logo.png`,
     },

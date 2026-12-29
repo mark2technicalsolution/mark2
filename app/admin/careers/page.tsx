@@ -1234,8 +1234,8 @@ export default function CareersAdminPage() {
                   setJobForm((prev) => ({ ...prev, metaDescription }))
                 }
                 canonicalPath={`/careers/${jobForm.slug || "role"}`}
-                fallbackTitle={jobForm.title || "MARK2 Careers"}
-                fallbackDescription={jobForm.summary || "Open role at MARK2"}
+                fallbackTitle={jobForm.title || "Nexmool Careers"}
+                fallbackDescription={jobForm.summary || "Open role at Nexmool"}
               />
             </div>
           )}

@@ -13,10 +13,7 @@ export const revalidate = 3600;
 
 const siteUrl = SEO_CONFIG.siteUrl;
 
-export async function generateStaticParams() {
-  const blogs = await getBlogsData();
-  return (blogs || []).map((post: any) => ({ slug: post.slug }));
-}
+export async function generateStaticParams() { return []; }
 
 export const dynamicParams = true;
 
@@ -37,7 +34,7 @@ export async function generateMetadata({
   }
 
   const rawTitle = post.metaTitle || post.title;
-  const metaTitle = rawTitle.replace(/\s*\|\s*MARK2.*$/i, "").replace(/\s*—\s*MARK2.*$/i, "");
+  const metaTitle = rawTitle.replace(/\s*\|\s*Nexmool.*$/i, "").replace(/\s*—\s*Nexmool.*$/i, "");
   const metaDescription = post.metaDescription || post.excerpt;
 
   return buildPageMetadata({
@@ -48,7 +45,7 @@ export async function generateMetadata({
     ogImage: post.featuredImage || undefined,
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt,
-    authors: post.author?.name ? [post.author.name] : ["MARK2 Team"],
+    authors: post.author?.name ? [post.author.name] : ["Nexmool Team"],
   });
 }
 
@@ -74,12 +71,12 @@ export default async function BlogPostPage({
     description: post.excerpt,
     author: {
       "@type": "Person",
-      name: post.author?.name || "MARK2 Team",
+      name: post.author?.name || "Nexmool Team",
       ...(post.author?.role ? { jobTitle: post.author.role } : {}),
     },
     publisher: {
       "@type": "Organization",
-      name: "MARK2",
+      name: SEO_CONFIG.siteName,
       url: siteUrl,
       logo: {
         "@type": "ImageObject",
@@ -157,8 +154,8 @@ export default async function BlogPostPage({
               {post.author?.name?.substring(0, 2) || "MK"}
             </div>
             <div>
-              <p className="text-sm font-semibold text-text-primary">{post.author?.name || "MARK2 Team"}</p>
-              <p className="text-xs text-text-muted">{post.author?.role || "Engineer, MARK2"}</p>
+              <p className="text-sm font-semibold text-text-primary">{post.author?.name || "Nexmool Team"}</p>
+              <p className="text-xs text-text-muted">{post.author?.role || "Engineer, Nexmool"}</p>
             </div>
           </div>
         </div>

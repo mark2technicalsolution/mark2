@@ -15,7 +15,7 @@ export const metadata: Metadata = buildPageMetadata({
   ogTitle: "Software Development Pricing",
   ogDescription:
     "Transparent pricing for custom software, web apps, mobile apps, and enterprise ERP development. Starting from ₹25,000.",
-  ogAlt: "Software Development Pricing — MARK2",
+  ogAlt: "Software Development Pricing — Nexmool",
   path: "/pricing",
   keywords: [
     "software development cost India",
@@ -25,8 +25,6 @@ export const metadata: Metadata = buildPageMetadata({
     "app development cost India",
   ],
 });
-
-export const revalidate = 3600;
 
 export default async function PricingPage() {
   const [pricingData, faqsData] = await Promise.all([
@@ -42,7 +40,7 @@ export default async function PricingPage() {
   const pricingOffersSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "MARK2 Engineering Pricing Tiers",
+    name: "Nexmool Engineering Pricing Tiers",
     itemListElement: (pricingData || []).map((tier: any, idx: number) => {
       const rawPrice = String(tier.price || "").replace(/[^0-9]/g, "");
       const numericPrice = rawPrice ? parseInt(rawPrice, 10) : 0;
@@ -51,8 +49,8 @@ export default async function PricingPage() {
         position: idx + 1,
         item: {
           "@type": "Product",
-          name: `MARK2 ${tier.name} Package`,
-          description: tier.description || `MARK2 ${tier.name} engineering tier.`,
+          name: `Nexmool ${tier.name} Package`,
+          description: tier.description || `Nexmool ${tier.name} engineering tier.`,
           offers: {
             "@type": "Offer",
             price: numericPrice > 0 ? numericPrice : "25000",
@@ -79,7 +77,7 @@ export default async function PricingPage() {
         badge="Plans & Pricing"
         title="Invest in scalable engineering."
         subtitle="Clear, predictable pricing without the dreaded scope creep."
-        lead="MARK2 offers transparent engineering pricing in Indian Rupees (INR). Our Starter website package begins at ₹25,000 for standard 5-page custom-coded web architectures. Growth packages start at ₹75,000 for complex SaaS applications and mobile platforms, and Enterprise retainers are tailored for high-throughput ERP systems and dedicated engineering pods."
+        lead="Nexmool offers transparent engineering pricing in Indian Rupees (INR). Our Starter website package begins at ₹25,000 for standard 5-page custom-coded web architectures. Growth packages start at ₹75,000 for complex SaaS applications and mobile platforms, and Enterprise retainers are tailored for high-throughput ERP systems and dedicated engineering pods."
       />
 
       <PricingSection pricingData={pricingData} hideHeader={true} />

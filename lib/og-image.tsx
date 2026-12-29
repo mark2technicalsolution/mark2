@@ -1,6 +1,7 @@
+import { SEO_CONFIG } from "@/lib/seo/config";
 import { ImageResponse } from "next/og";
 
-export const socialImageAlt = "MARK2 — We Build Digital Products That Scale";
+export const socialImageAlt = "Nexmool — We Build Digital Products That Scale";
 export const socialImageSize = {
   width: 1200,
   height: 630,
@@ -58,7 +59,7 @@ export function createSocialImage() {
                 textTransform: "uppercase",
               }}
             >
-              mark2.in • Digital Product Engineering
+              {new URL(SEO_CONFIG.siteUrl).hostname} • Software Development
             </span>
           </div>
 
@@ -105,7 +106,7 @@ export function createSocialImage() {
                 lineHeight: 1,
               }}
             >
-              M<span style={{ color: "#C9A96E", fontStyle: "italic" }}>ARK</span>
+              {SEO_CONFIG.siteName}
             </span>
             <span
               style={{
