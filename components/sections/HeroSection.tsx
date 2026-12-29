@@ -81,24 +81,29 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
       <DeferredScene />
 
       <Parallax speed={1.1} className="container-site relative z-10 w-full flex flex-col items-center text-center">
-        <div className="max-w-4xl w-full">
+        <div className="max-w-4xl w-full relative px-2 sm:px-6 py-4">
+          {/* Soft radial veil ensures crisp readability over the 3D scene while letting the monogram peek through */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[115%] -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.48)_48%,transparent_76%)]"
+          />
           
-          <div ref={badgeRef} className="mb-4 sm:mb-8 inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-[var(--color-border)] bg-surface-1/50 backdrop-blur-md">
+          <div ref={badgeRef} className="mb-4 sm:mb-7 inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-[var(--color-border)] bg-white/85 backdrop-blur-md shadow-xs">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--color-accent)] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-accent)]"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#6D3AF5] opacity-70"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0B3B2E]"></span>
             </span>
             <span className="text-[11px] sm:text-xs uppercase tracking-widest text-text-secondary font-medium">{badgeText}</span>
           </div>
 
           <h1 
             ref={headlineRef}
-            className="font-display text-[clamp(2.25rem,6.5vw,7.5rem)] text-text-primary tracking-tight mb-6 sm:mb-8 leading-[1.04] break-words"
+            className="font-display text-[clamp(2.25rem,6.5vw,7.5rem)] text-text-primary tracking-tight mb-6 sm:mb-8 leading-[1.04] break-words drop-shadow-[0_1px_16px_rgba(255,255,255,0.9)]"
           >
             {headlineText.includes(".") ? (
               <>
                 {headlineText.split(".")[0]} <br />
-                <span className="text-[var(--color-accent)] italic font-light">{headlineText.split(".")[1] || "."}</span>
+                <span className="text-[#0B3B2E] italic font-light">{headlineText.split(".")[1] || "."}</span>
               </>
             ) : (
               headlineText
@@ -107,7 +112,7 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
           
           <p 
             ref={copyRef}
-            className="text-base sm:text-lg md:text-xl text-text-secondary max-w-2xl mx-auto mb-8 sm:mb-10 md:mb-12 font-light leading-relaxed px-2"
+            className="text-base sm:text-lg md:text-xl text-[#3A3A3A] max-w-2xl mx-auto mb-8 sm:mb-10 md:mb-12 font-normal leading-relaxed px-2"
           >
             {subheadlineText}
           </p>
@@ -116,10 +121,10 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
             ref={buttonsRef}
             className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-8 sm:mb-10 md:mb-12 w-full"
           >
-            <Button size="lg" href={ctaPrimaryHref} className="rounded-full px-6 sm:px-8 bg-text-primary text-white hover:bg-text-secondary w-full sm:w-auto">
+            <Button size="lg" href={ctaPrimaryHref} className="rounded-full px-6 sm:px-8 bg-[#0B3B2E] text-white hover:bg-[#0F4D3C] w-full sm:w-auto shadow-sm">
               {ctaPrimaryText}
             </Button>
-            <Button size="lg" variant="outline" href={ctaSecondaryHref} className="rounded-full px-6 sm:px-8 border-[var(--color-border)] hover:bg-surface-2 w-full sm:w-auto">
+            <Button size="lg" variant="outline" href={ctaSecondaryHref} className="rounded-full px-6 sm:px-8 border-[var(--color-border-hover)] bg-white/85 backdrop-blur-sm hover:bg-surface-2 w-full sm:w-auto shadow-xs">
               {ctaSecondaryText}
             </Button>
           </div>

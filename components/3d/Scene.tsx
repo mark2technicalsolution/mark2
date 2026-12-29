@@ -41,7 +41,7 @@ function polygonShape(pts: Array<[number, number]>) {
 function CenterMonogram() {
   const ref = useRef<THREE.Group>(null);
 
-  const { leftLeg, innerTriangle, diagBridge, rightTop, rightStem, diagTex, legTex } =
+  const { leftLeg, innerTriangle, diagBridge, rightChevron, diagTex, legTex } =
     useMemo(() => {
       // Normalized monogram coordinates centered around (0, 0)
       const leftLeg = polygonShape([
@@ -64,118 +64,101 @@ function CenterMonogram() {
         [0.52, -0.82],
       ]);
 
-      const rightTop = polygonShape([
-        [0.14, 0.24],
+      const rightChevron = polygonShape([
+        [0.16, 0.18],
         [0.72, 0.82],
-        [1.16, 0.82],
-        [1.16, 0.44],
-        [0.84, 0.44],
-        [0.42, 0.02],
-      ]);
-
-      const rightStem = polygonShape([
-        [0.84, 0.82],
         [1.18, 0.82],
         [1.18, -0.82],
         [0.84, -0.82],
+        [0.84, 0.36],
+        [0.42, -0.08],
       ]);
 
       const diagTex = createGradientTexture([
         [0.0, "#0B3B2E"],
-        [0.32, "#134B3B"],
-        [0.56, "#4A4684"],
-        [0.8, "#6D3AF5"],
+        [0.35, "#155947"],
+        [0.6, "#4D4A8C"],
+        [0.85, "#6D3AF5"],
         [1.0, "#8B5CF6"],
       ]);
 
       const legTex = createGradientTexture(
         [
-          [0.0, "#06251D"],
-          [0.5, "#0B3B2E"],
-          [1.0, "#196650"],
+          [0.0, "#0B3B2E"],
+          [0.55, "#16604B"],
+          [1.0, "#2E7D65"],
         ],
         true
       );
 
-      return { leftLeg, innerTriangle, diagBridge, rightTop, rightStem, diagTex, legTex };
+      return { leftLeg, innerTriangle, diagBridge, rightChevron, diagTex, legTex };
     }, []);
 
   useFrame((_, delta) => {
     if (ref.current) {
-      ref.current.rotation.y += delta * 0.18;
+      ref.current.rotation.y += delta * 0.14;
     }
   });
 
   const extrudeSettings = {
-    depth: 0.14,
+    depth: 0.12,
     bevelEnabled: true,
-    bevelThickness: 0.02,
-    bevelSize: 0.015,
+    bevelThickness: 0.018,
+    bevelSize: 0.014,
     bevelSegments: 2,
   };
 
   return (
-    <Float speed={1.2} rotationIntensity={0.08} floatIntensity={0.22}>
-      <group ref={ref} scale={0.72} position={[0, 0, 0.25]}>
+    <Float speed={1.1} rotationIntensity={0.06} floatIntensity={0.18}>
+      <group ref={ref} scale={0.78} position={[0, 0.05, 0.1]}>
         {/* Left slanted leg */}
-        <mesh position={[0, 0, -0.09]}>
+        <mesh position={[0, 0, -0.08]}>
           <extrudeGeometry args={[leftLeg, extrudeSettings]} />
           <meshStandardMaterial
             map={legTex}
             color="#ffffff"
-            roughness={0.35}
-            metalness={0.1}
+            roughness={0.32}
+            metalness={0.08}
             transparent
-            opacity={0.78}
+            opacity={0.42}
           />
         </mesh>
 
         {/* Inner dark green shadow triangle */}
-        <mesh position={[0, 0, -0.14]}>
-          <extrudeGeometry args={[innerTriangle, { ...extrudeSettings, depth: 0.08 }]} />
+        <mesh position={[0, 0, -0.13]}>
+          <extrudeGeometry args={[innerTriangle, { ...extrudeSettings, depth: 0.07 }]} />
           <meshStandardMaterial
-            color="#06281F"
-            roughness={0.5}
+            color="#0B3B2E"
+            roughness={0.45}
             metalness={0.05}
             transparent
-            opacity={0.7}
+            opacity={0.34}
+          />
+        </mesh>
+
+        {/* Right chevron + vertical stem (single clean silhouette, no overlap seam) */}
+        <mesh position={[0, 0, -0.08]}>
+          <extrudeGeometry args={[rightChevron, extrudeSettings]} />
+          <meshStandardMaterial
+            map={legTex}
+            color="#ffffff"
+            roughness={0.32}
+            metalness={0.08}
+            transparent
+            opacity={0.42}
           />
         </mesh>
 
         {/* Main diagonal bridge fading dark green -> purple */}
-        <mesh position={[0, 0, -0.05]}>
+        <mesh position={[0, 0, -0.03]}>
           <extrudeGeometry args={[diagBridge, extrudeSettings]} />
           <meshStandardMaterial
             map={diagTex}
             color="#ffffff"
-            roughness={0.3}
+            roughness={0.28}
             metalness={0.12}
             transparent
-            opacity={0.86}
-          />
-        </mesh>
-
-        {/* Right chevron top */}
-        <mesh position={[0, 0, -0.09]}>
-          <extrudeGeometry args={[rightTop, extrudeSettings]} />
-          <meshStandardMaterial
-            color="#0B3B2E"
-            roughness={0.35}
-            metalness={0.1}
-            transparent
-            opacity={0.78}
-          />
-        </mesh>
-
-        {/* Right vertical stem */}
-        <mesh position={[0, 0, -0.09]}>
-          <extrudeGeometry args={[rightStem, extrudeSettings]} />
-          <meshStandardMaterial
-            color="#0B3B2E"
-            roughness={0.35}
-            metalness={0.1}
-            transparent
-            opacity={0.78}
+            opacity={0.5}
           />
         </mesh>
       </group>
@@ -222,8 +205,8 @@ function OrbitRing({ radius = 2, color = "#D9D9D9", speed = 0.3 }: {
 
   return (
     <mesh ref={ref}>
-      <torusGeometry args={[radius, 0.012, 16, 100]} />
-      <meshBasicMaterial color={color} transparent opacity={0.35} />
+      <torusGeometry args={[radius, 0.009, 16, 100]} />
+      <meshBasicMaterial color={color} transparent opacity={0.22} />
     </mesh>
   );
 }
@@ -238,7 +221,7 @@ function DataNode({ position, color = "#C9A96E", size = 0.04 }: {
     <Float speed={2} rotationIntensity={0} floatIntensity={1.2}>
       <mesh position={position}>
         <sphereGeometry args={[size, 8, 8]} />
-        <meshBasicMaterial color={color} transparent opacity={0.65} />
+        <meshBasicMaterial color={color} transparent opacity={0.45} />
       </mesh>
     </Float>
   );
@@ -263,7 +246,7 @@ function WireIcosahedron({ position, scale = 1, color = "#111111" }: {
     <Float speed={0.8} rotationIntensity={0.15} floatIntensity={0.3}>
       <mesh ref={ref} position={position} scale={scale}>
         <icosahedronGeometry args={[1, 1]} />
-        <meshBasicMaterial color={color} wireframe transparent opacity={0.22} />
+        <meshBasicMaterial color={color} wireframe transparent opacity={0.12} />
       </mesh>
     </Float>
   );
@@ -285,7 +268,7 @@ function ConnectionLines() {
   return (
     <group>
       {connections.map(([a, b], i) => (
-        <Line key={i} points={[nodes[a], nodes[b]]} color="#0B3B2E" lineWidth={0.8} transparent opacity={0.2} />
+        <Line key={i} points={[nodes[a], nodes[b]]} color="#0B3B2E" lineWidth={0.6} transparent opacity={0.12} />
       ))}
     </group>
   );
@@ -317,21 +300,21 @@ function TechScene() {
       <OrbitRing radius={2.8} color="#6D3AF5" speed={0.12} />
       <OrbitRing radius={2} color="#0B3B2E" speed={-0.08} />
       
-      {/* Code brackets */}
-      <CodeBracket position={[-2.5, 1.2, 0]} rotation={[0, 0, 0.2]} scale={0.8} color="#0B3B2E" />
-      <CodeBracket position={[2.8, -0.8, 0]} rotation={[0, Math.PI, -0.3]} scale={0.7} color="#6D3AF5" />
-      <CodeBracket position={[1.5, 2, -1]} rotation={[0.3, 0.5, 0]} scale={0.5} color="#0B3B2E" />
+      {/* Code brackets positioned outside text core */}
+      <CodeBracket position={[-3.3, 1.35, -0.5]} rotation={[0, 0, 0.2]} scale={0.7} color="#0B3B2E" />
+      <CodeBracket position={[3.35, -1.05, -0.5]} rotation={[0, Math.PI, -0.3]} scale={0.65} color="#6D3AF5" />
+      <CodeBracket position={[2.6, 1.85, -1]} rotation={[0.3, 0.5, 0]} scale={0.45} color="#0B3B2E" />
       
       {/* Network graph */}
       <ConnectionLines />
       
-      {/* Floating data nodes */}
-      <DataNode position={[-2, 1.5, -1]} color="#6D3AF5" size={0.06} />
-      <DataNode position={[0.5, 2, -2]} color="#0B3B2E" size={0.05} />
-      <DataNode position={[2.5, 0.5, -1]} color="#6D3AF5" size={0.07} />
-      <DataNode position={[1, -1.5, -1.5]} color="#0B3B2E" size={0.05} />
-      <DataNode position={[-1.5, -1, -1]} color="#6D3AF5" size={0.06} />
-      <DataNode position={[-0.5, 0.5, -0.5]} color="#0B3B2E" size={0.04} />
+      {/* Floating data nodes pushed to perimeter so they never cover buttons/text */}
+      <DataNode position={[-3.1, 1.6, -1]} color="#6D3AF5" size={0.055} />
+      <DataNode position={[1.4, 2.15, -2]} color="#0B3B2E" size={0.045} />
+      <DataNode position={[3.2, 0.75, -1]} color="#6D3AF5" size={0.06} />
+      <DataNode position={[2.75, -1.65, -1.5]} color="#0B3B2E" size={0.045} />
+      <DataNode position={[-2.95, -1.25, -1]} color="#6D3AF5" size={0.055} />
+      <DataNode position={[-2.2, 0.35, -1.2]} color="#0B3B2E" size={0.04} />
     </group>
   );
 }
