@@ -272,7 +272,7 @@ function ConnectionLines() {
   return (
     <group>
       {connections.map(([a, b], i) => (
-        <Line key={i} points={[nodes[a], nodes[b]]} color="#0B3B2E" lineWidth={0.6} transparent opacity={0.12} />
+        <Line key={i} points={[nodes[a], nodes[b]]} color="#C9A96E" lineWidth={0.6} transparent opacity={0.14} />
       ))}
     </group>
   );
@@ -297,27 +297,27 @@ function TechScene() {
       {/* Razor-sharp folded ribbon monogram */}
       <CenterSharpMonogram />
 
-      {/* Central wireframe polyhedron */}
-      <WireIcosahedron position={[0, 0, 0]} scale={1.85} color="#0B3B2E" />
+      {/* Central wireframe polyhedron (original color) */}
+      <WireIcosahedron position={[0, 0, 0]} scale={1.85} color="#111111" />
 
-      {/* Orbit rings */}
-      <OrbitRing radius={2.8} color="#6D3AF5" speed={0.12} />
-      <OrbitRing radius={2} color="#0B3B2E" speed={-0.08} />
+      {/* Orbit rings (original colors) */}
+      <OrbitRing radius={2.8} color="#C9A96E" speed={0.12} />
+      <OrbitRing radius={2} color="#D9D9D9" speed={-0.08} />
 
-      {/* Code brackets positioned outside text core */}
-      <CodeBracket position={[-3.3, 1.35, -0.5]} rotation={[0, 0, 0.2]} scale={0.7} color="#0B3B2E" />
-      <CodeBracket position={[3.35, -1.05, -0.5]} rotation={[0, Math.PI, -0.3]} scale={0.65} color="#6D3AF5" />
-      <CodeBracket position={[2.6, 1.85, -1]} rotation={[0.3, 0.5, 0]} scale={0.45} color="#0B3B2E" />
+      {/* Code brackets positioned outside text core (original colors) */}
+      <CodeBracket position={[-3.3, 1.35, -0.5]} rotation={[0, 0, 0.2]} scale={0.7} color="#C9A96E" />
+      <CodeBracket position={[3.35, -1.05, -0.5]} rotation={[0, Math.PI, -0.3]} scale={0.65} color="#999999" />
+      <CodeBracket position={[2.6, 1.85, -1]} rotation={[0.3, 0.5, 0]} scale={0.45} color="#C9A96E" />
 
       {/* Network graph */}
       <ConnectionLines />
 
-      {/* Floating data nodes pushed to perimeter so they never cover buttons/text */}
-      <DataNode position={[-3.25, 1.65, -1]} color="#6D3AF5" size={0.055} />
-      <DataNode position={[1.7, 2.2, -2]} color="#0B3B2E" size={0.045} />
-      <DataNode position={[3.35, 0.85, -1]} color="#6D3AF5" size={0.06} />
-      <DataNode position={[2.95, -1.7, -1.5]} color="#0B3B2E" size={0.045} />
-      <DataNode position={[-3.15, -1.35, -1]} color="#6D3AF5" size={0.055} />
+      {/* Floating data nodes pushed to perimeter (original colors) */}
+      <DataNode position={[-3.25, 1.65, -1]} color="#C9A96E" size={0.055} />
+      <DataNode position={[1.7, 2.2, -2]} color="#111111" size={0.045} />
+      <DataNode position={[3.35, 0.85, -1]} color="#C9A96E" size={0.06} />
+      <DataNode position={[2.95, -1.7, -1.5]} color="#999999" size={0.045} />
+      <DataNode position={[-3.15, -1.35, -1]} color="#C9A96E" size={0.055} />
     </group>
   );
 }
