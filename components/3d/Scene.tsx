@@ -72,24 +72,27 @@ function buildAngularInfinityRibbon(ribbonWidth = 0.42, thickness = 0.095) {
   const colors: number[] = [];
 
   const cGreen = new THREE.Color("#0B3B2E");
-  const cMidGreen = new THREE.Color("#16604B");
-  const cMerge = new THREE.Color("#4C4A8A");
+  const cMidGreen = new THREE.Color("#2D6B58");
+  const cCream = new THREE.Color("#EFE3CB");
+  const cSoftPurple = new THREE.Color("#B799F7");
   const cPurple = new THREE.Color("#6D3AF5");
-  const cLavender = new THREE.Color("#8B5CF6");
   const temp = new THREE.Color();
 
   function pushVertex(x: number, y: number, z: number) {
     positions.push(x, y, z);
-    // Smooth dark-green (left) -> purple (right) gradient
-    const u = THREE.MathUtils.clamp((x + 1.65) / 3.3, 0, 1);
-    if (u < 0.3) {
-      temp.copy(cGreen).lerp(cMidGreen, u / 0.3);
-    } else if (u < 0.55) {
-      temp.copy(cMidGreen).lerp(cMerge, (u - 0.3) / 0.25);
-    } else if (u < 0.82) {
-      temp.copy(cMerge).lerp(cPurple, (u - 0.55) / 0.27);
+    // Reference palette: deep green top-left fold -> warm cream center/right -> purple bottom-right
+    const u = THREE.MathUtils.clamp((x + 1.65) / 3.2, 0, 1);
+    const v = THREE.MathUtils.clamp((y + 0.9) / 1.8, 0, 1);
+
+    if (u < 0.28 && v > 0.35) {
+      temp.copy(cGreen).lerp(cMidGreen, u / 0.28).lerp(cCream, (1 - v) * 0.75);
+    } else if (u < 0.52) {
+      temp.copy(cMidGreen).lerp(cCream, Math.min((u - 0.12) / 0.35, 1));
+    } else if (v < 0.48 && u > 0.5) {
+      const p = THREE.MathUtils.clamp((0.5 - v) * 1.6 + (u - 0.5) * 0.9, 0, 1);
+      temp.copy(cCream).lerp(cSoftPurple, Math.min(p * 1.2, 1)).lerp(cPurple, p * p);
     } else {
-      temp.copy(cPurple).lerp(cLavender, (u - 0.82) / 0.18);
+      temp.copy(cCream);
     }
     colors.push(temp.r, temp.g, temp.b);
   }
@@ -157,7 +160,7 @@ function CenterSharpMonogram() {
             metalness={0.14}
             side={THREE.DoubleSide}
             transparent
-            opacity={0.5}
+            opacity={0.72}
           />
         </mesh>
       </group>
