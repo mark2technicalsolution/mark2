@@ -5,160 +5,81 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Line } from "@react-three/drei";
 import * as THREE from "three";
 
-/* ─── Create smooth linear gradient texture for 3D logo ribbons ─── */
-function createGradientTexture(stops: Array<[number, string]>, vertical = false) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const grad = vertical
-    ? ctx.createLinearGradient(0, 0, 0, 256)
-    : ctx.createLinearGradient(0, 0, 256, 256);
-  for (const [offset, color] of stops) {
-    grad.addColorStop(offset, color);
-  }
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-/* ─── Helper to build a 2D polygon shape ─── */
-function polygonShape(pts: Array<[number, number]>) {
-  const s = new THREE.Shape();
-  pts.forEach(([x, y], i) => {
-    if (i === 0) s.moveTo(x, y);
-    else s.lineTo(x, y);
-  });
-  s.closePath();
-  return s;
-}
-
-/* ─── 3D Center NM Monogram ─── */
-function CenterMonogram() {
+/* ─── Seamless Continuous 3D Infinity-X Ribbon ─── */
+function CenterInfinityLogo() {
   const ref = useRef<THREE.Group>(null);
 
-  const { leftLeg, innerTriangle, diagBridge, rightChevron, diagTex, legTex } =
-    useMemo(() => {
-      // Normalized monogram coordinates centered around (0, 0)
-      const leftLeg = polygonShape([
-        [-1.35, -0.82],
-        [-0.86, -0.82],
-        [-0.36, 0.82],
-        [-0.78, 0.82],
-      ]);
+  const geometry = useMemo(() => {
+    const points: THREE.Vector3[] = [];
+    const samples = 128;
 
-      const innerTriangle = polygonShape([
-        [-0.78, -0.82],
-        [-0.14, -0.18],
-        [-0.46, 0.14],
-      ]);
+    // Continuous closed figure-8 / infinity curve with a gentle 3D weave at the center crossing
+    for (let i = 0; i < samples; i++) {
+      const t = (i / samples) * Math.PI * 2;
+      const x = 1.48 * Math.sin(t);
+      const y = 1.08 * Math.sin(t) * Math.cos(t) * 1.45;
+      const z = 0.28 * Math.cos(t);
+      points.push(new THREE.Vector3(x, y, z));
+    }
 
-      const diagBridge = polygonShape([
-        [-0.78, 0.82],
-        [-0.32, 0.82],
-        [0.98, -0.82],
-        [0.52, -0.82],
-      ]);
+    const curve = new THREE.CatmullRomCurve3(points, true, "centripetal");
+    const tube = new THREE.TubeGeometry(curve, 180, 0.145, 24, true);
 
-      const rightChevron = polygonShape([
-        [0.16, 0.18],
-        [0.72, 0.82],
-        [1.18, 0.82],
-        [1.18, -0.82],
-        [0.84, -0.82],
-        [0.84, 0.36],
-        [0.42, -0.08],
-      ]);
+    // Smooth vertex-color gradient: dark green (left loop) <-> purple (right loop) with seamless merge
+    const pos = tube.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+    const cGreen = new THREE.Color("#0B3B2E");
+    const cEmerald = new THREE.Color("#1A6B54");
+    const cMid = new THREE.Color("#4B4A8A");
+    const cPurple = new THREE.Color("#6D3AF5");
+    const cLavender = new THREE.Color("#9B78FF");
+    const temp = new THREE.Color();
 
-      const diagTex = createGradientTexture([
-        [0.0, "#0B3B2E"],
-        [0.35, "#155947"],
-        [0.6, "#4D4A8C"],
-        [0.85, "#6D3AF5"],
-        [1.0, "#8B5CF6"],
-      ]);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      // Map horizontal position [-1.55, 1.55] -> [0, 1]
+      const u = THREE.MathUtils.clamp((x + 1.55) / 3.1, 0, 1);
 
-      const legTex = createGradientTexture(
-        [
-          [0.0, "#0B3B2E"],
-          [0.55, "#16604B"],
-          [1.0, "#2E7D65"],
-        ],
-        true
-      );
+      if (u < 0.28) {
+        temp.copy(cGreen).lerp(cEmerald, u / 0.28);
+      } else if (u < 0.5) {
+        temp.copy(cEmerald).lerp(cMid, (u - 0.28) / 0.22);
+      } else if (u < 0.78) {
+        temp.copy(cMid).lerp(cPurple, (u - 0.5) / 0.28);
+      } else {
+        temp.copy(cPurple).lerp(cLavender, (u - 0.78) / 0.22);
+      }
 
-      return { leftLeg, innerTriangle, diagBridge, rightChevron, diagTex, legTex };
-    }, []);
+      // Slight vertical tone shift for sculptural depth
+      if (y > 0.2) temp.offsetHSL(0, 0.02, 0.04);
+
+      colors[i * 3] = temp.r;
+      colors[i * 3 + 1] = temp.g;
+      colors[i * 3 + 2] = temp.b;
+    }
+
+    tube.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    return tube;
+  }, []);
 
   useFrame((_, delta) => {
     if (ref.current) {
       ref.current.rotation.y += delta * 0.14;
+      ref.current.rotation.z = Math.sin(performance.now() * 0.0004) * 0.08;
     }
   });
 
-  const extrudeSettings = {
-    depth: 0.12,
-    bevelEnabled: true,
-    bevelThickness: 0.018,
-    bevelSize: 0.014,
-    bevelSegments: 2,
-  };
-
   return (
-    <Float speed={1.1} rotationIntensity={0.06} floatIntensity={0.18}>
-      <group ref={ref} scale={0.78} position={[0, 0.05, 0.1]}>
-        {/* Left slanted leg */}
-        <mesh position={[0, 0, -0.08]}>
-          <extrudeGeometry args={[leftLeg, extrudeSettings]} />
+    <Float speed={1.15} rotationIntensity={0.07} floatIntensity={0.2}>
+      <group ref={ref} scale={0.78} rotation={[0.16, 0, -0.18]} position={[0, 0.04, 0.1]}>
+        <mesh geometry={geometry}>
           <meshStandardMaterial
-            map={legTex}
-            color="#ffffff"
-            roughness={0.32}
-            metalness={0.08}
-            transparent
-            opacity={0.42}
-          />
-        </mesh>
-
-        {/* Inner dark green shadow triangle */}
-        <mesh position={[0, 0, -0.13]}>
-          <extrudeGeometry args={[innerTriangle, { ...extrudeSettings, depth: 0.07 }]} />
-          <meshStandardMaterial
-            color="#0B3B2E"
-            roughness={0.45}
-            metalness={0.05}
-            transparent
-            opacity={0.34}
-          />
-        </mesh>
-
-        {/* Right chevron + vertical stem (single clean silhouette, no overlap seam) */}
-        <mesh position={[0, 0, -0.08]}>
-          <extrudeGeometry args={[rightChevron, extrudeSettings]} />
-          <meshStandardMaterial
-            map={legTex}
-            color="#ffffff"
-            roughness={0.32}
-            metalness={0.08}
-            transparent
-            opacity={0.42}
-          />
-        </mesh>
-
-        {/* Main diagonal bridge fading dark green -> purple */}
-        <mesh position={[0, 0, -0.03]}>
-          <extrudeGeometry args={[diagBridge, extrudeSettings]} />
-          <meshStandardMaterial
-            map={diagTex}
-            color="#ffffff"
+            vertexColors
             roughness={0.28}
-            metalness={0.12}
+            metalness={0.18}
             transparent
-            opacity={0.5}
+            opacity={0.46}
           />
         </mesh>
       </group>
@@ -290,8 +211,8 @@ function TechScene() {
       <directionalLight position={[4, 5, 6]} intensity={1.2} />
       <directionalLight position={[-4, -3, 4]} intensity={0.45} color="#C4B5FD" />
 
-      {/* Center 3D NM monogram */}
-      <CenterMonogram />
+      {/* Seamless continuous 3D infinity-X ribbon */}
+      <CenterInfinityLogo />
 
       {/* Central wireframe polyhedron */}
       <WireIcosahedron position={[0, 0, 0]} scale={1.85} color="#0B3B2E" />
