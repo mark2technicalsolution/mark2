@@ -5,82 +5,143 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Line } from "@react-three/drei";
 import * as THREE from "three";
 
-/* ─── Seamless Continuous 3D Infinity-X Ribbon ─── */
-function CenterInfinityLogo() {
+/* ─── Helper: build a sharp polygon extruded geometry with normalized bounding-box UVs ─── */
+function createSharpRibbon(
+  pts: Array<[number, number]>,
+  depth: number,
+  colorFn: (u: number, v: number) => THREE.Color
+) {
+  const shape = new THREE.Shape();
+  pts.forEach(([x, y], i) => {
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  });
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: false, // Razor-sharp architectural corners
+  });
+
+  // Compute vertex colors across shape bounding box for seamless gradients
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  const dx = Math.max(bb.max.x - bb.min.x, 0.0001);
+  const dy = Math.max(bb.max.y - bb.min.y, 0.0001);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+
+  for (let i = 0; i < pos.count; i++) {
+    const u = (pos.getX(i) - bb.min.x) / dx;
+    const v = (pos.getY(i) - bb.min.y) / dy;
+    const c = colorFn(u, v);
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return geo;
+}
+
+/* ─── Razor-Sharp Folded Ribbon Monogram matching Nexmool mark ─── */
+function CenterSharpMonogram() {
   const ref = useRef<THREE.Group>(null);
 
-  const geometry = useMemo(() => {
-    const points: THREE.Vector3[] = [];
-    const samples = 128;
-
-    // Continuous closed figure-8 / infinity curve with a gentle 3D weave at the center crossing
-    for (let i = 0; i < samples; i++) {
-      const t = (i / samples) * Math.PI * 2;
-      const x = 1.48 * Math.sin(t);
-      const y = 1.08 * Math.sin(t) * Math.cos(t) * 1.45;
-      const z = 0.28 * Math.cos(t);
-      points.push(new THREE.Vector3(x, y, z));
-    }
-
-    const curve = new THREE.CatmullRomCurve3(points, true, "centripetal");
-    const tube = new THREE.TubeGeometry(curve, 180, 0.145, 24, true);
-
-    // Smooth vertex-color gradient: dark green (left loop) <-> purple (right loop) with seamless merge
-    const pos = tube.attributes.position;
-    const colors = new Float32Array(pos.count * 3);
-    const cGreen = new THREE.Color("#0B3B2E");
-    const cEmerald = new THREE.Color("#1A6B54");
-    const cMid = new THREE.Color("#4B4A8A");
+  const { leftLeg, innerTri, diagBridge, rightMark } = useMemo(() => {
+    const cDeepGreen = new THREE.Color("#0B3B2E");
+    const cMidGreen = new THREE.Color("#145946");
+    const cSoftGreen = new THREE.Color("#2D7A63");
+    const cDarkShadow = new THREE.Color("#072920");
+    const cBridgeMid = new THREE.Color("#4C4A88");
     const cPurple = new THREE.Color("#6D3AF5");
-    const cLavender = new THREE.Color("#9B78FF");
+    const cLavender = new THREE.Color("#8B5CF6");
     const temp = new THREE.Color();
 
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      // Map horizontal position [-1.55, 1.55] -> [0, 1]
-      const u = THREE.MathUtils.clamp((x + 1.55) / 3.1, 0, 1);
-
-      if (u < 0.28) {
-        temp.copy(cGreen).lerp(cEmerald, u / 0.28);
-      } else if (u < 0.5) {
-        temp.copy(cEmerald).lerp(cMid, (u - 0.28) / 0.22);
-      } else if (u < 0.78) {
-        temp.copy(cMid).lerp(cPurple, (u - 0.5) / 0.28);
-      } else {
-        temp.copy(cPurple).lerp(cLavender, (u - 0.78) / 0.22);
+    // Left slanted leg: meets diagonal bridge sharply at top peak (-0.70, 0.82)
+    const leftLeg = createSharpRibbon(
+      [
+        [-1.36, -0.82],
+        [-0.86, -0.82],
+        [-0.42, 0.42],
+        [-0.70, 0.82],
+      ],
+      0.06,
+      (u, v) => {
+        const t = THREE.MathUtils.clamp(v * 0.85 + u * 0.15, 0, 1);
+        return t < 0.55
+          ? temp.copy(cSoftGreen).lerp(cMidGreen, t / 0.55).clone()
+          : temp.copy(cMidGreen).lerp(cDeepGreen, (t - 0.55) / 0.45).clone();
       }
+    );
 
-      // Slight vertical tone shift for sculptural depth
-      if (y > 0.2) temp.offsetHSL(0, 0.02, 0.04);
+    // Inner tucked dark-green triangle
+    const innerTri = createSharpRibbon(
+      [
+        [-0.80, -0.82],
+        [-0.16, -0.14],
+        [-0.48, 0.24],
+      ],
+      0.04,
+      () => cDarkShadow.clone()
+    );
 
-      colors[i * 3] = temp.r;
-      colors[i * 3 + 1] = temp.g;
-      colors[i * 3 + 2] = temp.b;
-    }
+    // Main diagonal bridge: sharp mitered top and bottom, seamless dark-green -> purple fade
+    const diagBridge = createSharpRibbon(
+      [
+        [-0.70, 0.82],
+        [-0.22, 0.82],
+        [0.96, -0.82],
+        [0.48, -0.82],
+      ],
+      0.065,
+      (u, v) => {
+        const t = THREE.MathUtils.clamp(u * 0.55 + (1 - v) * 0.45, 0, 1);
+        if (t < 0.35) return temp.copy(cDeepGreen).lerp(cMidGreen, t / 0.35).clone();
+        if (t < 0.62) return temp.copy(cMidGreen).lerp(cBridgeMid, (t - 0.35) / 0.27).clone();
+        if (t < 0.85) return temp.copy(cBridgeMid).lerp(cPurple, (t - 0.62) / 0.23).clone();
+        return temp.copy(cPurple).lerp(cLavender, (t - 0.85) / 0.15).clone();
+      }
+    );
 
-    tube.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    return tube;
+    // Single crisp sharp-cornered right chevron + vertical stem
+    const rightMark = createSharpRibbon(
+      [
+        [0.14, 0.22],
+        [0.74, 0.82],
+        [1.24, 0.82],
+        [1.24, -0.82],
+        [0.86, -0.82],
+        [0.86, 0.38],
+        [0.40, -0.06],
+      ],
+      0.06,
+      (_u, v) => temp.copy(cMidGreen).lerp(cDeepGreen, v).clone()
+    );
+
+    return { leftLeg, innerTri, diagBridge, rightMark };
   }, []);
 
   useFrame((_, delta) => {
     if (ref.current) {
-      ref.current.rotation.y += delta * 0.14;
-      ref.current.rotation.z = Math.sin(performance.now() * 0.0004) * 0.08;
+      ref.current.rotation.y += delta * 0.12;
     }
   });
 
   return (
-    <Float speed={1.15} rotationIntensity={0.07} floatIntensity={0.2}>
-      <group ref={ref} scale={0.78} rotation={[0.16, 0, -0.18]} position={[0, 0.04, 0.1]}>
-        <mesh geometry={geometry}>
-          <meshStandardMaterial
-            vertexColors
-            roughness={0.28}
-            metalness={0.18}
-            transparent
-            opacity={0.46}
-          />
+    <Float speed={1.05} rotationIntensity={0.05} floatIntensity={0.16}>
+      <group ref={ref} scale={0.82} position={[0.04, 0.04, 0.1]}>
+        <mesh geometry={innerTri} position={[0, 0, -0.045]}>
+          <meshStandardMaterial vertexColors roughness={0.35} metalness={0.05} transparent opacity={0.42} />
+        </mesh>
+        <mesh geometry={leftLeg} position={[0, 0, -0.03]}>
+          <meshStandardMaterial vertexColors roughness={0.28} metalness={0.08} transparent opacity={0.48} />
+        </mesh>
+        <mesh geometry={rightMark} position={[0, 0, -0.03]}>
+          <meshStandardMaterial vertexColors roughness={0.28} metalness={0.08} transparent opacity={0.48} />
+        </mesh>
+        <mesh geometry={diagBridge} position={[0, 0, -0.02]}>
+          <meshStandardMaterial vertexColors roughness={0.24} metalness={0.12} transparent opacity={0.56} />
         </mesh>
       </group>
     </Float>
@@ -211,8 +272,8 @@ function TechScene() {
       <directionalLight position={[4, 5, 6]} intensity={1.2} />
       <directionalLight position={[-4, -3, 4]} intensity={0.45} color="#C4B5FD" />
 
-      {/* Seamless continuous 3D infinity-X ribbon */}
-      <CenterInfinityLogo />
+      {/* Razor-sharp folded ribbon monogram */}
+      <CenterSharpMonogram />
 
       {/* Central wireframe polyhedron */}
       <WireIcosahedron position={[0, 0, 0]} scale={1.85} color="#0B3B2E" />
