@@ -5,122 +5,143 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Line } from "@react-three/drei";
 import * as THREE from "three";
 
-/* ─── Helper: build a sharp polygon extruded geometry with normalized bounding-box UVs ─── */
-function createSharpRibbon(
-  pts: Array<[number, number]>,
-  depth: number,
-  colorFn: (u: number, v: number) => THREE.Color
-) {
-  const shape = new THREE.Shape();
-  pts.forEach(([x, y], i) => {
-    if (i === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
-  });
-  shape.closePath();
+/* ─── Single Continuous Closed Sharp-Cornered Angular Infinity Ribbon ─── */
+function buildAngularInfinityRibbon(ribbonWidth = 0.24, thickness = 0.055) {
+  // 6 sharp corners forming one continuous closed angular infinity (∞) / X loop
+  const spine: Array<[number, number, number]> = [
+    [-1.58, 0.0, 0.0],     // Left outer tip
+    [-0.90, 0.72, 0.0],    // Top-left peak
+    [0.0, 0.0, 0.07],      // Center crossing (front pass \)
+    [0.90, -0.72, 0.0],    // Bottom-right peak
+    [1.58, 0.0, 0.0],      // Right outer tip
+    [0.90, 0.72, 0.0],     // Top-right peak
+    [0.0, 0.0, -0.07],     // Center crossing (back pass /)
+    [-0.90, -0.72, 0.0],   // Bottom-left peak
+  ];
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: false, // Razor-sharp architectural corners
-  });
+  const n = spine.length;
+  const halfW = ribbonWidth / 2;
+  const halfT = thickness / 2;
 
-  // Compute vertex colors across shape bounding box for seamless gradients
-  geo.computeBoundingBox();
-  const bb = geo.boundingBox!;
-  const dx = Math.max(bb.max.x - bb.min.x, 0.0001);
-  const dy = Math.max(bb.max.y - bb.min.y, 0.0001);
-  const pos = geo.attributes.position;
-  const colors = new Float32Array(pos.count * 3);
+  // Compute sharp mitered 2D perpendicular offset for each vertex in the closed loop
+  const innerXY: Array<[number, number]> = [];
+  const outerXY: Array<[number, number]> = [];
 
-  for (let i = 0; i < pos.count; i++) {
-    const u = (pos.getX(i) - bb.min.x) / dx;
-    const v = (pos.getY(i) - bb.min.y) / dy;
-    const c = colorFn(u, v);
-    colors[i * 3] = c.r;
-    colors[i * 3 + 1] = c.g;
-    colors[i * 3 + 2] = c.b;
+  for (let i = 0; i < n; i++) {
+    const prev = spine[(i - 1 + n) % n];
+    const curr = spine[i];
+    const next = spine[(i + 1) % n];
+
+    const d1x = curr[0] - prev[0];
+    const d1y = curr[1] - prev[1];
+    const l1 = Math.hypot(d1x, d1y);
+    const t1x = d1x / l1;
+    const t1y = d1y / l1;
+
+    const d2x = next[0] - curr[0];
+    const d2y = next[1] - curr[1];
+    const l2 = Math.hypot(d2x, d2y);
+    const t2x = d2x / l2;
+    const t2y = d2y / l2;
+
+    // Left normals of incoming and outgoing segments
+    const n1x = -t1y;
+    const n1y = t1x;
+    const n2x = -t2y;
+    const n2y = t2x;
+
+    // Miter direction
+    let mx = n1x + n2x;
+    let my = n1y + n2y;
+    const ml = Math.hypot(mx, my);
+    if (ml < 0.0001) {
+      mx = n1x;
+      my = n1y;
+    } else {
+      mx /= ml;
+      my /= ml;
+    }
+
+    const denom = Math.max(mx * n1x + my * n1y, 0.35);
+    const scale = Math.min(halfW / denom, halfW * 2.2);
+
+    outerXY.push([curr[0] + mx * scale, curr[1] + my * scale]);
+    innerXY.push([curr[0] - mx * scale, curr[1] - my * scale]);
   }
 
-  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  // Build crisp flat-shaded quad strip (front, back, outer edge, inner edge)
+  const positions: number[] = [];
+  const colors: number[] = [];
+
+  const cGreen = new THREE.Color("#0B3B2E");
+  const cMidGreen = new THREE.Color("#16604B");
+  const cMerge = new THREE.Color("#4C4A8A");
+  const cPurple = new THREE.Color("#6D3AF5");
+  const cLavender = new THREE.Color("#8B5CF6");
+  const temp = new THREE.Color();
+
+  function pushVertex(x: number, y: number, z: number) {
+    positions.push(x, y, z);
+    // Smooth dark-green (left) -> purple (right) gradient
+    const u = THREE.MathUtils.clamp((x + 1.65) / 3.3, 0, 1);
+    if (u < 0.3) {
+      temp.copy(cGreen).lerp(cMidGreen, u / 0.3);
+    } else if (u < 0.55) {
+      temp.copy(cMidGreen).lerp(cMerge, (u - 0.3) / 0.25);
+    } else if (u < 0.82) {
+      temp.copy(cMerge).lerp(cPurple, (u - 0.55) / 0.27);
+    } else {
+      temp.copy(cPurple).lerp(cLavender, (u - 0.82) / 0.18);
+    }
+    colors.push(temp.r, temp.g, temp.b);
+  }
+
+  function pushQuad(
+    a: [number, number, number],
+    b: [number, number, number],
+    c: [number, number, number],
+    d: [number, number, number]
+  ) {
+    pushVertex(a[0], a[1], a[2]);
+    pushVertex(b[0], b[1], b[2]);
+    pushVertex(c[0], c[1], c[2]);
+    pushVertex(a[0], a[1], a[2]);
+    pushVertex(c[0], c[1], c[2]);
+    pushVertex(d[0], d[1], d[2]);
+  }
+
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const z1 = spine[i][2];
+    const z2 = spine[j][2];
+
+    const o1f: [number, number, number] = [outerXY[i][0], outerXY[i][1], z1 + halfT];
+    const i1f: [number, number, number] = [innerXY[i][0], innerXY[i][1], z1 + halfT];
+    const o2f: [number, number, number] = [outerXY[j][0], outerXY[j][1], z2 + halfT];
+    const i2f: [number, number, number] = [innerXY[j][0], innerXY[j][1], z2 + halfT];
+
+    const o1b: [number, number, number] = [outerXY[i][0], outerXY[i][1], z1 - halfT];
+    const i1b: [number, number, number] = [innerXY[i][0], innerXY[i][1], z1 - halfT];
+    const o2b: [number, number, number] = [outerXY[j][0], outerXY[j][1], z2 - halfT];
+    const i2b: [number, number, number] = [innerXY[j][0], innerXY[j][1], z2 - halfT];
+
+    pushQuad(i1f, o1f, o2f, i2f); // Front face
+    pushQuad(o1b, i1b, i2b, o2b); // Back face
+    pushQuad(o1f, o1b, o2b, o2f); // Outer rim
+    pushQuad(i1b, i1f, i2f, i2b); // Inner rim
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
   return geo;
 }
 
-/* ─── Razor-Sharp Folded Ribbon Monogram matching Nexmool mark ─── */
+/* ─── Razor-Sharp Continuous Angular Infinity-X Monogram ─── */
 function CenterSharpMonogram() {
   const ref = useRef<THREE.Group>(null);
-
-  const { leftLeg, innerTri, diagBridge, rightMark } = useMemo(() => {
-    const cDeepGreen = new THREE.Color("#0B3B2E");
-    const cMidGreen = new THREE.Color("#145946");
-    const cSoftGreen = new THREE.Color("#2D7A63");
-    const cDarkShadow = new THREE.Color("#072920");
-    const cBridgeMid = new THREE.Color("#4C4A88");
-    const cPurple = new THREE.Color("#6D3AF5");
-    const cLavender = new THREE.Color("#8B5CF6");
-    const temp = new THREE.Color();
-
-    // Left slanted leg: meets diagonal bridge sharply at top peak (-0.70, 0.82)
-    const leftLeg = createSharpRibbon(
-      [
-        [-1.36, -0.82],
-        [-0.86, -0.82],
-        [-0.42, 0.42],
-        [-0.70, 0.82],
-      ],
-      0.06,
-      (u, v) => {
-        const t = THREE.MathUtils.clamp(v * 0.85 + u * 0.15, 0, 1);
-        return t < 0.55
-          ? temp.copy(cSoftGreen).lerp(cMidGreen, t / 0.55).clone()
-          : temp.copy(cMidGreen).lerp(cDeepGreen, (t - 0.55) / 0.45).clone();
-      }
-    );
-
-    // Inner tucked dark-green triangle
-    const innerTri = createSharpRibbon(
-      [
-        [-0.80, -0.82],
-        [-0.16, -0.14],
-        [-0.48, 0.24],
-      ],
-      0.04,
-      () => cDarkShadow.clone()
-    );
-
-    // Main diagonal bridge: sharp mitered top and bottom, seamless dark-green -> purple fade
-    const diagBridge = createSharpRibbon(
-      [
-        [-0.70, 0.82],
-        [-0.22, 0.82],
-        [0.96, -0.82],
-        [0.48, -0.82],
-      ],
-      0.065,
-      (u, v) => {
-        const t = THREE.MathUtils.clamp(u * 0.55 + (1 - v) * 0.45, 0, 1);
-        if (t < 0.35) return temp.copy(cDeepGreen).lerp(cMidGreen, t / 0.35).clone();
-        if (t < 0.62) return temp.copy(cMidGreen).lerp(cBridgeMid, (t - 0.35) / 0.27).clone();
-        if (t < 0.85) return temp.copy(cBridgeMid).lerp(cPurple, (t - 0.62) / 0.23).clone();
-        return temp.copy(cPurple).lerp(cLavender, (t - 0.85) / 0.15).clone();
-      }
-    );
-
-    // Single crisp sharp-cornered right chevron + vertical stem
-    const rightMark = createSharpRibbon(
-      [
-        [0.14, 0.22],
-        [0.74, 0.82],
-        [1.24, 0.82],
-        [1.24, -0.82],
-        [0.86, -0.82],
-        [0.86, 0.38],
-        [0.40, -0.06],
-      ],
-      0.06,
-      (_u, v) => temp.copy(cMidGreen).lerp(cDeepGreen, v).clone()
-    );
-
-    return { leftLeg, innerTri, diagBridge, rightMark };
-  }, []);
+  const geometry = useMemo(() => buildAngularInfinityRibbon(0.24, 0.055), []);
 
   useFrame((_, delta) => {
     if (ref.current) {
@@ -130,18 +151,16 @@ function CenterSharpMonogram() {
 
   return (
     <Float speed={1.05} rotationIntensity={0.05} floatIntensity={0.16}>
-      <group ref={ref} scale={0.82} position={[0.04, 0.04, 0.1]}>
-        <mesh geometry={innerTri} position={[0, 0, -0.045]}>
-          <meshStandardMaterial vertexColors roughness={0.35} metalness={0.05} transparent opacity={0.42} />
-        </mesh>
-        <mesh geometry={leftLeg} position={[0, 0, -0.03]}>
-          <meshStandardMaterial vertexColors roughness={0.28} metalness={0.08} transparent opacity={0.48} />
-        </mesh>
-        <mesh geometry={rightMark} position={[0, 0, -0.03]}>
-          <meshStandardMaterial vertexColors roughness={0.28} metalness={0.08} transparent opacity={0.48} />
-        </mesh>
-        <mesh geometry={diagBridge} position={[0, 0, -0.02]}>
-          <meshStandardMaterial vertexColors roughness={0.24} metalness={0.12} transparent opacity={0.56} />
+      <group ref={ref} scale={0.86} position={[0, 0.04, 0.08]}>
+        <mesh geometry={geometry}>
+          <meshStandardMaterial
+            vertexColors
+            roughness={0.28}
+            metalness={0.14}
+            side={THREE.DoubleSide}
+            transparent
+            opacity={0.5}
+          />
         </mesh>
       </group>
     </Float>
