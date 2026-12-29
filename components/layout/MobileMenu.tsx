@@ -5,6 +5,7 @@ import { SEO_CONFIG } from "@/lib/seo/config";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { NexmoolLogo } from "@/components/ui/NexmoolLogo";
 import type { NavItem } from "@/lib/types";
 
 interface MobileMenuProps {
@@ -35,11 +36,10 @@ export function MobileMenu({
             <Link
               href="/"
               onClick={onClose}
-              className="flex items-center gap-2 text-text-primary hover:text-accent-dark transition-colors py-1"
+              aria-label={SEO_CONFIG.siteName}
+              className="flex items-center gap-2 text-text-primary hover:opacity-80 transition-opacity py-1 shrink-0"
             >
-              <span className="text-lg sm:text-xl font-bold tracking-tight font-display">
-                {SEO_CONFIG.siteName}
-              </span>
+              <NexmoolLogo className="h-[18px] sm:h-[21px] w-auto" />
             </Link>
             <button
               type="button"

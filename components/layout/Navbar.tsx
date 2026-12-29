@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { MobileMenu } from "./MobileMenu";
+import { NexmoolLogo } from "@/components/ui/NexmoolLogo";
 import type { NavItem } from "@/lib/types";
 import { motion } from "framer-motion";
 
@@ -56,11 +57,10 @@ export function Navbar() {
           {/* Logo */}
           <Link
             href="/"
-            className="flex items-center gap-2 text-text-primary hover:text-accent-dark transition-colors z-10 py-1"
+            aria-label={SEO_CONFIG.siteName}
+            className="flex items-center gap-2 text-text-primary hover:opacity-80 transition-opacity z-10 py-1 shrink-0"
           >
-            <span className="text-lg sm:text-xl font-bold tracking-tight font-display">
-              {SEO_CONFIG.siteName}
-            </span>
+            <NexmoolLogo className="h-[18px] sm:h-[21px] w-auto" />
           </Link>
 
           {/* Desktop Navigation */}

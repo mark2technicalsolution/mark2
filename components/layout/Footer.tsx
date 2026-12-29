@@ -2,6 +2,7 @@ import { SEO_CONFIG } from "@/lib/seo/config";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Globe, MessageSquare, Link as LinkIcon, Share2 } from "lucide-react";
 import { FooterMarquee } from "./FooterMarquee";
+import { NexmoolLogo } from "@/components/ui/NexmoolLogo";
 import { getSettingsData } from "@/lib/db-helpers";
 
 export async function Footer() {
@@ -24,10 +25,12 @@ export async function Footer() {
           {/* Brand & Availability */}
           <div className="lg:col-span-2 space-y-6 sm:space-y-8">
             <div className="text-center md:text-left">
-              <Link href="/" className="inline-block hover:opacity-80 transition-opacity">
-                <h2 className="text-[clamp(2.5rem,7vw,8rem)] font-display text-text-primary leading-none tracking-tight break-words">
-                  {SEO_CONFIG.siteName}
-                </h2>
+              <Link
+                href="/"
+                aria-label={SEO_CONFIG.siteName}
+                className="inline-block text-text-primary hover:opacity-80 transition-opacity"
+              >
+                <NexmoolLogo className="h-9 sm:h-12 md:h-14 lg:h-16 w-auto max-w-full" />
               </Link>
             </div>
             <p className="text-text-secondary max-w-sm text-[15px] leading-relaxed break-words">
