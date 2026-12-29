@@ -5,16 +5,16 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Line } from "@react-three/drei";
 import * as THREE from "three";
 
-/* ─── Single Continuous Closed 4-Corner Infinity-X Ribbon (⋈) ─── */
-function buildAngularInfinityRibbon(ribbonWidth = 0.26, thickness = 0.055) {
-  // Exact 4 outer corners forming one continuous closed infinity-X loop
+/* ─── Single Continuous Closed 4-Corner Infinity-X Ribbon (left slanted, right vertical) ─── */
+function buildAngularInfinityRibbon(ribbonWidth = 0.42, thickness = 0.095) {
+  // Exact 4 outer corners: left edge slanted like the logo, right edge straight vertical
   const spine: Array<[number, number, number]> = [
-    [-1.38, 0.78, 0.0],    // 1. Top-left corner
-    [0.0, 0.0, 0.07],      // Center crossing (front pass \)
-    [1.38, -0.78, 0.0],    // 2. Bottom-right corner
-    [1.38, 0.78, 0.0],     // 3. Top-right corner
-    [0.0, 0.0, -0.07],     // Center crossing (back pass /)
-    [-1.38, -0.78, 0.0],   // 4. Bottom-left corner
+    [-0.92, 0.80, 0.0],    // 1. Top-left (slanted inward)
+    [0.08, 0.0, 0.09],     // Center crossing (front pass \)
+    [1.32, -0.80, 0.0],    // 2. Bottom-right (straight vertical edge)
+    [1.32, 0.80, 0.0],     // 3. Top-right (straight vertical edge)
+    [0.08, 0.0, -0.09],    // Center crossing (back pass /)
+    [-1.52, -0.80, 0.0],   // 4. Bottom-left (slanted outward)
   ];
 
   const n = spine.length;
@@ -139,7 +139,7 @@ function buildAngularInfinityRibbon(ribbonWidth = 0.26, thickness = 0.055) {
 /* ─── Razor-Sharp Continuous Angular Infinity-X Monogram ─── */
 function CenterSharpMonogram() {
   const ref = useRef<THREE.Group>(null);
-  const geometry = useMemo(() => buildAngularInfinityRibbon(0.24, 0.055), []);
+  const geometry = useMemo(() => buildAngularInfinityRibbon(0.42, 0.095), []);
 
   useFrame((_, delta) => {
     if (ref.current) {
@@ -262,7 +262,7 @@ function ConnectionLines() {
     [-0.5, 0.5, -0.5],
   ];
 
-  const connections = [[0,5], [5,1], [1,2], [2,3], [3,4], [4,5], [5,2]];
+  const connections = [[0, 5], [5, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 2]];
 
   return (
     <group>
@@ -294,19 +294,19 @@ function TechScene() {
 
       {/* Central wireframe polyhedron */}
       <WireIcosahedron position={[0, 0, 0]} scale={1.85} color="#0B3B2E" />
-      
+
       {/* Orbit rings */}
       <OrbitRing radius={2.8} color="#6D3AF5" speed={0.12} />
       <OrbitRing radius={2} color="#0B3B2E" speed={-0.08} />
-      
+
       {/* Code brackets positioned outside text core */}
       <CodeBracket position={[-3.3, 1.35, -0.5]} rotation={[0, 0, 0.2]} scale={0.7} color="#0B3B2E" />
       <CodeBracket position={[3.35, -1.05, -0.5]} rotation={[0, Math.PI, -0.3]} scale={0.65} color="#6D3AF5" />
       <CodeBracket position={[2.6, 1.85, -1]} rotation={[0.3, 0.5, 0]} scale={0.45} color="#0B3B2E" />
-      
+
       {/* Network graph */}
       <ConnectionLines />
-      
+
       {/* Floating data nodes pushed to perimeter so they never cover buttons/text */}
       <DataNode position={[-3.25, 1.65, -1]} color="#6D3AF5" size={0.055} />
       <DataNode position={[1.7, 2.2, -2]} color="#0B3B2E" size={0.045} />
