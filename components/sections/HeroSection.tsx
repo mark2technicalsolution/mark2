@@ -17,14 +17,12 @@ function DeferredScene() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
     const enable = () => setReady(true);
     if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(enable, { timeout: 600 });
+      const id = window.requestIdleCallback(enable, { timeout: 400 });
       return () => window.cancelIdleCallback(id);
     }
-    const timer = window.setTimeout(enable, 250);
+    const timer = window.setTimeout(enable, 150);
     return () => window.clearTimeout(timer);
   }, []);
 
