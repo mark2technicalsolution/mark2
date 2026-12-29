@@ -309,12 +309,11 @@ function TechScene() {
       <ConnectionLines />
       
       {/* Floating data nodes pushed to perimeter so they never cover buttons/text */}
-      <DataNode position={[-3.1, 1.6, -1]} color="#6D3AF5" size={0.055} />
-      <DataNode position={[1.4, 2.15, -2]} color="#0B3B2E" size={0.045} />
-      <DataNode position={[3.2, 0.75, -1]} color="#6D3AF5" size={0.06} />
-      <DataNode position={[2.75, -1.65, -1.5]} color="#0B3B2E" size={0.045} />
-      <DataNode position={[-2.95, -1.25, -1]} color="#6D3AF5" size={0.055} />
-      <DataNode position={[-2.2, 0.35, -1.2]} color="#0B3B2E" size={0.04} />
+      <DataNode position={[-3.25, 1.65, -1]} color="#6D3AF5" size={0.055} />
+      <DataNode position={[1.7, 2.2, -2]} color="#0B3B2E" size={0.045} />
+      <DataNode position={[3.35, 0.85, -1]} color="#6D3AF5" size={0.06} />
+      <DataNode position={[2.95, -1.7, -1.5]} color="#0B3B2E" size={0.045} />
+      <DataNode position={[-3.15, -1.35, -1]} color="#6D3AF5" size={0.055} />
     </group>
   );
 }
