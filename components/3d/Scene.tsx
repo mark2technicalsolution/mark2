@@ -146,9 +146,10 @@ function CenterSharpMonogram() {
   const ref = useRef<THREE.Group>(null);
   const geometry = useMemo(() => buildAngularInfinityRibbon(0.42, 0.095), []);
 
-  useFrame((_, delta) => {
+  useFrame((state) => {
     if (ref.current) {
-      ref.current.rotation.y += delta * 0.12;
+      // Gentle front-facing sway so the 4-corner infinity-X silhouette never turns thin edge-on
+      ref.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.45) * 0.28;
     }
   });
 

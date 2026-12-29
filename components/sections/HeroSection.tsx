@@ -106,8 +106,8 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
           
           <p 
             ref={copyRef}
-            style={{ color: "#2D3748" }}
-            className="relative z-10 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 font-medium leading-relaxed px-4 py-2 rounded-2xl bg-white/75 backdrop-blur-[3px]"
+            style={{ color: "#374151" }}
+            className="relative z-10 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 font-normal leading-relaxed px-5 py-2.5 rounded-2xl bg-white/80 backdrop-blur-[4px] text-balance"
           >
             {subheadlineText}
           </p>
@@ -119,7 +119,7 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
             <Button
               size="lg"
               href={ctaPrimaryHref}
-              className="rounded-full px-7 sm:px-9 !bg-[#0B3B2E] hover:!bg-[#0F4D3C] !text-white !shadow-sm border border-transparent w-full sm:w-auto"
+              className="rounded-full px-7 sm:px-9 !bg-[#111111] hover:!bg-[#2A2A2A] !text-white !shadow-sm border border-transparent w-full sm:w-auto"
             >
               {ctaPrimaryText}
             </Button>

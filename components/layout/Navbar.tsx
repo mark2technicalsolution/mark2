@@ -100,7 +100,7 @@ export function Navbar() {
               className="
                 inline-flex items-center justify-center px-5 py-2
                 text-[13px] font-medium text-white whitespace-nowrap shrink-0 rounded-full
-                bg-[#0B3B2E] hover:bg-[#0F4D3C] transition-colors duration-200
+                bg-[#111111] hover:bg-[#2A2A2A] transition-colors duration-200
                 shadow-xs min-h-[38px]
               "
             >
