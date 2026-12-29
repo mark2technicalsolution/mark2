@@ -279,6 +279,349 @@ const SEED_SERVICES: SeedServiceInput[] = [
     order: 4,
     isActive: true,
   },
+  {
+    title: "AI & Workflow Automation",
+    slug: "ai-automation-solutions",
+    tagline: "Practical automation for repetitive business workflows.",
+    heroBadge: "AI & AUTOMATION",
+    icon: "Cpu",
+    shortDescription:
+      "Document processing, LLM-assisted internal tools, API integrations, and automated workflow pipelines built for reliability.",
+    fullDescription:
+      "Nexmool integrates practical AI and automation into existing business operations. From structured data extraction and internal knowledge search to automated notifications and API-driven task pipelines, every workflow includes validation, human-in-the-loop controls, and clear error handling.",
+    targetAudience: [
+      "Operations teams handling repetitive manual data entry",
+      "Support teams needing faster internal knowledge lookup",
+      "Businesses connecting CRM, ERP, and messaging workflows",
+    ],
+    problemsSolved: [
+      {
+        problem: "Staff spending hours copying data between forms, emails, and sheets.",
+        solution: "Automated API pipelines with validation rules and exception logs.",
+      },
+      {
+        problem: "Unreliable AI prototypes without guardrails or review steps.",
+        solution: "Structured outputs, fallback handling, and human approval checkpoints.",
+      },
+    ],
+    deliverables: [
+      "Workflow mapping & automation architecture",
+      "API connectors and scheduled/event-driven jobs",
+      "Structured output validation & logging",
+      "Documentation and team handover",
+    ],
+    process: [
+      { step: 1, title: "Identify", description: "Pinpoint high-effort manual tasks with clear inputs and outputs." },
+      { step: 2, title: "Prototype", description: "Test accuracy and edge cases on representative data." },
+      { step: 3, title: "Integrate", description: "Connect securely to your database, APIs, or admin panel." },
+      { step: 4, title: "Monitor", description: "Add retry logic, logging, and clear failure alerts." },
+    ],
+    technologies: [
+      { name: "TypeScript", category: "Language" },
+      { name: "Node.js", category: "Runtime" },
+      { name: "REST APIs", category: "Integration" },
+      { name: "PostgreSQL", category: "Database" },
+    ],
+    faqs: [
+      {
+        question: "Do we need a large dataset to start automating workflows?",
+        answer: "No. Most high-value automations start with rule-based pipelines, webhooks, and well-scoped document or API tasks.",
+      },
+    ],
+    relatedServiceSlugs: ["api-backend-engineering", "custom-erp-development"],
+    metaTitle: "AI & Workflow Automation Services | Nexmool",
+    metaDescription:
+      "Practical AI integrations, API connectors, and reliable workflow automation built with clear validation and review controls by Nexmool.",
+    keywords: ["AI automation", "workflow automation", "business process automation", "Nexmool"],
+    order: 5,
+    isActive: true,
+  },
+  {
+    title: "UI/UX & Product Design",
+    slug: "ui-ux-design",
+    tagline: "Clear, accessible interfaces built for real users and real screens.",
+    heroBadge: "PRODUCT DESIGN",
+    icon: "Paintbrush",
+    shortDescription:
+      "Information architecture, wireframes, responsive design systems, and accessible web/mobile interface design.",
+    fullDescription:
+      "Good software feels obvious to use. We design clean, responsive interfaces and component systems that work consistently across mobile phones, tablets, and desktop screens—reducing user friction and keeping engineering handoff straightforward.",
+    targetAudience: [
+      "Founders turning product ideas into structured flows",
+      "Teams redesigning confusing dashboards or legacy portals",
+      "Businesses needing consistent UI across web and mobile",
+    ],
+    problemsSolved: [
+      {
+        problem: "Cluttered layouts that break on mobile screens.",
+        solution: "Mobile-first responsive layouts with clear visual hierarchy.",
+      },
+      {
+        problem: "Inconsistent buttons, forms, and typography across pages.",
+        solution: "Reusable design tokens and shared Tailwind component patterns.",
+      },
+    ],
+    deliverables: [
+      "User flows & sitemap structure",
+      "Responsive screen layouts (mobile to desktop)",
+      "Reusable color, type, and component tokens",
+      "Accessible contrast and keyboard-focus guidelines",
+    ],
+    process: [
+      { step: 1, title: "Understand", description: "Review user goals, key tasks, and existing friction." },
+      { step: 2, title: "Structure", description: "Map navigation, layout hierarchy, and form flows." },
+      { step: 3, title: "Design", description: "Create clean component styles and responsive layouts." },
+      { step: 4, title: "Handoff", description: "Align directly with frontend code for exact fidelity." },
+    ],
+    technologies: [
+      { name: "Figma", category: "Design" },
+      { name: "Tailwind CSS", category: "Design System" },
+      { name: "Accessibility (WCAG)", category: "Standards" },
+    ],
+    faqs: [
+      {
+        question: "Do you redesign existing apps without rebuilding the backend?",
+        answer: "Yes. We can modernize the UI/UX layer and component system while keeping your existing APIs and data model intact.",
+      },
+    ],
+    relatedServiceSlugs: ["website-development", "mobile-app-development"],
+    metaTitle: "UI/UX & Product Design Services | Nexmool",
+    metaDescription:
+      "Responsive, accessible UI/UX design and reusable component systems for web and mobile applications by Nexmool.",
+    keywords: ["UI UX design", "product design", "responsive design system", "Nexmool"],
+    order: 6,
+    isActive: true,
+  },
+  {
+    title: "SaaS & MVP Development",
+    slug: "saas-product-development",
+    tagline: "Go from idea to production-ready MVP on a maintainable foundation.",
+    heroBadge: "PRODUCT ENGINEERING",
+    icon: "Monitor",
+    shortDescription:
+      "End-to-end SaaS platforms with authentication, role-based access, PostgreSQL schemas, and clean multi-tenant architecture.",
+    fullDescription:
+      "We help founders and businesses ship focused MVPs and full SaaS products without throwaway code. From user auth and role management to billing integration, admin dashboards, and automated CI checks, every piece is engineered to scale cleanly after launch.",
+    targetAudience: [
+      "Startup founders building a v1 SaaS product",
+      "Businesses productizing an internal workflow",
+      "Teams replacing no-code prototypes with owned code",
+    ],
+    problemsSolved: [
+      {
+        problem: "No-code tools hitting performance or customization walls.",
+        solution: "Owned TypeScript, Next.js, and PostgreSQL codebase with full control.",
+      },
+      {
+        problem: "Over-engineered MVPs taking too long to reach users.",
+        solution: "Focused milestone delivery prioritizing the core workflow first.",
+      },
+    ],
+    deliverables: [
+      "Core SaaS web app with auth & RBAC",
+      "Relational PostgreSQL schema & migrations",
+      "Admin dashboard for operations",
+      "Production deployment & source code ownership",
+    ],
+    process: [
+      { step: 1, title: "Define MVP", description: "Trim scope to the essential workflow users pay for." },
+      { step: 2, title: "Architect", description: "Set up auth, database schema, and API contracts." },
+      { step: 3, title: "Build", description: "Deliver usable increments with staging demos." },
+      { step: 4, title: "Launch", description: "Deploy cleanly with backups, logging, and handover." },
+    ],
+    technologies: [
+      { name: "Next.js", category: "Framework" },
+      { name: "TypeScript", category: "Language" },
+      { name: "PostgreSQL", category: "Database" },
+      { name: "Drizzle ORM", category: "ORM" },
+      { name: "Docker", category: "Deployment" },
+    ],
+    faqs: [
+      {
+        question: "Do we own the source code after delivery?",
+        answer: "Yes. Projects are delivered in your repository with full source code and setup documentation.",
+      },
+    ],
+    relatedServiceSlugs: ["website-development", "cloud-devops-services"],
+    metaTitle: "SaaS & MVP Development Services | Nexmool",
+    metaDescription:
+      "End-to-end SaaS and MVP software development with authentication, RBAC, and PostgreSQL architecture by Nexmool.",
+    keywords: ["SaaS development", "MVP development", "custom SaaS platform", "Nexmool"],
+    order: 7,
+    isActive: true,
+  },
+  {
+    title: "E-Commerce Development",
+    slug: "ecommerce-development",
+    tagline: "Fast custom storefronts, catalogs, and order management.",
+    heroBadge: "COMMERCE SYSTEMS",
+    icon: "Layers",
+    shortDescription:
+      "Custom online stores, B2B ordering portals, inventory tracking, and payment-gateway-ready commerce workflows.",
+    fullDescription:
+      "We build fast, mobile-first e-commerce storefronts and B2B ordering portals tailored to your catalog, pricing rules, and fulfillment workflow. Clean product pages, structured SEO metadata, inventory validation, and reliable order tracking help customers buy smoothly on any device.",
+    targetAudience: [
+      "Retail and D2C brands needing fast custom storefronts",
+      "Wholesalers & distributors launching B2B order portals",
+      "Businesses connecting online orders with ERP inventory",
+    ],
+    problemsSolved: [
+      {
+        problem: "Heavy templates causing slow mobile checkout pages.",
+        solution: "Lightweight Next.js storefronts with optimized images and responsive UX.",
+      },
+      {
+        problem: "Orders disconnected from stock and fulfillment records.",
+        solution: "Unified database linking catalog, orders, and inventory status.",
+      },
+    ],
+    deliverables: [
+      "Mobile-first storefront & product catalog",
+      "Cart, checkout & order management backend",
+      "Product schema & SEO-friendly URLs",
+      "Admin panel for catalog and orders",
+    ],
+    process: [
+      { step: 1, title: "Catalog Model", description: "Structure categories, variants, pricing, and tax rules." },
+      { step: 2, title: "Storefront", description: "Build fast search, filtering, and mobile product pages." },
+      { step: 3, title: "Checkout & Admin", description: "Wire order validation, notifications, and admin management." },
+      { step: 4, title: "Launch", description: "Test flows end-to-end and deploy to production." },
+    ],
+    technologies: [
+      { name: "Next.js", category: "Storefront" },
+      { name: "TypeScript", category: "Language" },
+      { name: "PostgreSQL", category: "Database" },
+      { name: "Cloudinary", category: "Media" },
+    ],
+    faqs: [
+      {
+        question: "Can you integrate Indian payment gateways?",
+        answer: "Yes. We build clean webhook-verified checkout flows ready for standard payment gateway APIs.",
+      },
+    ],
+    relatedServiceSlugs: ["website-development", "custom-erp-development"],
+    metaTitle: "E-Commerce Development Services | Nexmool",
+    metaDescription:
+      "Fast custom e-commerce storefronts and B2B ordering portals with inventory management and SEO structure by Nexmool.",
+    keywords: ["ecommerce development", "custom online store", "B2B ordering portal", "Nexmool"],
+    order: 8,
+    isActive: true,
+  },
+  {
+    title: "API & Backend Engineering",
+    slug: "api-backend-engineering",
+    tagline: "Secure, validated APIs and reliable PostgreSQL data layers.",
+    heroBadge: "BACKEND SYSTEMS",
+    icon: "Server",
+    shortDescription:
+      "REST APIs, authentication systems, rate limiting, role-based access control, and PostgreSQL schema engineering.",
+    fullDescription:
+      "Every dependable web or mobile product rests on a solid backend. Nexmool engineers validated REST APIs, HttpOnly JWT/session authentication, RBAC permissions, rate limiting, safe file uploads, and normalized PostgreSQL databases built for long-term maintainability.",
+    targetAudience: [
+      "Teams needing a secure backend for web or mobile apps",
+      "Organizations integrating legacy data with modern systems",
+      "Products requiring strict validation, auth, and auditability",
+    ],
+    problemsSolved: [
+      {
+        problem: "Unvalidated endpoints exposing bugs or security risks.",
+        solution: "Strict Zod schemas, parameterized ORM queries, CSRF checks, and rate limiting.",
+      },
+      {
+        problem: "Slow queries and fragile ad-hoc database changes.",
+        solution: "Indexed relational schemas with versioned Drizzle migrations.",
+      },
+    ],
+    deliverables: [
+      "Validated REST API endpoints",
+      "Authentication & role-based access layer",
+      "PostgreSQL schema & versioned migrations",
+      "Automated validation & security tests",
+    ],
+    process: [
+      { step: 1, title: "Data Modeling", description: "Define entities, relations, constraints, and indexes." },
+      { step: 2, title: "API Contracts", description: "Specify request/response schemas and error codes." },
+      { step: 3, title: "Hardening", description: "Apply auth guards, rate limits, and input sanitization." },
+      { step: 4, title: "Verify", description: "Run typecheck, tests, and integration checks." },
+    ],
+    technologies: [
+      { name: "Node.js", category: "Runtime" },
+      { name: "TypeScript", category: "Language" },
+      { name: "PostgreSQL", category: "Database" },
+      { name: "Drizzle ORM", category: "ORM" },
+      { name: "Zod", category: "Validation" },
+    ],
+    faqs: [
+      {
+        question: "Can you audit and harden our existing API routes?",
+        answer: "Yes. We review authentication, role checks, input validation, rate limits, and file upload handling.",
+      },
+    ],
+    relatedServiceSlugs: ["cloud-devops-services", "custom-erp-development"],
+    metaTitle: "API & Backend Engineering Services | Nexmool",
+    metaDescription:
+      "Secure REST APIs, authentication, RBAC, and PostgreSQL backend engineering by Nexmool.",
+    keywords: ["API development", "backend engineering", "PostgreSQL development", "Nexmool"],
+    order: 9,
+    isActive: true,
+  },
+  {
+    title: "Technical SEO & Performance",
+    slug: "search-engine-optimization",
+    tagline: "Clean crawlability, structured data, and Core Web Vitals.",
+    heroBadge: "SEARCH & PERFORMANCE",
+    icon: "Megaphone",
+    shortDescription:
+      "Technical SEO audits, canonical URLs, XML sitemaps, valid Schema.org JSON-LD, redirect hygiene, and speed optimization.",
+    fullDescription:
+      "We fix the technical foundations that help search engines crawl, understand, and rank your site cleanly—unique metadata per page, proper canonicals, one-hop redirects, valid JSON-LD structured data, robots rules, and mobile Core Web Vitals improvements.",
+    targetAudience: [
+      "Businesses migrating domains or rebranding without losing SEO value",
+      "Custom web apps struggling with indexing or slow mobile loads",
+      "Teams needing clean Schema.org structured data",
+    ],
+    problemsSolved: [
+      {
+        problem: "Duplicate pages, redirect chains, or wrong canonical URLs.",
+        solution: "One-hop 301/308 redirects, calibrated canonicals, and clean sitemaps.",
+      },
+      {
+        problem: "Heavy JavaScript and blocked hero content hurting mobile LCP.",
+        solution: "Server-rendered content, deferred non-critical bundles, and image optimization.",
+      },
+    ],
+    deliverables: [
+      "Technical SEO & crawlability audit",
+      "Metadata, canonical, sitemap & robots setup",
+      "Valid JSON-LD structured data",
+      "Redirect mapping and launch checklist",
+    ],
+    process: [
+      { step: 1, title: "Audit", description: "Inspect routing, rendering, metadata, redirects, and vitals." },
+      { step: 2, title: "Fix", description: "Resolve indexing blockers, duplicates, and broken schemas." },
+      { step: 3, title: "Optimize", description: "Improve mobile LCP, INP, and CLS." },
+      { step: 4, title: "Verify", description: "Validate sitemap, robots, redirects, and structured data." },
+    ],
+    technologies: [
+      { name: "Next.js", category: "SSR/ISR" },
+      { name: "Schema.org JSON-LD", category: "Structured Data" },
+      { name: "Lighthouse", category: "Auditing" },
+      { name: "Search Console", category: "Monitoring" },
+    ],
+    faqs: [
+      {
+        question: "Do you handle domain rebrands and redirect migrations?",
+        answer: "Yes. We map URLs path-to-path with one-hop permanent redirects, update canonicals/sitemaps, and provide a Search Console launch checklist.",
+      },
+    ],
+    relatedServiceSlugs: ["website-development", "cloud-devops-services"],
+    metaTitle: "Technical SEO & Performance Services | Nexmool",
+    metaDescription:
+      "Technical SEO audits, domain migrations, structured JSON-LD, and mobile Core Web Vitals optimization by Nexmool.",
+    keywords: ["technical SEO", "domain migration SEO", "Core Web Vitals", "Nexmool"],
+    order: 10,
+    isActive: true,
+  },
 ];
 
 async function main() {
