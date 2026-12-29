@@ -5,18 +5,16 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Line } from "@react-three/drei";
 import * as THREE from "three";
 
-/* ─── Single Continuous Closed Sharp-Cornered Angular Infinity Ribbon ─── */
-function buildAngularInfinityRibbon(ribbonWidth = 0.24, thickness = 0.055) {
-  // 6 sharp corners forming one continuous closed angular infinity (∞) / X loop
+/* ─── Single Continuous Closed 4-Corner Infinity-X Ribbon (⋈) ─── */
+function buildAngularInfinityRibbon(ribbonWidth = 0.26, thickness = 0.055) {
+  // Exact 4 outer corners forming one continuous closed infinity-X loop
   const spine: Array<[number, number, number]> = [
-    [-1.58, 0.0, 0.0],     // Left outer tip
-    [-0.90, 0.72, 0.0],    // Top-left peak
+    [-1.38, 0.78, 0.0],    // 1. Top-left corner
     [0.0, 0.0, 0.07],      // Center crossing (front pass \)
-    [0.90, -0.72, 0.0],    // Bottom-right peak
-    [1.58, 0.0, 0.0],      // Right outer tip
-    [0.90, 0.72, 0.0],     // Top-right peak
+    [1.38, -0.78, 0.0],    // 2. Bottom-right corner
+    [1.38, 0.78, 0.0],     // 3. Top-right corner
     [0.0, 0.0, -0.07],     // Center crossing (back pass /)
-    [-0.90, -0.72, 0.0],   // Bottom-left peak
+    [-1.38, -0.78, 0.0],   // 4. Bottom-left corner
   ];
 
   const n = spine.length;
