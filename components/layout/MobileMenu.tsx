@@ -29,7 +29,7 @@ export function MobileMenu({
           animate={{ opacity: 1, backdropFilter: "blur(20px)" }}
           exit={{ opacity: 0, backdropFilter: "blur(0px)", transition: { delay: 0.2 } }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[var(--z-overlay)] lg:hidden bg-base/95 backdrop-blur-2xl flex flex-col pt-4 sm:pt-6 pb-6 px-4 sm:px-6 overflow-y-auto overscroll-contain pb-safe"
+          className="fixed inset-0 z-[var(--z-overlay)] xl:hidden bg-base/95 backdrop-blur-2xl flex flex-col pt-4 sm:pt-6 pb-6 px-4 sm:px-6 overflow-y-auto overscroll-contain pb-safe"
         >
           {/* Top Bar with Brand + Close Button */}
           <div className="flex items-center justify-between shrink-0 mb-2">

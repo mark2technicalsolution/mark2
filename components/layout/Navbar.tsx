@@ -44,14 +44,14 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed top-2 sm:top-4 md:top-6 left-0 right-0 z-[var(--z-sticky)] flex justify-center pointer-events-none px-2 sm:px-4">
+      <header className="fixed top-2 sm:top-4 md:top-5 left-0 right-0 z-[var(--z-sticky)] flex justify-center pointer-events-none px-3 sm:px-4">
         <nav
           className={`
-            pointer-events-auto flex items-center justify-between
+            pointer-events-auto flex items-center justify-between gap-3 xl:gap-5
             transition-all duration-500
             rounded-full border border-[var(--color-border)]
-            backdrop-blur-xl bg-surface-1/70
-            ${scrolled ? "py-1.5 sm:py-2 px-3 sm:px-4 shadow-lg w-full max-w-6xl" : "py-2 sm:py-3 px-3.5 sm:px-6 w-full max-w-7xl"}
+            backdrop-blur-xl bg-surface-1/85
+            ${scrolled ? "py-2 px-4 sm:px-5 shadow-md w-full max-w-[1220px]" : "py-2.5 px-4 sm:px-6 shadow-xs w-full max-w-7xl"}
           `}
         >
           {/* Logo */}
@@ -60,20 +60,20 @@ export function Navbar() {
             aria-label={SEO_CONFIG.siteName}
             className="flex items-center gap-2 text-text-primary hover:opacity-80 transition-opacity z-10 py-1 shrink-0"
           >
-            <NexmoolLogo className="h-[18px] sm:h-[21px] w-auto" />
+            <NexmoolLogo className="h-[18px] sm:h-[20px] w-auto" />
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="hidden lg:flex items-center gap-0.5 xl:gap-1 relative">
+          <ul className="hidden xl:flex items-center gap-0.5 relative min-w-0">
             {navItems.map((item) => {
               const isActive =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
-                <li key={item.href} className="relative">
+                <li key={item.href} className="relative shrink-0">
                   {isActive && (
                     <motion.div
                       layoutId="nav-active"
-                      className="absolute inset-0 bg-surface-2 border border-[var(--color-border)] rounded-full shadow-sm"
+                      className="absolute inset-0 bg-surface-2 border border-[var(--color-border)] rounded-full shadow-xs"
                       initial={false}
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
@@ -81,7 +81,7 @@ export function Navbar() {
                   <Link
                     href={item.href}
                     className={`
-                      relative z-10 px-2.5 xl:px-3.5 py-2 rounded-full text-[13px] font-medium tracking-wide whitespace-nowrap
+                      relative z-10 block px-2.5 2xl:px-3 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap
                       transition-colors duration-200
                       ${isActive ? "text-text-primary" : "text-text-secondary hover:text-text-primary"}
                     `}
@@ -94,23 +94,24 @@ export function Navbar() {
           </ul>
 
           {/* Desktop CTA */}
-          <div className="hidden lg:block z-10">
+          <div className="hidden xl:flex items-center shrink-0 z-10">
             <Link
               href="/contact"
               className="
-                relative inline-flex items-center justify-center px-6 py-2.5 overflow-hidden
-                text-[13px] font-medium text-surface-1 rounded-full
-                group bg-text-primary border border-transparent hover:border-accent transition-all duration-300 min-h-[40px]
+                inline-flex items-center justify-center px-5 py-2
+                text-[13px] font-medium text-white whitespace-nowrap shrink-0 rounded-full
+                bg-[#0B3B2E] hover:bg-[#0F4D3C] transition-colors duration-200
+                shadow-xs min-h-[38px]
               "
             >
-              <span className="relative z-10">Start a Project</span>
+              Start a Project
             </Link>
           </div>
 
-          {/* Mobile Menu Button - min 44x44px touch target */}
+          {/* Mobile / Tablet Menu Button - min 44x44px touch target */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors z-10 rounded-full focus:outline-none"
+            className="xl:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-text-secondary hover:text-text-primary transition-colors z-10 rounded-full focus:outline-none shrink-0"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
