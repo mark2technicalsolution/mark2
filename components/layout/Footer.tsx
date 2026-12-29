@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Globe, MessageSquare, Link as LinkIcon, Share2 } from "lucide-react";
 import { FooterMarquee } from "./FooterMarquee";
 import { NexmoolLogo } from "@/components/ui/NexmoolLogo";
+import { NexmoolMark } from "@/components/ui/NexmoolMark";
 import { getSettingsData } from "@/lib/db-helpers";
 
 export async function Footer() {
@@ -28,9 +29,10 @@ export async function Footer() {
               <Link
                 href="/"
                 aria-label={SEO_CONFIG.siteName}
-                className="inline-block text-text-primary hover:opacity-80 transition-opacity"
+                className="inline-flex items-center justify-center md:justify-start gap-3 sm:gap-4 text-text-primary hover:opacity-85 transition-opacity max-w-full"
               >
-                <NexmoolLogo className="h-9 sm:h-12 md:h-14 lg:h-16 w-auto max-w-full" />
+                <NexmoolMark className="h-9 sm:h-11 md:h-12 lg:h-14 w-auto shrink-0" />
+                <NexmoolLogo className="h-8 sm:h-10 md:h-12 lg:h-14 w-auto max-w-full" />
               </Link>
             </div>
             <p className="text-text-secondary max-w-sm text-[15px] leading-relaxed break-words">
