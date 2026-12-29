@@ -14,15 +14,21 @@ const Scene = dynamic(
 );
 
 function DeferredScene() {
- const [ready, setReady] = useState(false);
- useEffect(() => {
-   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-   const show = () => setReady(true);
-   window.addEventListener("pointerdown", show, { once: true });
-   window.addEventListener("keydown", show, { once: true });
-   return () => { window.removeEventListener("pointerdown", show); window.removeEventListener("keydown", show); };
- }, []);
- return ready ? <Scene /> : null;
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const enable = () => setReady(true);
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(enable, { timeout: 600 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(enable, 250);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return ready ? <Scene /> : null;
 }
 
 function Stat({ label, value, suffix, index: _index }: { label: string; value: number; suffix: string, index: number }) {
