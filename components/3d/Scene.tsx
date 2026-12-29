@@ -71,29 +71,31 @@ function buildAngularInfinityRibbon(ribbonWidth = 0.42, thickness = 0.095) {
   const positions: number[] = [];
   const colors: number[] = [];
 
-  const cGreen = new THREE.Color("#0B3B2E");
-  const cMidGreen = new THREE.Color("#2D6B58");
-  const cCream = new THREE.Color("#EFE3CB");
-  const cSoftPurple = new THREE.Color("#B799F7");
+  const cDeepGreen = new THREE.Color("#0B3B2E");
+  const cEmerald = new THREE.Color("#1A6B54");
+  const cBridge = new THREE.Color("#4A4B88");
   const cPurple = new THREE.Color("#6D3AF5");
+  const cLavender = new THREE.Color("#9673FA");
   const temp = new THREE.Color();
 
   function pushVertex(x: number, y: number, z: number) {
     positions.push(x, y, z);
-    // Reference palette: deep green top-left fold -> warm cream center/right -> purple bottom-right
-    const u = THREE.MathUtils.clamp((x + 1.65) / 3.2, 0, 1);
-    const v = THREE.MathUtils.clamp((y + 0.9) / 1.8, 0, 1);
+    // Site-harmonized gradient matching the NEXMOOL wordmark & CTAs on white
+    const u = THREE.MathUtils.clamp((x + 1.6) / 3.0, 0, 1);
+    const v = THREE.MathUtils.clamp((y + 0.85) / 1.7, 0, 1);
 
-    if (u < 0.28 && v > 0.35) {
-      temp.copy(cGreen).lerp(cMidGreen, u / 0.28).lerp(cCream, (1 - v) * 0.75);
-    } else if (u < 0.52) {
-      temp.copy(cMidGreen).lerp(cCream, Math.min((u - 0.12) / 0.35, 1));
-    } else if (v < 0.48 && u > 0.5) {
-      const p = THREE.MathUtils.clamp((0.5 - v) * 1.6 + (u - 0.5) * 0.9, 0, 1);
-      temp.copy(cCream).lerp(cSoftPurple, Math.min(p * 1.2, 1)).lerp(cPurple, p * p);
+    if (u < 0.34) {
+      temp.copy(cDeepGreen).lerp(cEmerald, u / 0.34);
+    } else if (u < 0.56) {
+      temp.copy(cEmerald).lerp(cBridge, (u - 0.34) / 0.22);
+    } else if (u < 0.82) {
+      temp.copy(cBridge).lerp(cPurple, (u - 0.56) / 0.26);
     } else {
-      temp.copy(cCream);
+      temp.copy(cPurple).lerp(cLavender, (u - 0.82) / 0.18);
     }
+
+    // Gentle vertical lift so upper edges feel crisp & glassy on white
+    if (v > 0.55) temp.offsetHSL(0, -0.04, 0.06 * (v - 0.55));
     colors.push(temp.r, temp.g, temp.b);
   }
 
@@ -160,7 +162,7 @@ function CenterSharpMonogram() {
             metalness={0.14}
             side={THREE.DoubleSide}
             transparent
-            opacity={0.72}
+            opacity={0.44}
           />
         </mesh>
       </group>
