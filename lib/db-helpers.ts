@@ -26,6 +26,15 @@ import {
 } from "@/db/schema";
 import { slugify } from "@/lib/utils";
 
+const isDev = process.env.NODE_ENV === "development";
+
+function handleDbError<T>(fallback: T): T {
+  if (isDev) {
+    return fallback;
+  }
+  throw new Error("Public content is temporarily unavailable");
+}
+
 export const getServicesData = cache(async (): Promise<Service[]> => {
   try {
     const data = await db
@@ -35,7 +44,7 @@ export const getServicesData = cache(async (): Promise<Service[]> => {
       .orderBy(asc(services.order), asc(services.createdAt));
     return withLegacyIds<Service>(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<Service[]>([]);
   }
 });
 
@@ -48,7 +57,7 @@ export const getProductsData = cache(async (): Promise<Product[]> => {
       .orderBy(asc(products.order), desc(products.createdAt));
     return withLegacyIds<Product>(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<Product[]>([]);
   }
 });
 
@@ -61,7 +70,7 @@ export const getPortfolioData = cache(async (): Promise<PortfolioItem[]> => {
       .orderBy(asc(portfolioItems.order), desc(portfolioItems.createdAt));
     return withLegacyIds<PortfolioItem>(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<PortfolioItem[]>([]);
   }
 });
 
@@ -74,7 +83,7 @@ export const getTeamData = cache(async (): Promise<TeamMember[]> => {
       .orderBy(asc(teamMembers.order), asc(teamMembers.createdAt));
     return withLegacyIds<TeamMember>(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<TeamMember[]>([]);
   }
 });
 
@@ -105,7 +114,7 @@ export const getClientsData = cache(async (): Promise<Client[]> => {
       });
     }
   } catch {
-    throw new Error("Public content is temporarily unavailable");}
+    return handleDbError([]);}
   return [];
 });
 
@@ -118,7 +127,7 @@ export const getTestimonialsData = cache(async () => {
       .orderBy(asc(testimonials.order), asc(testimonials.createdAt));
     return withLegacyIds(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError([]);
   }
 });
 
@@ -131,7 +140,7 @@ export const getFAQsData = cache(async () => {
       .orderBy(asc(faqItems.order), asc(faqItems.createdAt));
     return withLegacyIds(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError([]);
   }
 });
 
@@ -144,7 +153,7 @@ export const getPricingData = cache(async () => {
       .orderBy(asc(pricingTiers.order), asc(pricingTiers.createdAt));
     return withLegacyIds(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError([]);
   }
 });
 
@@ -155,7 +164,10 @@ export const getSettingsData = cache(async () => {
       return withLegacyId(data);
     }
   } catch {
-    throw new Error("Public content is temporarily unavailable");}
+    if (!isDev) {
+      return handleDbError([]);
+    }
+  }
 
   return {
     siteName: SEO_CONFIG.siteName, tagline: "Software development & ERP solutions",
@@ -195,7 +207,7 @@ export const getBlogsData = cache(async () => {
       .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt));
     return withLegacyIds(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError([]);
   }
 });
 
@@ -208,7 +220,7 @@ export const getServiceBySlug = cache(async (slug: string): Promise<Service | nu
       .limit(1);
     return data ? withLegacyId<Service>(data) : null;
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<Service | null>(null);
   }
 });
 
@@ -221,7 +233,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<Product | nu
       .limit(1);
     return data ? withLegacyId<Product>(data) : null;
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<Product | null>(null);
   }
 });
 
@@ -234,7 +246,7 @@ export const getPortfolioBySlug = cache(async (slug: string): Promise<PortfolioI
       .limit(1);
     return data ? withLegacyId<PortfolioItem>(data) : null;
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<PortfolioItem | null>(null);
   }
 });
 
@@ -272,7 +284,7 @@ export const getRelatedPortfolioForService = cache(
 
       return withLegacyIds(items);
     } catch {
-      throw new Error("Public content is temporarily unavailable");
+      return handleDbError<PortfolioItem[]>([]);
     }
   }
 );
@@ -318,7 +330,7 @@ export const getRelatedPortfolioItems = cache(
 
       return withLegacyIds(items);
     } catch {
-      throw new Error("Public content is temporarily unavailable");
+      return handleDbError<PortfolioItem[]>([]);
     }
   }
 );
@@ -333,7 +345,7 @@ export const getServicesBySlugs = cache(async (slugs: string[]): Promise<Service
       .orderBy(asc(services.order));
     return withLegacyIds(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<Service[]>([]);
   }
 });
 
@@ -346,7 +358,7 @@ export const getTeamMemberBySlug = cache(async (slug: string): Promise<TeamMembe
       .limit(1);
     return data ? withLegacyId<TeamMember>(data) : null;
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<TeamMember | null>(null);
   }
 });
 
@@ -359,7 +371,7 @@ export const getBlogBySlug = cache(async (slug: string) => {
       .limit(1);
     return data ? withLegacyId(data) : null;
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError(null);
   }
 });
 
@@ -396,7 +408,8 @@ export const getClientBySlug = cache(async (slug: string): Promise<Client | null
       };
     }
   } catch {
-    throw new Error("Public content is temporarily unavailable");}
+    return handleDbError<Client | null>(null);
+  }
 
   return null;
 });
@@ -404,9 +417,13 @@ export const getClientBySlug = cache(async (slug: string): Promise<Client | null
 export const defaultPrivacyDocument = { type: "privacy" as const, title: "Privacy Policy", subtitle: "", badge: "Legal", lastUpdated: "", contactEmail: SEO_CONFIG.contactEmail, sections: [] as Array<{title:string;content:string;order:number}> };
 export const defaultTermsDocument = { ...defaultPrivacyDocument, type: "terms" as const, title: "Terms & Conditions" };
 export const getLegalDocument = cache(async (type: "privacy" | "terms") => {
- const [doc] = await db.select().from(legalDocuments).where(eq(legalDocuments.type, type)).limit(1);
- if (!doc) throw new Error("Approved legal content has not been configured");
- return withLegacyId(doc);
+  try {
+    const [doc] = await db.select().from(legalDocuments).where(eq(legalDocuments.type, type)).limit(1);
+    if (!doc) return handleDbError(type === "privacy" ? defaultPrivacyDocument : defaultTermsDocument);
+    return withLegacyId(doc);
+  } catch {
+    return handleDbError(type === "privacy" ? defaultPrivacyDocument : defaultTermsDocument);
+  }
 });
 
 export const getJobsData = cache(async (): Promise<Job[]> => {
@@ -418,7 +435,7 @@ export const getJobsData = cache(async (): Promise<Job[]> => {
       .orderBy(desc(jobs.isFeatured), asc(jobs.order), desc(jobs.createdAt));
     return withLegacyIds<Job>(data);
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<Job[]>([]);
   }
 });
 
@@ -431,6 +448,6 @@ export const getJobBySlug = cache(async (slug: string): Promise<Job | null> => {
       .limit(1);
     return job ? withLegacyId<Job>(job) : null;
   } catch {
-    throw new Error("Public content is temporarily unavailable");
+    return handleDbError<Job | null>(null);
   }
 });
