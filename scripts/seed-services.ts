@@ -313,7 +313,12 @@ async function main() {
 
 main()
   .catch((err) => {
-    console.error("Seed services failed:", err instanceof Error ? err.message : err);
+    const cause = err && typeof err === "object" && "cause" in err ? (err as { cause?: unknown }).cause : undefined;
+    console.error(
+      "Seed services failed:",
+      err instanceof Error ? err.message : err,
+      cause instanceof Error ? `| Cause: ${cause.message}` : ""
+    );
     process.exitCode = 1;
   })
   .finally(async () => {
