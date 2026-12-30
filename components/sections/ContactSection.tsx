@@ -242,7 +242,7 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                       name="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="John Doe"
+                      placeholder="Aditya"
                       required
                       className="w-full px-4 py-3 sm:py-3.5 bg-surface-2 hover:bg-surface-2/80 border border-[var(--color-border)] rounded-xl text-text-primary text-sm sm:text-base placeholder-text-muted/60 focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)] transition-all min-h-[48px]"
                     />
@@ -258,7 +258,7 @@ export function ContactSection({ settingsData, headingTag = "h2" }: ContactSecti
                       name="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="john@company.com"
+                      placeholder="aditya@company.com"
                       required
                       className="w-full px-4 py-3 sm:py-3.5 bg-surface-2 hover:bg-surface-2/80 border border-[var(--color-border)] rounded-xl text-text-primary text-sm sm:text-base placeholder-text-muted/60 focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)] transition-all min-h-[48px]"
                     />
