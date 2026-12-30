@@ -141,31 +141,94 @@ function buildAngularInfinityRibbon(ribbonWidth = 0.42, thickness = 0.095) {
   return geo;
 }
 
-/* ─── Razor-Sharp Continuous Angular Infinity-X Monogram ─── */
+/* ─── High-DPI transparent CanvasTexture for the 3D NEXMOOL wordmark ─── */
+function createNexmoolWordmarkTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 192;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = "700 132px 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+
+  const letters = ["N", "E", "X", "M", "O", "O", "L"];
+  const tracking = 18;
+  const widths = letters.map((ch) => ctx.measureText(ch).width);
+  const totalWidth = widths.reduce((a, b) => a + b, 0) + tracking * (letters.length - 1);
+  let x = (canvas.width - totalWidth) / 2;
+  const y = canvas.height / 2 + 4;
+
+  letters.forEach((ch, idx) => {
+    const w = widths[idx];
+    if (ch === "X") {
+      const grad = ctx.createLinearGradient(x, y - 54, x + w, y + 54);
+      grad.addColorStop(0, "#0B3B2E");
+      grad.addColorStop(0.32, "#155745");
+      grad.addColorStop(0.56, "#4C4A8A");
+      grad.addColorStop(0.82, "#6D3AF5");
+      grad.addColorStop(1, "#8B5CF6");
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = "#0B3B2E";
+    }
+    ctx.fillText(ch, x, y);
+    x += w + tracking;
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/* ─── Compact Moving 3D Lockup: Infinity-X Mark + NEXMOOL Wordmark ─── */
 function CenterSharpMonogram() {
   const ref = useRef<THREE.Group>(null);
   const geometry = useMemo(() => buildAngularInfinityRibbon(0.42, 0.095), []);
+  const wordmarkTex = useMemo(() => createNexmoolWordmarkTexture(), []);
 
   useFrame((state) => {
     if (ref.current) {
-      // Gentle front-facing sway so the 4-corner infinity-X silhouette never turns thin edge-on
-      ref.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.45) * 0.28;
+      // Smooth front-facing sway & subtle drift so both mark and wordmark move together cleanly
+      const t = state.clock.elapsedTime;
+      ref.current.rotation.y = Math.sin(t * 0.5) * 0.24;
+      ref.current.rotation.z = Math.sin(t * 0.35) * 0.03;
+      ref.current.position.y = 0.04 + Math.sin(t * 0.8) * 0.08;
     }
   });
 
   return (
-    <Float speed={1.05} rotationIntensity={0.05} floatIntensity={0.16}>
-      <group ref={ref} scale={0.86} position={[0, 0.04, 0.08]}>
-        <mesh geometry={geometry}>
+    <Float speed={1.1} rotationIntensity={0.05} floatIntensity={0.14}>
+      <group ref={ref} position={[0, 0.04, 0.1]}>
+        {/* Smaller 3D Infinity-X mark on the left */}
+        <mesh geometry={geometry} scale={0.28} position={[-1.08, 0, 0]}>
           <meshStandardMaterial
             vertexColors
             roughness={0.28}
             metalness={0.14}
             side={THREE.DoubleSide}
             transparent
-            opacity={0.44}
+            opacity={0.72}
           />
         </mesh>
+
+        {/* Crisp NEXMOOL wordmark on the right */}
+        {wordmarkTex && (
+          <mesh position={[0.42, 0, 0.02]}>
+            <planeGeometry args={[2.18, 0.41]} />
+            <meshBasicMaterial
+              map={wordmarkTex}
+              transparent
+              opacity={0.78}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
       </group>
     </Float>
   );
