@@ -185,52 +185,39 @@ function createNexmoolWordmarkTexture() {
   return tex;
 }
 
-/* ─── Compact Moving 3D Lockup: Infinity-X Mark + NEXMOOL Wordmark ─── */
+/* ─── Compact Fixed 3D Lockup: Infinity-X Mark + NEXMOOL Wordmark ─── */
 function CenterSharpMonogram() {
-  const ref = useRef<THREE.Group>(null);
   const geometry = useMemo(() => buildAngularInfinityRibbon(0.42, 0.095), []);
   const wordmarkTex = useMemo(() => createNexmoolWordmarkTexture(), []);
 
-  useFrame((state) => {
-    if (ref.current) {
-      // Smooth front-facing sway & subtle drift so both mark and wordmark move together cleanly
-      const t = state.clock.elapsedTime;
-      ref.current.rotation.y = Math.sin(t * 0.5) * 0.24;
-      ref.current.rotation.z = Math.sin(t * 0.35) * 0.03;
-      ref.current.position.y = 0.04 + Math.sin(t * 0.8) * 0.08;
-    }
-  });
-
   return (
-    <Float speed={1.1} rotationIntensity={0.05} floatIntensity={0.14}>
-      <group ref={ref} position={[0, 0.04, 0.1]}>
-        {/* Smaller 3D Infinity-X mark on the left */}
-        <mesh geometry={geometry} scale={0.28} position={[-1.08, 0, 0]}>
-          <meshStandardMaterial
-            vertexColors
-            roughness={0.28}
-            metalness={0.14}
-            side={THREE.DoubleSide}
+    <group position={[0, 0.04, 0.1]}>
+      {/* Smaller 3D Infinity-X mark on the left */}
+      <mesh geometry={geometry} scale={0.28} position={[-1.08, 0, 0]}>
+        <meshStandardMaterial
+          vertexColors
+          roughness={0.28}
+          metalness={0.14}
+          side={THREE.DoubleSide}
+          transparent
+          opacity={0.72}
+        />
+      </mesh>
+
+      {/* Crisp NEXMOOL wordmark on the right */}
+      {wordmarkTex && (
+        <mesh position={[0.42, 0, 0.02]}>
+          <planeGeometry args={[2.18, 0.41]} />
+          <meshBasicMaterial
+            map={wordmarkTex}
             transparent
-            opacity={0.72}
+            opacity={0.78}
+            depthWrite={false}
+            side={THREE.DoubleSide}
           />
         </mesh>
-
-        {/* Crisp NEXMOOL wordmark on the right */}
-        {wordmarkTex && (
-          <mesh position={[0.42, 0, 0.02]}>
-            <planeGeometry args={[2.18, 0.41]} />
-            <meshBasicMaterial
-              map={wordmarkTex}
-              transparent
-              opacity={0.78}
-              depthWrite={false}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-        )}
-      </group>
-    </Float>
+      )}
+    </group>
   );
 }
 
@@ -353,15 +340,16 @@ function TechScene() {
   });
 
   return (
-    <group ref={group}>
+    <>
       <ambientLight intensity={1.1} />
       <directionalLight position={[4, 5, 6]} intensity={1.2} />
       <directionalLight position={[-4, -3, 4]} intensity={0.45} color="#C4B5FD" />
 
-      {/* Razor-sharp folded ribbon monogram */}
+      {/* Fixed center lockup stays completely still while the wireframe/rings orbit around it */}
       <CenterSharpMonogram />
 
-      {/* Central wireframe polyhedron (original color) */}
+      <group ref={group}>
+        {/* Central wireframe polyhedron (original color) */}
       <WireIcosahedron position={[0, 0, 0]} scale={1.85} color="#111111" />
 
       {/* Orbit rings (original colors) */}
@@ -381,8 +369,9 @@ function TechScene() {
       <DataNode position={[1.7, 2.2, -2]} color="#111111" size={0.045} />
       <DataNode position={[3.35, 0.85, -1]} color="#C9A96E" size={0.06} />
       <DataNode position={[2.95, -1.7, -1.5]} color="#999999" size={0.045} />
-      <DataNode position={[-3.15, -1.35, -1]} color="#C9A96E" size={0.055} />
-    </group>
+        <DataNode position={[-3.15, -1.35, -1]} color="#C9A96E" size={0.055} />
+      </group>
+    </>
   );
 }
 
