@@ -16,6 +16,7 @@
     "seed:services": "npx tsx scripts/seed-services.ts",
     "seed:about": "npx tsx scripts/seed-about.ts",
     "seed:portfolio": "npx tsx scripts/seed-portfolio.ts",
+    "seed:clients": "npx tsx scripts/seed-clients.ts",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:migrate": "drizzle-kit migrate"
