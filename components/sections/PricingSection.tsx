@@ -119,7 +119,7 @@ export function PricingSection({
     >
       <div className="container-site px-4 sm:px-6 md:px-8 mx-auto">
         {!hideHeader && (
-          <div ref={ref} className={`transition-all duration-[var(--transition-slow)] ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'} mb-12 sm:mb-16`}>
+          <div ref={ref} className={`transition-all duration-[var(--transition-slow)] ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-100 translate-y-0'} mb-12 sm:mb-16`}>
             <SectionHeading
               title="Transparent Pricing"
               subtitle="No hidden fees, no scope creep. Choose a package that fits your stage, or let's build a custom engagement."
@@ -134,7 +134,7 @@ export function PricingSection({
           variants={staggerContainer}
           initial="hidden"
           whileInView="animate"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true, amount: "some" }}
         >
           {tiers.map((tier: any, index: number) => (
             <PricingCard key={tier._id || tier.id || index} tier={tier} index={index} />
