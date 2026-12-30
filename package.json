@@ -20,6 +20,7 @@
     "seed:team": "npx tsx scripts/seed-team.ts",
     "seed:internships": "npx tsx scripts/seed-internships.ts",
     "seed:pricing": "npx tsx scripts/seed-pricing.ts",
+    "seed:blogs": "npx tsx scripts/seed-blogs.ts",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:migrate": "drizzle-kit migrate"
