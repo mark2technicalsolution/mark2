@@ -39,10 +39,10 @@ export function TechStackSection({ technologies = [] }: TechStackSectionProps) {
   return (
     <section className="section-padding bg-background border-t border-[var(--color-border)]">
       <div className="container-site">
-        <div ref={ref} className={`transition-all duration-[var(--transition-slow)] ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div ref={ref} className={`transition-all duration-[var(--transition-slow)] ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-100 translate-y-0'}`}>
           <SectionHeading
             title="Our Tech Stack"
-            subtitle="We don't chase hype. We use boring, battle-tested technologies to build exciting products."
+            subtitle="We don't chase hype. We use battle-tested technologies across web, mobile, backend, databases, and cloud infrastructure to build reliable products."
             badge="Technologies"
             align="left"
           />
@@ -53,11 +53,11 @@ export function TechStackSection({ technologies = [] }: TechStackSectionProps) {
           variants={staggerContainer}
           initial="hidden"
           whileInView="animate"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true, amount: "some" }}
         >
           {Object.entries(groupedTech).map(([category, techs], _i) => (
             <motion.div key={category} variants={fadeInUp} className="flex flex-col">
-              <h3 className="text-[var(--text-heading-xs)] font-semibold text-text-primary mb-3.5 flex items-center gap-3">
+              <h3 className="text-base font-semibold text-text-primary mb-3.5 flex items-center gap-3">
                 <span className="w-8 h-px bg-accent/50" />
                 {categoryLabels[category] || category}
               </h3>

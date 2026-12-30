@@ -157,6 +157,49 @@ const ABOUT_SEED = {
       icon: "Wrench",
     },
   ],
+  technologies: [
+    // Languages
+    { name: "TypeScript", icon: "Code2", category: "language" as const },
+    { name: "JavaScript (ES2024)", icon: "Code2", category: "language" as const },
+    { name: "SQL", icon: "Database", category: "language" as const },
+    { name: "Python", icon: "Code2", category: "language" as const },
+    { name: "Java", icon: "Code2", category: "language" as const },
+
+    // Frontend & UI
+    { name: "Next.js (App Router)", icon: "Globe", category: "frontend" as const },
+    { name: "React 19", icon: "Layers", category: "frontend" as const },
+    { name: "Tailwind CSS", icon: "Palette", category: "frontend" as const },
+    { name: "Framer Motion", icon: "Zap", category: "frontend" as const },
+    { name: "GSAP", icon: "Zap", category: "frontend" as const },
+    { name: "Three.js / R3F", icon: "Cpu", category: "frontend" as const },
+
+    // Backend & API
+    { name: "Node.js", icon: "Server", category: "backend" as const },
+    { name: "REST APIs", icon: "Server", category: "backend" as const },
+    { name: "Drizzle ORM", icon: "Database", category: "backend" as const },
+    { name: "Zod Validation", icon: "Shield", category: "backend" as const },
+    { name: "Spring Boot", icon: "Server", category: "backend" as const },
+    { name: "JWT / HttpOnly Auth", icon: "Shield", category: "backend" as const },
+
+    // Database & Cache
+    { name: "PostgreSQL", icon: "Database", category: "database" as const },
+    { name: "Redis", icon: "Database", category: "database" as const },
+    { name: "MySQL", icon: "Database", category: "database" as const },
+    { name: "Cloudinary", icon: "Cloud", category: "database" as const },
+
+    // Mobile
+    { name: "React Native", icon: "Smartphone", category: "mobile" as const },
+    { name: "Expo", icon: "Smartphone", category: "mobile" as const },
+    { name: "Android", icon: "Smartphone", category: "mobile" as const },
+    { name: "iOS", icon: "Smartphone", category: "mobile" as const },
+
+    // DevOps & Cloud
+    { name: "Docker", icon: "Cloud", category: "devops" as const },
+    { name: "Docker Compose", icon: "Cloud", category: "devops" as const },
+    { name: "GitHub Actions CI/CD", icon: "Zap", category: "devops" as const },
+    { name: "Linux", icon: "Server", category: "devops" as const },
+    { name: "Nginx / TLS", icon: "Shield", category: "devops" as const },
+  ],
   footer: {
     copyrightText: `© ${new Date().getFullYear()} ${SEO_CONFIG.siteName}. All rights reserved.`,
     disclaimer: "",
@@ -189,6 +232,7 @@ async function main() {
         seo: { ...(existing.seo || {}), ...ABOUT_SEED.seo },
         whyChooseUs: ABOUT_SEED.whyChooseUs,
         processSteps: ABOUT_SEED.processSteps,
+        technologies: ABOUT_SEED.technologies,
         footer: { ...(existing.footer || {}), ...ABOUT_SEED.footer },
         updatedAt: new Date(),
       })
