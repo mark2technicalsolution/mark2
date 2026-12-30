@@ -58,54 +58,103 @@ const ABOUT_SEED = {
   },
   whyChooseUs: [
     {
-      title: "Owned, Maintainable Code",
+      title: "Full Source Code Ownership",
       description:
-        "Strict TypeScript, clean module boundaries, and full repository ownership with zero black-box lock-in.",
+        "Strict TypeScript, clean module boundaries, versioned Drizzle migrations, and documented setup—your team owns 100% of the repo with zero vendor lock-in.",
       icon: "Code2",
     },
     {
-      title: "Security-First Defaults",
+      title: "Security-First Architecture",
       description:
-        "Input validation, parameterized PostgreSQL queries, HttpOnly sessions, CSRF checks, and rate limiting built in.",
+        "Zod input validation, parameterized PostgreSQL queries, HttpOnly JWT sessions, CSRF checks, and rate limiting built in from day one.",
       icon: "Shield",
     },
     {
-      title: "Performance & SEO Ready",
+      title: "Fast & SEO-Ready",
       description:
-        "Server-rendered Next.js architecture, clean URLs, structured JSON-LD, and mobile-first responsive layouts.",
+        "Server-rendered Next.js App Router, optimized images, clean canonicals, XML sitemaps, and valid JSON-LD structured data.",
       icon: "Zap",
     },
     {
-      title: "Clear Delivery Process",
+      title: "Modular, Scalable Systems",
       description:
-        "Scoped milestones, regular staging reviews, versioned migrations, and documented production handovers.",
-      icon: "CheckCircle2",
+        "Clean separation between UI, API validation, and relational database layers so new modules ship without rewriting the core.",
+      icon: "Layers",
+    },
+    {
+      title: "Practical AI & Automation",
+      description:
+        "Workflow automation and API connectors engineered with validation rules, fallback handling, and clear error logging.",
+      icon: "Cpu",
+    },
+    {
+      title: "Technical SEO Foundations",
+      description:
+        "One-hop redirects, proper HTTP status codes, mobile-first layouts, and Core Web Vitals awareness baked into every build.",
+      icon: "Search",
+    },
+    {
+      title: "Direct Engineering Access",
+      description:
+        "Work directly with the engineers writing your code—clear technical trade-offs, honest timelines, and fast answers.",
+      icon: "Headphones",
+    },
+    {
+      title: "Transparent Scope & Delivery",
+      description:
+        "Written specifications, reviewable milestones, staging demos, and clean handover documentation with no hidden surprises.",
+      icon: "Receipt",
     },
   ],
   processSteps: [
     {
       number: 1,
-      title: "Discovery & Scope",
-      description: "Map workflows, user roles, technical constraints, and clear deliverables before writing code.",
+      title: "Discovery & Workflow Audit",
+      description:
+        "We map your real business processes, user roles, edge cases, and current pain points before proposing a single tool or framework.",
       icon: "Search",
     },
     {
       number: 2,
-      title: "Architecture & Design",
-      description: "Design the PostgreSQL schema, API contracts, security model, and responsive UI structure.",
-      icon: "Layers",
+      title: "Written Scope & Specification",
+      description:
+        "You get a clear spec covering features, database entities, API integrations, security rules, and milestone deliverables.",
+      icon: "FileText",
     },
     {
       number: 3,
-      title: "Iterative Engineering",
-      description: "Build features in reviewable increments with automated typecheck, lint, test, and build gates.",
-      icon: "Code2",
+      title: "UI/UX & System Design",
+      description:
+        "Responsive layouts, design tokens, and the normalized PostgreSQL schema are planned together so frontend and backend stay aligned.",
+      icon: "Palette",
     },
     {
       number: 4,
-      title: "Launch & Handover",
-      description: "Deploy safely with TLS, backups, rollback steps, SEO verification, and clear documentation.",
+      title: "Iterative Engineering",
+      description:
+        "Features ship in focused sprints using TypeScript, Next.js, and versioned Drizzle migrations—with working staging previews along the way.",
+      icon: "Code2",
+    },
+    {
+      number: 5,
+      title: "Testing & Security Checks",
+      description:
+        "Every build passes typecheck, lint, automated validation tests, responsive mobile review, and API auth/rate-limit verification.",
+      icon: "TestTube2",
+    },
+    {
+      number: 6,
+      title: "Production Launch & SEO",
+      description:
+        "Docker deployment, TLS setup, database backups, sitemap/robots validation, and rollback verification ensure a calm launch.",
       icon: "Rocket",
+    },
+    {
+      number: 7,
+      title: "Handover & Ongoing Support",
+      description:
+        "Complete repo handover, environment docs, team walkthroughs, and optional maintenance for future features and upgrades.",
+      icon: "Wrench",
     },
   ],
   footer: {

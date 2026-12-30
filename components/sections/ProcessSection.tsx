@@ -57,42 +57,42 @@ export function ProcessSection({ steps = [] }: ProcessSectionProps) {
       }
     );
 
-    // Animate each step revealing
+    // Animate each step revealing once (never stays hidden on reverse scroll)
     processStepsElements.forEach((step, i) => {
       const isEven = i % 2 === 0;
-      const xOffset = isEven ? -50 : 50;
+      const xOffset = isEven ? -24 : 24;
 
-      gsap.fromTo(step,
-        { opacity: 0, x: xOffset, scale: 0.95 },
+      gsap.fromTo(
+        step,
+        { x: xOffset },
         {
-          opacity: 1,
           x: 0,
-          scale: 1,
-          duration: 0.8,
+          duration: 0.65,
           ease: "power3.out",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: step,
-            start: "top 75%",
-            toggleActions: "play reverse play reverse",
-          }
+            start: "top 92%",
+            once: true,
+          },
         }
       );
-      
-      // Animate the icon node
+
+      // Subtle pop on the timeline icon node
       const node = step.querySelector(".process-node");
       if (node) {
-        gsap.fromTo(node,
-          { scale: 0, backgroundColor: "transparent" },
+        gsap.fromTo(
+          node,
+          { scale: 0.85 },
           {
             scale: 1,
-            backgroundColor: "var(--color-surface-2)",
-            duration: 0.5,
-            ease: "back.out(1.5)",
+            duration: 0.45,
+            ease: "back.out(1.4)",
             scrollTrigger: {
               trigger: step,
-              start: "top 70%",
-              toggleActions: "play reverse play reverse",
-            }
+              start: "top 92%",
+              once: true,
+            },
           }
         );
       }

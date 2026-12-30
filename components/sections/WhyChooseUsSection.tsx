@@ -65,15 +65,15 @@ function FeatureCard({ item, index: _index, isWide, speed }: { item: any, index:
             }}
           />
           <div className="relative z-10 flex flex-col h-full">
-            <div className="mb-6 inline-flex p-3 rounded-lg bg-background border border-[var(--color-border)] text-text-secondary group-hover:text-[var(--color-accent)] group-hover:border-[var(--color-accent)]/30 transition-colors">
+            <div className="mb-5 inline-flex p-3 rounded-lg bg-background border border-[var(--color-border)] text-text-secondary group-hover:text-[var(--color-accent)] group-hover:border-[var(--color-accent)]/30 transition-colors w-fit">
               {Icon && <Icon size={20} />}
             </div>
             
-            <h3 className="text-[var(--text-heading-sm)] font-bold mb-3 text-text-primary">
+            <h3 className="text-lg font-bold mb-2.5 text-text-primary leading-snug">
               {item.title}
             </h3>
             
-            <p className="text-[var(--text-body-sm)] text-text-secondary mt-auto">
+            <p className="text-[var(--text-body-sm)] text-text-secondary leading-relaxed mt-auto">
               {item.description}
             </p>
           </div>
@@ -99,7 +99,7 @@ export function WhyChooseUsSection({ items = [] }: WhyChooseUsSectionProps) {
   return (
     <section className="section-padding bg-background">
       <div className="container-site">
-        <div ref={ref} className={`transition-all duration-[var(--transition-slow)] ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div ref={ref} className={`transition-all duration-[var(--transition-slow)] ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-100 translate-y-0'}`}>
           <SectionHeading
             title="The Engineering Difference"
             subtitle="We don't just write code. We build scalable architectures that your internal team can actually maintain when we hand it off."
@@ -109,15 +109,15 @@ export function WhyChooseUsSection({ items = [] }: WhyChooseUsSectionProps) {
         </div>
 
         <motion.div
-          className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-[minmax(180px,auto)] gap-4"
+          className="mt-6 md:mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-[minmax(190px,auto)] gap-4"
           variants={staggerContainer}
           initial="hidden"
           whileInView="animate"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true, amount: "some" }}
         >
           {items.map((item, index) => {
-            const isWide = index === 0 || index === 7;
-            const speed = index % 2 === 0 ? 1.05 : 0.95;
+            const isWide = items.length >= 6 && (index === 0 || index === items.length - 1);
+            const speed = index % 2 === 0 ? 1.03 : 0.97;
             return (
               <FeatureCard 
                 key={index} 
