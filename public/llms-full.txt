@@ -1,29 +1,60 @@
-# Nexmool — Reference Summary (nexmool.com)
+# Nexmool — Full Reference (nexmool.com)
 
 > Canonical Website: https://nexmool.com
+> Flagship ERP Suite: https://nexmool.com/erp/
 > Locale: en_IN
 
-## Engineering Stack (Verified from Repository)
-- **Frontend**: Next.js (App Router), React 19, TypeScript, Tailwind CSS 4.
-- **Database**: PostgreSQL with Drizzle ORM.
-- **Authentication**: JWT (`jose`) with HttpOnly cookies and bcrypt hashing.
-- **Media Storage**: Cloudinary.
-- **Deployment**: Docker standalone build.
+## Stack (Verified from Repository)
+- **Frontend:** Next.js (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, GSAP, Three.js / React Three Fiber
+- **Backend & API:** Node.js, REST APIs, Drizzle ORM, Zod Validation, Spring Boot, JWT / HttpOnly Auth
+- **Databases & Media:** PostgreSQL, Redis, MySQL, Cloudinary
+- **Mobile:** React Native, Expo, Android, iOS
+- **DevOps & Cloud:** Docker, Docker Compose, GitHub Actions CI/CD, Linux, Nginx / TLS
 
-## Public Routes
-- `/` — Home
-- `/services` — Software engineering services catalog (dynamic `/services/[slug]`)
-- `/products` — Software products catalog (dynamic `/products/[slug]`)
-- `/portfolio` — Case studies and portfolio (dynamic `/portfolio/[slug]`)
-- `/clients` — Client directory (dynamic `/clients/[slug]`)
-- `/team` — Team directory (dynamic `/team/[slug]`)
-- `/blog` — Engineering blog (dynamic `/blog/[slug]`)
-- `/careers` — Open positions (dynamic `/careers/[slug]`)
-- `/pricing` — Pricing overview
-- `/about` — About Nexmool
-- `/contact` — Project inquiries
-- `/privacy` — Privacy Policy
-- `/terms` — Terms & Conditions
+## Services (10)
+1. Custom ERP Software Development (`/services/custom-erp-development`)
+2. Web Application Development (`/services/website-development`)
+3. Mobile App Development (`/services/mobile-app-development`)
+4. Cloud & DevOps Services (`/services/cloud-devops-services`)
+5. AI & Workflow Automation (`/services/ai-automation-solutions`)
+6. UI/UX & Product Design (`/services/ui-ux-design`)
+7. SaaS & MVP Development (`/services/saas-product-development`)
+8. E-Commerce Development (`/services/ecommerce-development`)
+9. API & Backend Engineering (`/services/api-backend-engineering`)
+10. Technical SEO & Performance (`/services/search-engine-optimization`)
 
-## Verification Note
-Unconfirmed business details (legal address, contact email, social URLs, exact pricing commitments, and client/product performance metrics) are excluded until verified by the business owner. Live content is managed via the Nexmool CMS.
+## Products (4)
+1. **Nexmool ERP** (`/products/nexmool-erp`, live at `https://nexmool.com/erp/`) — Multi-tenant cloud ERP for Sales & CRM, Procurement, Multi-Warehouse Inventory, Manufacturing, Double-Entry Accounting & GST, Visual Workflow Automation, Team Chat, and Enterprise SSO.
+2. **Custom E-Commerce Website** (`/products/custom-ecommerce-website`) — Mobile-first custom storefront, catalog/variant management, order tracking, admin CMS & SEO.
+3. **Portfolio Website Platform** (`/products/portfolio-website-platform`) — CMS-powered portfolio & case-study platform with lead inbox and technical SEO.
+4. **Cafe & Restaurant Menu & Table Booking Software** (`/products/cafe-restaurant-menu-table-booking`) — QR-ready digital menu, live availability toggles, and online table reservations.
+
+## Verified Case Studies & Clients (3)
+- **Wedding X Hive** (`https://www.weddingxhive.com/`) — Luxury wedding venue discovery, bespoke decor & celebration planning in Patna, Bihar (`/portfolio/wedding-x-hive`, `/clients/wedding-x-hive`).
+- **EduVeera** (`https://eduveera.online/`) — College-matching & education discovery platform across India (`/portfolio/eduveera`, `/clients/eduveera`).
+- **Bharat Bhoomi Solutions** (`https://bharatbhoomi.vercel.app/`) — Verified property ecosystem for land verification & government property services in India (`/portfolio/bharat-bhoomi-solutions`, `/clients/bharat-bhoomi-solutions`).
+
+## Team (5)
+- Mohit — CEO & Founder (`/team/mohit`)
+- Aditya — Lead Engineer (`/team/aditya`)
+- Keshav — DevOps Engineer (`/team/keshav`)
+- Vishal Singh Rajput — Full-Stack Developer (`/team/vishal-singh-rajput`)
+- Haqunawaz Khan — QA & Automation Engineer (`/team/haqunawaz-khan`)
+
+## Long-Form Engineering Blog (4)
+- Inside Nexmool ERP: Complete Guide (`/blog/inside-nexmool-erp-complete-guide`)
+- How We Built Wedding X Hive (`/blog/how-we-built-wedding-x-hive-patna`)
+- How We Built EduVeera (`/blog/how-we-built-eduveera-education-platform`)
+- How We Built Bharat Bhoomi Solutions (`/blog/how-we-built-bharat-bhoomi-solutions`)
+
+## Careers (Remote, Performance-Based Internships)
+- Full-Stack Web Development Intern (`/careers/full-stack-web-development-intern`)
+- Backend & API Development Intern (`/careers/backend-api-development-intern`)
+- Mobile App Development Intern (`/careers/mobile-app-development-intern`)
+- QA & Test Automation Intern (`/careers/qa-test-automation-intern`)
+- DevOps & Cloud Intern (`/careers/devops-cloud-intern`)
+
+All internships are remote, entry-level, and performance-based (no fixed stipend guaranteed).
+
+## Pricing
+Quote-based tiers (`Custom`) for Starter Website, Growth Web / Mobile App, and Enterprise ERP & DevOps (`/pricing`). No unconfirmed monetary figures are published.

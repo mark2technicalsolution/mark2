@@ -1,13 +1,50 @@
 # Nexmool (nexmool.com)
 
-> Software engineering company building ERP software, web and mobile applications, and cloud and DevOps systems.
+> Software engineering company building multi-tenant ERP software, web and mobile applications, and cloud/DevOps systems.
 
 ## Overview
 - Canonical Website: https://nexmool.com
+- Flagship ERP Suite: https://nexmool.com/erp/
 - Locale: en_IN
-- Core Stack (verified from this repository): Next.js (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL (Drizzle ORM), Docker.
+- Core Stack (verified from repository): Next.js (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL (Drizzle ORM), Redis, Docker, GitHub Actions.
 
-## Key Navigational Links
+## Services
+- Custom ERP Software Development: https://nexmool.com/services/custom-erp-development
+- Web Application Development: https://nexmool.com/services/website-development
+- Mobile App Development: https://nexmool.com/services/mobile-app-development
+- Cloud & DevOps Services: https://nexmool.com/services/cloud-devops-services
+- AI & Workflow Automation: https://nexmool.com/services/ai-automation-solutions
+- UI/UX & Product Design: https://nexmool.com/services/ui-ux-design
+- SaaS & MVP Development: https://nexmool.com/services/saas-product-development
+- E-Commerce Development: https://nexmool.com/services/ecommerce-development
+- API & Backend Engineering: https://nexmool.com/services/api-backend-engineering
+- Technical SEO & Performance: https://nexmool.com/services/search-engine-optimization
+
+## Products
+- Nexmool ERP: https://nexmool.com/products/nexmool-erp (Live: https://nexmool.com/erp/)
+- Custom E-Commerce Website: https://nexmool.com/products/custom-ecommerce-website
+- Portfolio Website Platform: https://nexmool.com/products/portfolio-website-platform
+- Cafe & Restaurant Menu & Table Booking Software: https://nexmool.com/products/cafe-restaurant-menu-table-booking
+
+## Case Studies
+- Wedding X Hive: https://nexmool.com/portfolio/wedding-x-hive
+- EduVeera: https://nexmool.com/portfolio/eduveera
+- Bharat Bhoomi Solutions: https://nexmool.com/portfolio/bharat-bhoomi-solutions
+
+## Team
+- Mohit — CEO & Founder: https://nexmool.com/team/mohit
+- Aditya — Lead Engineer: https://nexmool.com/team/aditya
+- Keshav — DevOps Engineer: https://nexmool.com/team/keshav
+- Vishal Singh Rajput — Full-Stack Developer: https://nexmool.com/team/vishal-singh-rajput
+- Haqunawaz Khan — QA & Automation Engineer: https://nexmool.com/team/haqunawaz-khan
+
+## Blog
+- Inside Nexmool ERP: https://nexmool.com/blog/inside-nexmool-erp-complete-guide
+- How We Built Wedding X Hive: https://nexmool.com/blog/how-we-built-wedding-x-hive-patna
+- How We Built EduVeera: https://nexmool.com/blog/how-we-built-eduveera-education-platform
+- How We Built Bharat Bhoomi Solutions: https://nexmool.com/blog/how-we-built-bharat-bhoomi-solutions
+
+## Key Pages
 - Home: https://nexmool.com
 - About: https://nexmool.com/about
 - Services: https://nexmool.com/services
@@ -15,11 +52,9 @@
 - Portfolio: https://nexmool.com/portfolio
 - Clients: https://nexmool.com/clients
 - Team: https://nexmool.com/team
+- Careers: https://nexmool.com/careers
 - Blog: https://nexmool.com/blog
 - Pricing: https://nexmool.com/pricing
-- Careers: https://nexmool.com/careers
 - Contact: https://nexmool.com/contact
 - Privacy Policy: https://nexmool.com/privacy
 - Terms & Conditions: https://nexmool.com/terms
-
-> Note: Contact email, physical address, pricing details, and product metrics are intentionally omitted from this static file until confirmed by the business owner (see TODO.md).

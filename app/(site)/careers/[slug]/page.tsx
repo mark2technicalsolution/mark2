@@ -80,13 +80,22 @@ export default async function JobDetailPage({
       sameAs: siteUrl,
     },
     jobLocationType: job.workMode === "Remote" ? "TELECOMMUTE" : undefined,
-    jobLocation: {
-      "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: job.location,
-      },
-    },
+    ...(job.workMode === "Remote"
+      ? {
+          applicantLocationRequirements: {
+            "@type": "Country",
+            name: "IN",
+          },
+        }
+      : {
+          jobLocation: {
+            "@type": "Place",
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: job.location,
+            },
+          },
+        }),
   };
 
   const breadcrumbSchema = {

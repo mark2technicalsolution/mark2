@@ -1,7 +1,7 @@
 import { SEO_CONFIG } from "@/lib/seo/config";
 import { ImageResponse } from "next/og";
 
-export const socialImageAlt = "Nexmool — We Build Digital Products That Scale";
+export const socialImageAlt = "Nexmool — Software Development & ERP Solutions";
 export const socialImageSize = {
   width: 1200,
   height: 630,
@@ -19,10 +19,10 @@ export function createSocialImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 80px",
-          backgroundColor: "#09090c",
+          backgroundColor: "#071813",
           backgroundImage:
-            "radial-gradient(circle at 50% 0%, rgba(201, 169, 110, 0.2) 0%, transparent 65%)",
-          border: "1px solid rgba(201, 169, 110, 0.25)",
+            "radial-gradient(circle at 20% 20%, rgba(26, 107, 84, 0.35) 0%, transparent 55%), radial-gradient(circle at 85% 80%, rgba(109, 58, 245, 0.28) 0%, transparent 55%)",
+          border: "1px solid rgba(109, 58, 245, 0.25)",
           color: "#ffffff",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
@@ -69,9 +69,9 @@ export function createSocialImage() {
               alignItems: "center",
               padding: "8px 20px",
               borderRadius: "9999px",
-              backgroundColor: "rgba(201, 169, 110, 0.12)",
-              border: "1px solid rgba(201, 169, 110, 0.3)",
-              color: "#C9A96E",
+              backgroundColor: "rgba(109, 58, 245, 0.16)",
+              border: "1px solid rgba(139, 92, 246, 0.45)",
+              color: "#DDD6FE",
               fontSize: "16px",
               fontWeight: 600,
               letterSpacing: "0.05em",
@@ -99,25 +99,14 @@ export function createSocialImage() {
           >
             <span
               style={{
-                fontSize: "76px",
+                fontSize: "84px",
                 fontWeight: 800,
                 letterSpacing: "-0.03em",
-                color: "#ffffff",
+                color: "#F6EFE2",
                 lineHeight: 1,
               }}
             >
               {SEO_CONFIG.siteName}
-            </span>
-            <span
-              style={{
-                fontSize: "36px",
-                fontWeight: 700,
-                letterSpacing: "0.08em",
-                color: "#e4e4e7",
-                textTransform: "uppercase",
-              }}
-            >
-              TECHNOLOGIES
             </span>
           </div>
 
@@ -131,7 +120,7 @@ export function createSocialImage() {
               margin: 0,
             }}
           >
-            We build digital products that scale. Web apps, mobile applications, enterprise ERP, and AI automation.
+            ERP software, web and mobile application development, and cloud &amp; DevOps services.
           </p>
         </div>
 
@@ -146,10 +135,10 @@ export function createSocialImage() {
           }}
         >
           {[
-            "High-Throughput Web Apps",
-            "Mobile Applications",
-            "Enterprise Cloud ERP",
-            "AI Automation Systems",
+            "Multi-Tenant Cloud ERP",
+            "Web & SaaS Applications",
+            "Mobile Apps",
+            "Cloud & DevOps",
           ].map((chip) => (
             <div
               key={chip}
