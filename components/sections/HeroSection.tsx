@@ -92,7 +92,7 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
 
           <h1 
             ref={headlineRef}
-            className="font-display text-[clamp(2.25rem,6.5vw,7.5rem)] text-text-primary tracking-tight mb-5 sm:mb-7 leading-[1.04] break-words"
+            className="font-display text-[clamp(2.25rem,6.5vw,7.5rem)] text-text-primary tracking-tight mb-20 sm:mb-24 md:mb-28 leading-[1.04] break-words"
           >
             {headlineText.includes(".") ? (
               <>
@@ -107,7 +107,7 @@ export function HeroSection({ settingsData }: HeroSectionProps) {
           <p 
             ref={copyRef}
             style={{ color: "#374151" }}
-            className="relative z-10 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 font-normal leading-relaxed px-5 py-2.5 rounded-2xl bg-white/80 backdrop-blur-[4px] text-balance"
+            className="relative z-10 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 font-normal leading-relaxed px-5 py-2 rounded-2xl text-balance"
           >
             {subheadlineText}
           </p>

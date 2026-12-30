@@ -191,27 +191,27 @@ function CenterSharpMonogram() {
   const wordmarkTex = useMemo(() => createNexmoolWordmarkTexture(), []);
 
   return (
-    <group position={[0, 0.04, 0.1]}>
+    <group position={[0, 0.26, 0.12]}>
       {/* Smaller 3D Infinity-X mark on the left */}
-      <mesh geometry={geometry} scale={0.28} position={[-1.08, 0, 0]}>
+      <mesh geometry={geometry} scale={0.24} position={[-1.02, 0, 0]}>
         <meshStandardMaterial
           vertexColors
           roughness={0.28}
           metalness={0.14}
           side={THREE.DoubleSide}
           transparent
-          opacity={0.72}
+          opacity={0.9}
         />
       </mesh>
 
       {/* Crisp NEXMOOL wordmark on the right */}
       {wordmarkTex && (
-        <mesh position={[0.42, 0, 0.02]}>
-          <planeGeometry args={[2.18, 0.41]} />
+        <mesh position={[0.38, 0, 0.02]}>
+          <planeGeometry args={[2.0, 0.37]} />
           <meshBasicMaterial
             map={wordmarkTex}
             transparent
-            opacity={0.78}
+            opacity={0.92}
             depthWrite={false}
             side={THREE.DoubleSide}
           />
@@ -364,12 +364,12 @@ function TechScene() {
       {/* Network graph */}
       <ConnectionLines />
 
-      {/* Floating data nodes pushed to perimeter (original colors) */}
+      {/* Floating data nodes pushed to perimeter (nothing crosses center wordmark) */}
       <DataNode position={[-3.25, 1.65, -1]} color="#C9A96E" size={0.055} />
-      <DataNode position={[1.7, 2.2, -2]} color="#111111" size={0.045} />
+      <DataNode position={[2.25, 2.25, -2]} color="#111111" size={0.045} />
       <DataNode position={[3.35, 0.85, -1]} color="#C9A96E" size={0.06} />
       <DataNode position={[2.95, -1.7, -1.5]} color="#999999" size={0.045} />
-        <DataNode position={[-3.15, -1.35, -1]} color="#C9A96E" size={0.055} />
+      <DataNode position={[-3.15, -1.35, -1]} color="#C9A96E" size={0.055} />
       </group>
     </>
   );
