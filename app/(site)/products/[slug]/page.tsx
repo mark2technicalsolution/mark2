@@ -31,13 +31,14 @@ export async function generateMetadata({
     return {
       title: "Product Not Found",
       description: "The requested software platform could not be found.",
+      robots: { index: false, follow: false },
     };
   }
 
   const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/products/${product.slug}`;
   const metaTitle = product.metaTitle
-    ? product.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*—\s*Kas Denge.*$/i, "").replace(/\s*\|\s*Nexmool.*$/i, "").replace(/\s*—\s*Nexmool.*$/i, "")
+    ? product.metaTitle.replace(/\s*\|\s*Nexmool.*$/i, "").replace(/\s*—\s*Nexmool.*$/i, "")
     : `${product.name} — ${product.tagline}`;
   const metaDescription =
     product.metaDescription ||
@@ -64,6 +65,7 @@ export async function generateMetadata({
       description: metaDescription,
       url: canonicalUrl,
       siteName: SEO_CONFIG.siteName,
+      locale: SEO_CONFIG.locale,
       type: "website",
       images: [
         {
@@ -110,29 +112,18 @@ export default async function ProductPage({
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": `${pageUrl}#software`,
     name: product.name,
-    operatingSystem: "Web, Cloud, iOS, Android, Linux, Windows",
+    operatingSystem: "Web, Cloud, iOS, Android",
     applicationCategory: "BusinessApplication",
     description: product.description,
-    brand: {
-      "@type": "Brand",
-      name: SEO_CONFIG.siteName,
-    },
-    manufacturer: {
+    provider: {
+      "@id": `${siteUrl}/#organization`,
       "@type": "Organization",
       name: SEO_CONFIG.siteName,
-      url: siteUrl
+      url: siteUrl,
     },
-    offers: {
-      "@type": "Offer",
-      availability: "https://schema.org/InStock",
-      url: `${siteUrl}/contact?product=${product.slug}`,
-      priceSpecification: {
-        "@type": "PriceSpecification",
-        description: "Contact us for enterprise pricing tailored to your requirements.",
-        priceCurrency: "INR",
-      },
-    },
+    ...(product.demoUrl ? { sameAs: product.demoUrl } : {}),
     url: pageUrl,
   };
 

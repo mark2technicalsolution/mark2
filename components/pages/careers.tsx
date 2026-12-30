@@ -44,51 +44,25 @@ export default async function CareersPage() {
     { name: "Careers", url: `${siteUrl}/careers` },
   ]);
 
-  // JobPosting structured data for each active job
-  const jobPostingSchemas = (jobs || []).map((job: Job) => ({
+  // CollectionPage + ItemList on the listing page (JobPosting belongs only on /careers/[slug])
+  const careersSchema = {
     "@context": "https://schema.org",
-    "@type": "JobPosting",
-    title: job.title,
-    description: job.summary || job.description || `${job.title} role at Nexmool`,
-    datePosted: job.createdAt
-      ? new Date(job.createdAt).toISOString().split("T")[0]
-      : new Date("2026-11-28").toISOString().split("T")[0],
-    ...(job.applicationDeadline
-      ? { validThrough: new Date(job.applicationDeadline).toISOString().split("T")[0] }
-      : {}),
-    employmentType: job.employmentType
-      ? job.employmentType.toUpperCase().replace("-", "_")
-      : "FULL_TIME",
-    hiringOrganization: {
-      "@type": "Organization",
-      name: SEO_CONFIG.siteName,
-      sameAs: siteUrl,
-      logo: `${siteUrl}/logo/logo.png`,
+    "@type": "CollectionPage",
+    name: `Careers at ${SEO_CONFIG.siteName}`,
+    description:
+      "Open remote engineering, QA, and DevOps roles and internships at Nexmool.",
+    url: `${siteUrl}/careers`,
+    isPartOf: { "@id": `${siteUrl}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: (jobs || []).map((job: Job, idx: number) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: job.title,
+        url: `${siteUrl}/careers/${job.slug}`,
+      })),
     },
-    jobLocation: {
-      "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: job.location || "India",
-        addressCountry: "IN",
-      },
-    },
-    ...(job.workMode === "Remote" ? { jobLocationType: "TELECOMMUTE" } : {}),
-    url: `${siteUrl}/careers/${job.slug}`,
-    ...(job.salaryRange
-      ? {
-          baseSalary: {
-            "@type": "MonetaryAmount",
-            currency: "INR",
-            value: {
-              "@type": "QuantitativeValue",
-              unitText: "YEAR",
-              value: job.salaryRange,
-            },
-          },
-        }
-      : {}),
-  }));
+  };
 
   return (
     <>
@@ -96,13 +70,10 @@ export default async function CareersPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }}
       />
-      {jobPostingSchemas.map((schema: any, idx: number) => (
-        <script
-          key={idx}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
-        />
-      ))}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(careersSchema) }}
+      />
       <CareersView initialJobs={jobs} company={companyInfo} />
     </>
   );

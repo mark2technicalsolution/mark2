@@ -81,6 +81,7 @@ export default async function HomePage() {
     "@context": "https://schema.org", "@type": "Organization",
     "@id": siteUrl + "/#organization", name: SEO_CONFIG.siteName,
     legalName: SEO_CONFIG.legalName || undefined, url: siteUrl,
+    logo: `${siteUrl}/logo/logo.png`,
     description: SEO_CONFIG.defaultDescription,
     sameAs: Object.values(SEO_CONFIG.socials).filter(Boolean),
     ...(SEO_CONFIG.contactEmail ? { email: SEO_CONFIG.contactEmail } : {}),

@@ -22,6 +22,9 @@ const siteUrl = SEO_CONFIG.siteUrl;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: SEO_CONFIG.siteName,
+  creator: SEO_CONFIG.siteName,
+  publisher: SEO_CONFIG.siteName,
   title: {
     default: SEO_CONFIG.defaultTitle,
     template: SEO_CONFIG.titleTemplate,
@@ -85,7 +88,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${inter.variable} ${instrumentSerif.variable}`}
       suppressHydrationWarning
     >

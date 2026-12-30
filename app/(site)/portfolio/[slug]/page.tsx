@@ -60,13 +60,14 @@ export async function generateMetadata({
     return {
       title: "Project Not Found",
       description: "The requested case study could not be found.",
+      robots: { index: false, follow: false },
     };
   }
 
   const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/portfolio/${project.slug}`;
   const metaTitle = project.metaTitle
-    ? project.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*—\s*Kas Denge.*$/i, "").replace(/\s*\|\s*Nexmool.*$/i, "").replace(/\s*—\s*Nexmool.*$/i, "")
+    ? project.metaTitle.replace(/\s*\|\s*Nexmool.*$/i, "").replace(/\s*—\s*Nexmool.*$/i, "")
     : `${project.title} — Case Study`;
   const metaDescription =
     project.metaDescription ||
@@ -94,6 +95,7 @@ export async function generateMetadata({
       description: metaDescription,
       url: canonicalUrl,
       siteName: SEO_CONFIG.siteName,
+      locale: SEO_CONFIG.locale,
       type: "article",
       images: [
         {
@@ -136,31 +138,32 @@ export default async function PortfolioDetailPage({
   const siteUrl = SEO_CONFIG.siteUrl;
   const pageUrl = `${siteUrl}/portfolio/${project.slug}`;
 
-  // Structured Data (Schema.org CreativeWork / SoftwareApplication)
+  // Structured Data (Schema.org CreativeWork) — strictly valid ISO dates & properties
+  const parsedLaunchDate =
+    project.launchDate && !Number.isNaN(Date.parse(project.launchDate))
+      ? new Date(project.launchDate).toISOString().split("T")[0]
+      : undefined;
+  const datePublished =
+    parsedLaunchDate ||
+    (project.createdAt ? new Date(project.createdAt).toISOString().split("T")[0] : undefined);
+
   const projectSchema = {
     "@context": "https://schema.org",
-    "@type": ["CreativeWork", "SoftwareApplication"],
+    "@type": "CreativeWork",
+    "@id": `${pageUrl}#casestudy`,
     name: project.title,
     headline: project.oneLiner || project.title,
     description: project.shortDescription || project.oneLiner,
-    applicationCategory: project.category,
-    operatingSystem: "Web, Cloud, Cross-Platform",
-    datePublished: project.launchDate || (project.createdAt ? new Date(project.createdAt).toISOString() : "2025-01-01"),
-    customer: project.clientName ? {
-      "@type": "Organization",
-      name: project.clientName,
-    } : undefined,
-    provider: {
-      "@type": "Organization",
-      name: SEO_CONFIG.siteName,
-      url: siteUrl,
-      logo: `${siteUrl}/opengraph-image`,
-    },
+    genre: project.category,
+    ...(datePublished ? { datePublished } : {}),
+    ...(project.liveUrl ? { mainEntityOfPage: project.liveUrl } : {}),
     url: pageUrl,
-    author: {
+    creator: {
+      "@id": `${siteUrl}/#organization`,
       "@type": "Organization",
       name: SEO_CONFIG.siteName,
       url: siteUrl,
+      logo: `${siteUrl}/logo/logo.png`,
     },
   };
 

@@ -71,13 +71,14 @@ export async function generateMetadata({
     return {
       title: "Service Not Found",
       description: "The requested engineering service could not be found.",
+      robots: { index: false, follow: false },
     };
   }
 
   const siteUrl = SEO_CONFIG.siteUrl;
   const canonicalUrl = `${siteUrl}/services/${service.slug}`;
   const metaTitle = service.metaTitle
-    ? service.metaTitle.replace(/\s*\|\s*Kas Denge.*$/i, "").replace(/\s*\|\s*Nexmool.*$/i, "")
+    ? service.metaTitle.replace(/\s*\|\s*Nexmool.*$/i, "")
     : `${service.title} Engineering Services`;
   const metaDescription =
     service.metaDescription ||
@@ -104,6 +105,7 @@ export async function generateMetadata({
       description: metaDescription,
       url: canonicalUrl,
       siteName: SEO_CONFIG.siteName,
+      locale: SEO_CONFIG.locale,
       type: "website",
       images: [
         {
