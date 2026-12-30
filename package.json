@@ -14,6 +14,7 @@
     "test": "vitest run",
     "seed:jobs": "npx tsx scripts/seed-jobs.ts",
     "seed:services": "npx tsx scripts/seed-services.ts",
+    "seed:about": "npx tsx scripts/seed-about.ts",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:migrate": "drizzle-kit migrate"
