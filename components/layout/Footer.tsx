@@ -136,6 +136,17 @@ export async function Footer() {
                   </a>
                 </li>
               )}
+              {!twitter && !linkedin && !github && !instagram && !email && (
+                <li>
+                  <Link
+                    href="/contact"
+                    className="text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1.5 group font-medium"
+                  >
+                    Start a Project
+                    <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 

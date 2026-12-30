@@ -40,10 +40,36 @@ export function TeamSection({ teamData = [], headingTag = "h2" }: TeamSectionPro
     );
   }, [activeMembers.length]);
 
-  if (activeMembers.length === 0) return null;
+  if (activeMembers.length === 0) {
+    if (headingTag !== "h1") return null;
+    return (
+      <section className="section-padding pt-28 sm:pt-32 md:pt-36 bg-background min-h-[55vh] flex items-center">
+        <div className="container-site text-center max-w-2xl">
+          <SectionHeading
+            as="h1"
+            title="The engineers behind the products."
+            subtitle="Team profiles are being updated. Reach out to our team to discuss your project."
+            badge="Our Team"
+            align="center"
+          />
+          <Link
+            href="/contact"
+            className="inline-flex items-center justify-center px-7 py-3 mt-6 rounded-full bg-[#111111] hover:bg-[#2A2A2A] text-white text-sm font-medium transition-colors"
+          >
+            Start a Project
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section ref={sectionRef} className="section-padding bg-background border-t border-[var(--color-border)] relative overflow-hidden">
+    <section
+      ref={sectionRef}
+      className={`section-padding bg-background border-t border-[var(--color-border)] relative overflow-hidden ${
+        headingTag === "h1" ? "pt-28 sm:pt-32 md:pt-36" : ""
+      }`}
+    >
       {/* Background Parallax Element */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
         <Parallax speed={0.9} className="absolute top-1/3 -right-1/4 w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] rounded-full bg-gradient-to-bl from-[var(--color-accent)]/5 to-transparent blur-[100px]" />

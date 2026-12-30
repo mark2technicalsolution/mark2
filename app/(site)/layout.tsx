@@ -22,7 +22,7 @@ export default function SiteLayout({
 
       <ScrollProgress />
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 min-h-[60vh]">{children}</main>
       <Footer />
       <CookieConsent />
     </SmoothScroll>
