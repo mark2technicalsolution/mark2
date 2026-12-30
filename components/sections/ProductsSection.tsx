@@ -53,7 +53,7 @@ export function ProductsSection({
 
       <div className="container-site relative z-10">
         {!hideHeader && (
-          <div ref={ref} className={`transition-all duration-[var(--transition-slow)] ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div ref={ref} className={`transition-all duration-[var(--transition-slow)] ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-100 translate-y-0'}`}>
             <SectionHeading
               title="Our Flagship Products"
               subtitle="Ready-to-deploy, scalable platforms that can be customized to fit your exact operational needs."
@@ -69,14 +69,14 @@ export function ProductsSection({
               key={product._id || product.id || product.slug || index}
               initial="hidden"
               whileInView="animate"
-              viewport={{ once: true, margin: "-100px" }}
+              viewport={{ once: true, amount: "some" }}
               variants={staggerContainer}
               className={`flex flex-col ${index % 2 === 1 ? 'lg:flex-row-reverse' : 'lg:flex-row'} gap-8 lg:gap-14 items-center`}
             >
               {/* Product Info */}
               <div className="flex-1 w-full">
                 <motion.div variants={fadeInUp} className="mb-4">
-                  <span className="inline-block px-3 py-1 rounded-full bg-accent/10 text-accent-light text-[var(--text-caption)] font-semibold tracking-wide uppercase">
+                  <span className="inline-block px-3 py-1 rounded-full bg-accent/10 text-[var(--color-accent-dark)] text-[var(--text-caption)] font-semibold tracking-wide uppercase">
                     {product.category}
                   </span>
                 </motion.div>
@@ -85,7 +85,7 @@ export function ProductsSection({
                   {product.name}
                 </motion.h3>
                 
-                <motion.p variants={fadeInUp} className="text-[var(--text-heading-sm)] text-text-secondary mb-4 font-medium break-words">
+                <motion.p variants={fadeInUp} className="text-base sm:text-lg text-text-secondary mb-4 font-medium break-words">
                   {product.tagline}
                 </motion.p>
                 
