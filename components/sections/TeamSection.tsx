@@ -25,16 +25,17 @@ export function TeamSection({ teamData = [], headingTag = "h2" }: TeamSectionPro
 
     gsap.fromTo(
       gridRef.current.children,
-      { y: 30, opacity: 0 },
+      { y: 18 },
       {
         y: 0,
-        opacity: 1,
         duration: 0.6,
-        stagger: 0.1,
+        stagger: 0.08,
         ease: "power2.out",
+        clearProps: "transform",
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 80%",
+          start: "top 95%",
+          once: true,
         },
       }
     );
